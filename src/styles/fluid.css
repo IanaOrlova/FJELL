@@ -28,9 +28,18 @@
   }
 }
 
-/* Контейнер: максимальна ширина = --max, по центру */
+/* Контейнер: увесь контент секції лежить у ньому (секція → контейнер → контент).
+   Desktop — ширина 12 колонок з Figma (--container-width-12col = 1420), по центру.
+   Tablet / mobile — 100% ширини з бічними відступами з Figma (--container-padding-left-right = 40 / 20). */
 .container {
   width: 100%;
-  max-width: calc(var(--max) / 16 * 1rem);
+  max-width: var(--container-width-12col);
   margin-inline: auto;
+}
+
+@media (max-width: 991px) {
+  .container {
+    max-width: none;
+    padding-inline: var(--container-padding-left-right);
+  }
 }

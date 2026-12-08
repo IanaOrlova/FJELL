@@ -15,6 +15,19 @@ src/
 
 **Универсальный минимум `ui/`:** Button, Heading, Text, Link, Icon, SanityImage, Container, Section, Input / Textarea / Checkbox / Radio / Form, Modal, VideoEmbed, Slider, Pagination, Breadcrumbs.
 
+## Структура секции: секция → контейнер → контент
+Весь контент секции лежит в `.container` (`src/styles/fluid.css`):
+```astro
+<section class="about">
+  <div class="about_bg">…</div>            <!-- фон на всю ширину — вне контейнера -->
+  <div class="about_inner container">…</div>  <!-- весь контент — внутри -->
+</section>
+```
+- **Desktop:** ширина = 12 колонок Figma (`--container-width-12col`, сейчас 1420), по центру.
+- **Tablet / mobile:** 100% ширины + боковые отступы `--container-padding-left-right` из Figma (сейчас 40 / 20).
+- Секция сама боковых отступов не задаёт: только вертикальные (`--section-padding-*`) и фон.
+- Вне контейнера — только то, что по макету идёт до края экрана: фоновые фото, фото «в край» (как в CTA с картинкой на половину экрана). Текст и элементы рядом с таким фото всё равно выравниваются по краю контейнера.
+
 ## Имена
 - Файл — PascalCase: `MiniCourse.astro`.
 - Корневой класс — блок по методологии: `mini-course`; элементы — `mini-course_title`.

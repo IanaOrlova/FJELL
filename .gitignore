@@ -18,3 +18,7 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# Тяжёлі вихідники з Figma (лишаються локально): PNG-оригінали та скриншоти макета
+design/assets/**/*.png
+design/frames/

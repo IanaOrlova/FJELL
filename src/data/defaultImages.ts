@@ -1,0 +1,18 @@
+// Фото за замовчуванням (з макета Figma): показуються, якщо в Sanity фото не завантажене.
+// Оптимізує astro:assets (avif + webp, srcset). Підготовлені за правилами figma-images: x2 від шару, не більше оригіналу.
+import cta from '../assets/images/defaults/cta.jpg';
+import hero from '../assets/images/defaults/hero.jpg';
+import slavskoBackground from '../assets/images/defaults/slavsko-bg.jpg';
+import slavskoSecondary from '../assets/images/defaults/slavsko-forest.jpg';
+import slavskoMain from '../assets/images/defaults/slavsko-resort.jpg';
+import { defaultAlts } from './defaults';
+
+export const defaultImages = {
+  hero: { src: hero, alt: defaultAlts.hero },
+  slavskoBackground: { src: slavskoBackground, alt: defaultAlts.slavskoBackground },
+  slavskoMain: { src: slavskoMain, alt: defaultAlts.slavskoMain },
+  slavskoSecondary: { src: slavskoSecondary, alt: defaultAlts.slavskoSecondary },
+  cta: { src: cta, alt: defaultAlts.cta },
+};
+
+export type DefaultImage = (typeof defaultImages)[keyof typeof defaultImages];

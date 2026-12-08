@@ -1,0 +1,246 @@
+---
+// Перший екран (Figma: section 2132:217 / tablet 1505:2232 / mobile 1537:3886)
+import Knot from '../../assets/svg/knot.svg';
+import Button from '../ui/Button.astro';
+import Heading from '../ui/Heading.astro';
+import SanityImage from '../ui/SanityImage.astro';
+import { defaultImages } from '../../data/defaultImages';
+import type { HeroData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: HeroData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryButton, image } = data;
+---
+
+<section class:list={['hero', className]} aria-labelledby="hero-title" {...rest}>
+  <div class="hero_bg">
+    <SanityImage image={image} fallback={defaultImages.hero} sizes="100vw" priority class="hero_image" />
+  </div>
+
+  <div class="hero_container container">
+  <div class="hero_content">
+    {eyebrow && (
+      <p class="hero_eyebrow body-md-caps">
+        <span class="hero_bracket" aria-hidden="true">
+          [
+        </span>
+        <span>{eyebrow}</span>
+        <span class="hero_bracket" aria-hidden="true">
+          ]
+        </span>
+      </p>
+    )}
+    <div class="hero_main">
+      <div class="hero_head">
+        <Heading as="h1" variant="title-h2" id="hero-title" class="hero_title">
+          {title}
+        </Heading>
+        {subtitle && <p class="hero_subtitle title-h5">{subtitle}</p>}
+      </div>
+      <div class="hero_buttons">
+        {primaryButton?.text && <Button text={primaryButton.text} href={primaryButton.href} variant="primary" />}
+        {secondaryButton?.text && (
+          <Button text={secondaryButton.text} href={secondaryButton.href} variant="secondary" />
+        )}
+      </div>
+    </div>
+  </div>
+
+  {(noteLeft || noteRight) && (
+    <div class="hero_notes">
+      {noteLeft && <p class="hero_note body-sm-secondary">{noteLeft}</p>}
+      {noteRight && <p class="hero_note --is--last body-sm-secondary">{noteRight}</p>}
+    </div>
+  )}
+  </div>
+
+  <Knot class="hero_knot" aria-hidden="true" />
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: calc(720 / 16 * 1rem * var(--fluid-scale));
+    padding-top: calc(150 / 16 * 1rem * var(--fluid-scale));
+    color: var(--text-always-clay);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .hero_bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--bg-section);
+  }
+
+  /* Затемнення 24% поверх фото (у Figma — rgba(0,0,0,0.24), окремого токена немає) */
+  .hero_bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgb(0 0 0 / 0.24);
+  }
+
+  /* У макеті видно верх фото (шар 1536×1914, секція 720) */
+  .hero_image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .hero_container {
+    position: relative;
+  }
+
+  .hero_content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gap-4xl);
+    max-width: calc(940 / 16 * 1rem * var(--fluid-scale));
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .hero_eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-2xl);
+  }
+
+  .hero_bracket {
+    font-family: var(--font-secondary);
+  }
+
+  .hero_main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gap-3xl);
+    width: 100%;
+  }
+
+  .hero_head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gap-2xl);
+  }
+
+  .hero_subtitle {
+    max-width: calc(580 / 16 * 1rem * var(--fluid-scale));
+  }
+
+  .hero_buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap-md);
+  }
+
+  .hero_notes {
+    position: absolute;
+    /* y=554 у макеті = 404 від верху контейнера */
+    top: calc(404 / 16 * 1rem * var(--fluid-scale));
+    inset-inline: 0;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .hero_note {
+    max-width: calc(204 / 16 * 1rem * var(--fluid-scale));
+  }
+
+  .hero_note.--is--last {
+    max-width: calc(249 / 16 * 1rem * var(--fluid-scale));
+    margin-left: auto;
+  }
+
+  .hero_knot {
+    position: absolute;
+    top: calc(530 / 16 * 1rem * var(--fluid-scale));
+    left: 50%;
+    width: calc(62.34 / 16 * 1rem * var(--fluid-scale));
+    height: auto;
+    color: var(--text-always-clay);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  /* Tablet і mobile: фото, як у макеті, лишається шириною 1536 і притиснуте до лівого верхнього кута */
+  @media (max-width: 991px) {
+    .hero_image {
+      width: calc(1536 / 16 * 1rem * var(--fluid-scale));
+      height: calc(1914 / 16 * 1rem * var(--fluid-scale));
+      max-width: none;
+    }
+  }
+
+  /* Tablet: абсолютний блок не враховує padding контейнера — відступаємо вручну */
+  @media (max-width: 991px) {
+    .hero_notes {
+      inset-inline: var(--container-padding-left-right);
+    }
+  }
+
+  /* Tablet: правий текст стоїть від x=461, вузол — нижче (y=560) */
+  @media (min-width: 480px) and (max-width: 991px) {
+    .hero_note.--is--last {
+      margin-left: 0;
+      position: absolute;
+      left: calc(421 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .hero_knot {
+      top: calc(560 / 16 * 1rem * var(--fluid-scale));
+    }
+  }
+
+  /* Mobile: надзаголовок на всю ширину, кнопки в стовпчик, тексти по центру під кнопками */
+  @media (max-width: 479px) {
+    .hero_eyebrow {
+      justify-content: space-between;
+      gap: var(--gap-sm);
+      width: 100%;
+      white-space: nowrap;
+    }
+
+    .hero_buttons {
+      flex-direction: column;
+      width: 100%;
+      gap: var(--gap-md);
+    }
+
+    .hero_buttons > :global(*) {
+      width: 100%;
+    }
+
+    .hero_notes {
+      position: static;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--gap-sm);
+      max-width: calc(274 / 16 * 1rem * var(--fluid-scale));
+      margin: calc(16 / 16 * 1rem * var(--fluid-scale)) auto var(--section-padding-sm);
+      text-align: center;
+    }
+
+    .hero_note,
+    .hero_note.--is--last {
+      max-width: none;
+      margin-left: 0;
+    }
+
+    .hero_knot {
+      top: calc(100 / 16 * 1rem * var(--fluid-scale));
+      width: calc(46.8 / 16 * 1rem * var(--fluid-scale));
+    }
+  }
+</style>

@@ -1,0 +1,82 @@
+---
+// Картинка з Sanity: srcset через CDN (avif/webp автоматично), width/height проти CLS,
+// hotspot → object-position, lazy за замовчуванням, eager + fetchpriority для першого екрана.
+// Порожній alt → «{Назва сторінки} - N» (N — номер картинки на сторінці).
+// Якщо фото в Sanity немає — показується fallback (фото з макета через astro:assets, avif + webp).
+import { Picture } from 'astro:assets';
+import type { DefaultImage } from '../../data/defaultImages';
+import type { SanityImageData } from '../../lib/sanity/types';
+import { imagePosition, imageSize, imageSrcset, imageUrl } from '../../lib/sanity/image';
+
+interface Props extends Omit<astroHTML.JSX.ImgHTMLAttributes, 'src' | 'alt' | 'srcset' | 'width' | 'height'> {
+  image?: SanityImageData;
+  /** Фото за замовчуванням з макета */
+  fallback?: DefaultImage;
+  /** Ширина картинки на екрані, напр. "(max-width: 479px) 100vw, 50vw" */
+  sizes: string;
+  /** Перший екран: eager + fetchpriority="high" */
+  priority?: boolean;
+}
+
+const { image, fallback, sizes, priority = false, class: className, style, ...rest } = Astro.props;
+
+const hasImage = Boolean(image?.asset);
+let alt = '';
+if (hasImage || fallback) {
+  Astro.locals.imageIndex = (Astro.locals.imageIndex ?? 0) + 1;
+  const ownAlt = hasImage ? image?.alt?.trim() : fallback?.alt;
+  alt = ownAlt || `${Astro.locals.pageTitle ?? 'FJELL'} - ${Astro.locals.imageIndex}`;
+}
+const { width, height } = image ? imageSize(image) : { width: undefined, height: undefined };
+const position = image ? imagePosition(image) : undefined;
+const loadingAttrs = {
+  loading: priority ? ('eager' as const) : ('lazy' as const),
+  fetchpriority: priority ? ('high' as const) : undefined,
+  decoding: priority ? ('sync' as const) : ('async' as const),
+};
+// Ширини srcset для фото з макета: не більші за оригінал
+const fallbackWidths = fallback
+  ? [480, 768, 1024, 1536, 1920, 2560].filter((w) => w < fallback.src.width).concat(fallback.src.width)
+  : [];
+---
+
+{hasImage && image ? (
+  <img
+    src={imageUrl(image)}
+    srcset={imageSrcset(image)}
+    sizes={sizes}
+    width={width}
+    height={height}
+    alt={alt}
+    title={alt}
+    draggable="false"
+    class={className}
+    style={[position ? `object-position: ${position}` : '', style].filter(Boolean).join('; ') || undefined}
+    {...loadingAttrs}
+    {...rest}
+  />
+) : (
+  fallback && (
+    <Picture
+      src={fallback.src}
+      formats={['avif', 'webp']}
+      widths={fallbackWidths}
+      sizes={sizes}
+      alt={alt}
+      title={alt}
+      draggable="false"
+      class={className}
+      style={style}
+      pictureAttributes={{ class: 'sanity-image_picture' }}
+      {...loadingAttrs}
+      {...rest}
+    />
+  )
+)}
+
+<style>
+  /* <picture> не впливає на розкладку: стилі задаються самому <img> */
+  :global(.sanity-image_picture) {
+    display: contents;
+  }
+</style>

@@ -1,0 +1,190 @@
+// Збирає SVG-ассети з окремих векторів Figma (design/assets) у цілісні файли src/assets/svg.
+// Координати — з get_design_context (px макета desktop). Кольори → currentColor, щоб керувати ними токенами.
+// Запуск: node scripts/build-svg-assets.mjs
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+
+const SRC = 'design/assets';
+const OUT = 'src/assets/svg';
+mkdirSync(OUT, { recursive: true });
+
+const round = (n) => Math.round(n * 100) / 100;
+
+/** Вміст svg без кореневого тегу, кольори → currentColor */
+function inner(file) {
+  const svg = readFileSync(`${SRC}/${file}`, 'utf8');
+  return svg
+    .replace(/^[\s\S]*?<svg[^>]*>/, '')
+    .replace(/<\/svg>\s*$/, '')
+    .replace(/ id="[^"]*"/g, '')
+    .replace(/(fill|stroke)="(?!none)[^"]*"/g, '$1="currentColor"')
+    .trim();
+}
+
+/** Розміри svg з атрибутів width/height */
+function size(file) {
+  const svg = readFileSync(`${SRC}/${file}`, 'utf8');
+  return {
+    w: Number(svg.match(/width="([\d.]+)"/)[1]),
+    h: Number(svg.match(/height="([\d.]+)"/)[1]),
+  };
+}
+
+/** Складає шматки [файл, x, y] в один svg з початком координат у (ox, oy) */
+function compose(pieces, ox, oy, w, h, extra = '') {
+  const body = pieces
+    .map(
+      ([file, x, y, attrs = '']) =>
+        `<g transform="translate(${round(x - ox)} ${round(y - oy)})"${attrs}>${inner(file)}</g>`,
+    )
+    .join('\n');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none"${extra}>\n${body}\n</svg>\n`;
+}
+
+// ---------- «Вузол» на першому екрані (група 2132:233) ----------
+const heroKnot = [
+  ['hero/knot-1.svg', 741.92, 530],
+  ['hero/knot-2.svg', 758.34, 589.51],
+  ['hero/knot-3.svg', 737, 572.55],
+  ['hero/knot-4.svg', 746.72, 580.86],
+  ['hero/knot-5.svg', 754.94, 595.12],
+  ['hero/knot-6.svg', 749.15, 637.62],
+  ['hero/knot-7.svg', 739.43, 629.35],
+  ['hero/knot-8.svg', 750.47, 562.22],
+  ['hero/knot-9.svg', 740.77, 553.14],
+];
+writeFileSync(`${OUT}/knot.svg`, compose(heroKnot, 737, 530, 62.34, 160));
+
+// ---------- «Вузол» у формі заявки (група 2158:228, дві половини) ----------
+writeFileSync(
+  `${OUT}/knot-outline.svg`,
+  compose(
+    [
+      ['cta/knot-left.svg', 348.52, 327.23],
+      ['cta/knot-right.svg', 351.29, 352.86],
+    ],
+    348.52,
+    327.23,
+    70.92,
+    177.53,
+  ),
+);
+
+// ---------- Логотип у шапці ----------
+writeFileSync(
+  `${OUT}/logo.svg`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 142.313 32" fill="none">\n${inner('hero/logo.svg')}\n</svg>\n`,
+);
+
+// ---------- Іконки точок карти (40×40) ----------
+const icon = (file) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">\n${inner(file)}\n</svg>\n`;
+writeFileSync(`${OUT}/icon-forest.svg`, icon('slavsko/icon-waterfall.svg')); // 78542 — ялинка (Сколівські бескиди)
+writeFileSync(`${OUT}/icon-castle.svg`, icon('slavsko/icon-castle.svg'));
+writeFileSync(`${OUT}/icon-waterfall.svg`, icon('slavsko/icon-tree.svg')); // e49d1 — водоспад (Шипіт)
+writeFileSync(`${OUT}/icon-mountain.svg`, icon('slavsko/icon-mountain.svg'));
+// Потяг у Figma — маска + дзеркальний поворот; беремо саму графіку і віддзеркалюємо по вертикалі
+{
+  const { w, h } = size('slavsko/icon-train.svg');
+  // Внутрішній блок: inset 3.91% / 11.72% від 40×40, графіка з відступом -1.36% / -1.63%
+  const bw = 40 * (1 - 0.1172 * 2);
+  const bh = 40 * (1 - 0.0391 * 2);
+  const gx = 40 * 0.1172 - bw * 0.0163;
+  const gy = 40 * 0.0391 - bh * 0.0136;
+  const sx = (bw * 1.0326) / w;
+  const sy = (bh * 1.0272) / h;
+  writeFileSync(
+    `${OUT}/icon-train.svg`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">\n<g transform="translate(${round(gx)} ${round(gy + bh * 1.0272)}) scale(${round(sx * 1000) / 1000} ${-round(sy * 1000) / 1000})">${inner('slavsko/icon-train.svg')}</g>\n</svg>\n`,
+  );
+}
+
+// ---------- Карта (група 2218:1074): початок координат (1110, 126), 368×1069 ----------
+const OX = 1110;
+const OY = 126;
+// Маршрути: позиція = left/top шару мінус від'ємний inset обгортки
+const routes = [
+  ['slavsko/route-1.svg', 1126.25 - 0.0087 * 57.25, 195 - 0.001 * 433.5],
+  ['slavsko/route-2.svg', 1147.05 - 0.0149 * 33.453, 698 - 0.0023 * 200.5],
+  ['slavsko/route-3.svg', 1168.4 - 0.0044 * 111.985, 741],
+  ['slavsko/route-4.svg', 1324.12 - 0.035 * 12.876, 524 - 0.0041 * 101.5],
+  ['slavsko/route-5.svg', 1238.12 - 0.006 * 82.885, 335.5 - 0.0017 * 291],
+  ['slavsko/route-6.svg', 1315.58 - 0.0112 * 37.144, 737 - 0.0017 * 142],
+];
+const knotFaded = [
+  ['slavsko/knot-1.svg', 1259.59, 609],
+  ['slavsko/knot-2.svg', 1274.95, 664.63],
+  ['slavsko/knot-3.svg', 1255, 648.77],
+  ['slavsko/knot-4.svg', 1264.08, 656.54],
+  ['slavsko/knot-5.svg', 1271.77, 669.87],
+  ['slavsko/knot-6.svg', 1266.35, 709.59],
+  ['slavsko/knot-7.svg', 1257.27, 701.86],
+  ['slavsko/knot-8.svg', 1267.59, 639.12],
+  ['slavsko/knot-9.svg', 1258.52, 630.63],
+];
+// Логотип FJELL, транскрипція і MOUNTAIN VILLAGE: logo-N = Vector (N + 14) з design context
+const v = (n) => `slavsko/logo-${n - 14}.svg`;
+const logo = [
+  [v(15), 1202, 649],
+  [v(16), 1262.32, 649],
+  [v(17), 1303.25, 649],
+  [v(18), 1339.91, 649],
+  [v(19), 1231.48, 649],
+  [v(20), 1230.94, 714.56],
+  [v(21), 1240.2, 714.37],
+  [v(22), 1248.85, 714.55],
+  [v(23), 1256.89, 714.56],
+  [v(24), 1263.95, 714.55],
+  [v(25), 1269.32, 714.56],
+  [v(26), 1277.47, 714.56],
+  [v(23), 1280.38, 714.56],
+  [v(27), 1290.62, 714.56],
+  [v(26), 1298.74, 714.56],
+  [v(28), 1301.85, 714.56],
+  [v(28), 1308.02, 714.56],
+  [v(29), 1313.54, 714.56],
+  [v(30), 1321.08, 714.38],
+  [v(31), 1329.48, 714.56],
+  [v(32), 1261.2, 694.6],
+  [v(33), 1266.09, 695.46],
+  [v(34), 1275.15, 695.34],
+  [v(35), 1279.96, 697.85],
+  [v(36), 1286.35, 697.97],
+  [v(37), 1293.15, 697.97],
+  [v(38), 1301.97, 694.6],
+];
+// Точки (15×15) — у порядку появи під час анімації
+const dots = [
+  [1146, 188],
+  [1314, 328],
+  [1329, 516],
+  [1161, 890],
+  [1314, 873],
+  [1162, 1072],
+];
+
+const g = (pieces, attrs) =>
+  `<g${attrs}>\n${pieces
+    .map(([file, x, y]) => `<g transform="translate(${round(x - OX)} ${round(y - OY)})">${inner(file)}</g>`)
+    .join('\n')}\n</g>`;
+
+// Кожен маршрут — один path зі штрихами-підшляхами; pathLength="1" дає змогу «малювати» його через stroke-dashoffset
+const routeMarkup = routes
+  .map(
+    ([file, x, y], i) =>
+      `<g transform="translate(${round(x - OX)} ${round(y - OY)})">${inner(file).replace('<path ', `<path data-map-route="" style="--i:${i}" pathLength="1" `)}</g>`,
+  )
+  .join('\n');
+
+const map = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 368 1069" fill="none">
+<g data-map-logo="">
+${g(knotFaded, ' opacity="0.2"')}
+${g(logo, '')}
+</g>
+<g data-map-routes="">
+${routeMarkup}
+</g>
+</svg>
+`;
+writeFileSync(`${OUT}/slavsko-map.svg`, map);
+
+console.log('SVG зібрано в', OUT, '— точки карти:', JSON.stringify(dots.map(([x, y]) => [x - OX, y - OY])));

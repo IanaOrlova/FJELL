@@ -1,0 +1,244 @@
+---
+// Секція з формою заявки (Figma: section CTA 2218:1373 / tablet 1505:2849 / mobile 1537:4503).
+// Валідація — src/scripts/forms.js, відправка в Netlify Forms — src/scripts/form-submit.js.
+import KnotOutline from '../../assets/svg/knot-outline.svg';
+import Button from '../ui/Button.astro';
+import Heading from '../ui/Heading.astro';
+import Input from '../ui/Input.astro';
+import RadioGroup from '../ui/RadioGroup.astro';
+import SanityImage from '../ui/SanityImage.astro';
+import { defaultImages } from '../../data/defaultImages';
+import type { CtaData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: CtaData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const {
+  title,
+  text,
+  namePlaceholder = 'Ім’я',
+  phonePlaceholder = 'Телефон',
+  emailPlaceholder = 'Email',
+  commentPlaceholder = 'Коментар',
+  formatLabel,
+  formatOptions = [],
+  submitText = 'Надіслати заявку',
+  waitingText,
+  errorRequired,
+  errorEmail,
+  successTitle,
+  successText,
+  failText,
+  image,
+} = data;
+
+// Ім'я форми в Netlify (Forms → «cta»)
+const formName = 'cta';
+---
+
+<section class:list={['cta', className]} aria-labelledby="cta-title" {...rest}>
+  <div class="cta_media">
+    <SanityImage image={image} fallback={defaultImages.cta} sizes="(max-width: 991px) 100vw, 50vw" class="cta_image" />
+    <KnotOutline class="cta_knot" aria-hidden="true" />
+  </div>
+
+  <div class="cta_body">
+    <div class="cta_head">
+      <Heading as="h2" variant="title-h3" id="cta-title" class="cta_title">
+        {title}
+      </Heading>
+      {text && <p class="cta_text title-h5">{text}</p>}
+    </div>
+
+    <div class="cta_form-wrap">
+      <form
+        name={formName}
+        method="POST"
+        data-netlify="true"
+        data-functional-form
+        data-form-name="CTA form"
+        class="cta_form"
+        novalidate
+      >
+        <input type="hidden" name="form-name" value={formName} />
+        <div class="cta_fields">
+          <Input
+            id="cta-name"
+            name="name"
+            label={namePlaceholder}
+            placeholder={namePlaceholder}
+            autocomplete="name"
+            required
+            error={errorRequired}
+          />
+          <Input
+            id="cta-phone"
+            name="phone"
+            type="tel"
+            label={phonePlaceholder}
+            placeholder={phonePlaceholder}
+            autocomplete="tel"
+            inputmode="tel"
+            required
+            error={errorRequired}
+          />
+          <Input
+            id="cta-email"
+            name="email"
+            type="email"
+            label={emailPlaceholder}
+            placeholder={emailPlaceholder}
+            autocomplete="email"
+            inputmode="email"
+            required
+            error={errorEmail}
+          />
+          <Input
+            id="cta-message"
+            name="message"
+            label={commentPlaceholder}
+            placeholder={commentPlaceholder}
+            multiline
+          />
+          {formatOptions.length > 0 && (
+            <RadioGroup name="format" label={formatLabel ?? ''} options={formatOptions} class="cta_radio" />
+          )}
+        </div>
+        <Button
+          text={submitText}
+          type="submit"
+          variant="primary"
+          class="cta_submit"
+          data-submit-button="true"
+          data-waiting-text={waitingText}
+        />
+      </form>
+
+      <div class="cta_success" data-form-success role="status">
+        {successTitle && <p class="title-h4">{successTitle}</p>}
+        {successText && <p class="body-md">{successText}</p>}
+      </div>
+
+      {failText && (
+        <p class="cta_fail body-sm" data-form-fail role="alert">
+          {failText}
+        </p>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    display: flex;
+    min-height: calc(700 / 16 * 1rem * var(--fluid-scale));
+    background-color: var(--bg-section);
+    color: var(--text-default-primary);
+  }
+
+  .cta_media {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .cta_image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cta_knot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(70.92 / 16 * 1rem * var(--fluid-scale));
+    height: auto;
+    color: var(--icon-default-alw-white);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .cta_body {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-2xl);
+    padding: var(--section-padding-md) var(--container-padding-left-right) var(--section-padding-lg);
+  }
+
+  .cta_head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-20);
+  }
+
+  .cta_text {
+    color: var(--text-default-secondary);
+  }
+
+  .cta_form-wrap {
+    width: calc(442 / 16 * 1rem * var(--fluid-scale));
+    max-width: 100%;
+  }
+
+  .cta_form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-2xl);
+  }
+
+  .cta_fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-sm);
+    width: 100%;
+  }
+
+  /* Стани після відправки показує form-submit.js */
+  .cta_success,
+  .cta_fail {
+    display: none;
+  }
+
+  .cta_success > * + * {
+    margin-top: var(--gap-md);
+  }
+
+  .cta_fail {
+    margin-top: var(--gap-lg);
+    color: var(--input-text-error);
+  }
+
+  /* Tablet і mobile: фото зверху (квадрат), форма під ним */
+  @media (max-width: 991px) {
+    .cta {
+      flex-direction: column;
+    }
+
+    .cta_media {
+      flex: none;
+      aspect-ratio: 1;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .cta_knot {
+      width: calc(50 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .cta_form-wrap {
+      width: 100%;
+    }
+
+    .cta_form :global(.cta_submit) {
+      width: 100%;
+    }
+  }
+</style>

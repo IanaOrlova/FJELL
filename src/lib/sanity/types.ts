@@ -1,0 +1,98 @@
+// Типи даних із Sanity — відповідають проєкціям у queries.ts.
+// Усі поля необов'язкові: секція не падає, якщо клієнт щось не заповнив.
+
+export interface SanityImageData {
+  alt?: string;
+  asset?: {
+    _id: string;
+    url: string;
+    metadata?: { dimensions?: { width: number; height: number; aspectRatio: number }; lqip?: string };
+  };
+  hotspot?: { x: number; y: number; width: number; height: number };
+  crop?: { top: number; bottom: number; left: number; right: number };
+}
+
+export interface ButtonData {
+  text?: string;
+  href?: string;
+}
+
+export interface NavItemData {
+  label?: string;
+  href?: string;
+}
+
+export interface MapPointData {
+  title?: string;
+  line1?: string;
+  line2?: string;
+}
+
+export interface HeroData {
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
+  noteLeft?: string;
+  noteRight?: string;
+  primaryButton?: ButtonData;
+  secondaryButton?: ButtonData;
+  image?: SanityImageData;
+}
+
+export interface SlavskoData {
+  titleLine1?: string;
+  titleLine2?: string;
+  lead?: string;
+  text?: string;
+  features?: string[];
+  background?: SanityImageData;
+  imageMain?: SanityImageData;
+  imageSecondary?: SanityImageData;
+  pointSkole?: MapPointData;
+  pointTustan?: MapPointData;
+  pointStation?: MapPointData;
+  pointPylypets?: MapPointData;
+  pointShypit?: MapPointData;
+  pointBorzhava?: MapPointData;
+}
+
+export interface CtaData {
+  title?: string;
+  text?: string;
+  namePlaceholder?: string;
+  phonePlaceholder?: string;
+  emailPlaceholder?: string;
+  commentPlaceholder?: string;
+  formatLabel?: string;
+  formatOptions?: string[];
+  submitText?: string;
+  waitingText?: string;
+  errorRequired?: string;
+  errorEmail?: string;
+  successTitle?: string;
+  successText?: string;
+  failText?: string;
+  image?: SanityImageData;
+}
+
+export interface SeoData {
+  metaTitle?: string;
+  metaDescription?: string;
+  ogImage?: SanityImageData;
+  noindex?: boolean;
+}
+
+export interface HomePageData {
+  hero?: HeroData;
+  slavsko?: SlavskoData;
+  cta?: CtaData;
+  seo?: SeoData;
+}
+
+export interface SettingsData {
+  nav?: NavItemData[];
+  menuButton?: ButtonData;
+  siteTitle?: string;
+  metaDescription?: string;
+  ogImage?: SanityImageData;
+}

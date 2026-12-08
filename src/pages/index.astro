@@ -1,13 +1,18 @@
 ---
-// Тимчасова сторінка-заглушка: перевірка каркаса до появи секцій пілоту.
+// Головна сторінка: контент — документ «Головна сторінка» в Sanity.
+// Порожні поля заповнюються текстами з макета (src/data/defaults.ts).
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Cta from '../components/sections/Cta.astro';
+import Hero from '../components/sections/Hero.astro';
+import Slavsko from '../components/sections/Slavsko.astro';
+import { defaultCta, defaultHero, defaultSlavsko, withDefaults } from '../data/defaults';
+import { getHomePage } from '../lib/sanity/queries';
+
+const page = await getHomePage();
 ---
 
-<BaseLayout title="FJELL Mountain Resort" description="Сучасний гірський резорт у Славсько" noindex>
-  <main class="container">
-    <section class="flex-v align-center" data-section="placeholder">
-      <h1>FJELL — каркас проєкту</h1>
-      <p>Секції пілоту з’являться тут.</p>
-    </section>
-  </main>
+<BaseLayout title="Головна" seo={page.seo}>
+  <Hero data={withDefaults(page.hero, defaultHero)} />
+  <Slavsko data={withDefaults(page.slavsko, defaultSlavsko)} id="location" />
+  <Cta data={withDefaults(page.cta, defaultCta)} id="request" />
 </BaseLayout>
