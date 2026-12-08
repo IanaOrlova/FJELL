@@ -67,7 +67,9 @@ export interface CtaData {
   formatOptions?: string[];
   submitText?: string;
   waitingText?: string;
-  errorRequired?: string;
+  errorName?: string;
+  errorPhone?: string;
+  errorEmailEmpty?: string;
   errorEmail?: string;
   successTitle?: string;
   successText?: string;

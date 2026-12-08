@@ -30,7 +30,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
 
 <div class:list={['slavsko-map', className]} data-slavsko-map {...rest}>
   <MapGraphic class="slavsko-map_graphic" aria-hidden="true" />
-  <ul class="slavsko-map_points">
+  <ul>
     {points.map(
       ({ point, Icon, x, y, dx, dy }, index) =>
         point?.title && (
@@ -38,9 +38,9 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
             <span class="slavsko-map_dot" aria-hidden="true" />
             <Icon class="slavsko-map_icon" aria-hidden="true" />
             <span class="slavsko-map_texts">
-              <span class="slavsko-map_title body-md-caps">{point.title}</span>
-              {point.line1 && <span class="slavsko-map_line body-2-sm">{point.line1}</span>}
-              {point.line2 && <span class="slavsko-map_line body-2-sm">{point.line2}</span>}
+              <span class="body-md-caps">{point.title}</span>
+              {point.line1 && <span class="body-2-sm text-always-white-a80">{point.line1}</span>}
+              {point.line2 && <span class="body-2-sm text-always-white-a80">{point.line2}</span>}
             </span>
           </li>
         ),
@@ -122,10 +122,6 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
     display: flex;
     flex-direction: column;
     gap: var(--gap-sm);
-  }
-
-  .slavsko-map_line {
-    color: var(--text-always-white-a80);
   }
 
   /* ---------- Анімація (лише коли скрипт поставив data-animate) ---------- */

@@ -53,7 +53,8 @@
 ## Утилиты (global.css)
 - **Раскладка:** `flex-v`, `flex-h`, `flex-v/h/v`, `flex-h/v/h` (направление по брейкпоинтам), `flex--wrap`, `grid-2col`, `grid-3col`, `grid-4col`, `align-start/center/end/stretch`, `justify-start/center/end/space-between/space-around`.
 - **Видимость:** `desktop-hide` (> 991), `tablet-hide` (480–991), `mobile-hide` (≤ 479), `desktop-only`, `mobile-only`, `display--none`, `sr-only`.
-- **Текст:** `text-size-*`, `text-color-*`, `text-weight-light/regular/medium/semibold/bold/extra-bold/black`, `text-style-uppercase/lowercase`, `text-align-left/center/right`.
+- **Текст:** `text-size-*`, `text-weight-light/regular/medium/semibold/bold/extra-bold/black`, `text-style-uppercase/lowercase`, `text-align-left/center/right`.
+- **Цвет текста** (генерируется в `tokens/utilities.css`): класс = имя переменной Figma — `text-default-primary`, `text-default-secondary`, `text-always-white-a80`, `text-always-clay`…
 - **Прочее:** `position--relative`, `overflow--hidden`, `width--100%`, `height--100%`, `margin-top--auto`, `scrollbar--hidden`.
 - **Семантические** (генерируются из токенов): `gap-*`, `padding-*`, `border-radius-*`, `border-width-*`, `icon-*`.
 
@@ -83,6 +84,11 @@
 .--home--about { … }
 ```
 Хук `post-edit` ругается на неэкранированные `/` и `%` в селекторах.
+
+## Класс элемента — только когда нужен
+- Класс `block_element` ставим, **только если у него есть свои стили** в компоненте. Пустых классов «на будущее» нет: тексту хватает стиля текста (`title-h5`), заголовку — `variant` у `<Heading>`.
+- **Цвет текста:** базовый цвет задаём на секции (`.about { color: var(--text-default-primary) }`). Элемент, цвет которого отличается от остального текста секции, получает отдельный класс цвета, а не `color` в своих стилях: `<p class="title-h5 text-default-secondary">`.
+- Состояния цвета (hover ссылок, иконки) остаются в стилях компонента.
 
 ## Ограничения
 - **Не больше 3 классов на элементе.** Если нужно больше — уникальный класс.

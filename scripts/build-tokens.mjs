@@ -215,6 +215,14 @@ const files = {};
       group('Радіуси', 'border radius/', 'border-radius', ['border-radius']),
       group('Товщина бордера', 'border width/', 'border-width', ['border-width']),
       group('Розмір іконки', 'icon height/', 'icon', ['width', 'height']),
+      // Колір тексту: клас = імʼя змінної Figma (text/default/secondary → .text-default-secondary).
+      // Базовий колір секції задаємо на секції, а цим класом — лише елемент, що відрізняється.
+      '/* Колір тексту */\n' +
+        col('Color')
+          .vars.map(([n]) => cssName(n))
+          .filter((v) => v.startsWith('text-'))
+          .map((v) => `.${v} {\n  color: var(--${v}) !important;\n}`)
+          .join('\n'),
     ].join('\n\n') +
     '\n';
 }

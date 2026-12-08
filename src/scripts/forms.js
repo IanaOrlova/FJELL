@@ -4,7 +4,8 @@
 // Розмітка:
 //   <form data-functional-form data-form-name="Footer form">
 //     <input id="email" type="email" name="email" data-form-required />
-//     <div data-form-error data-form-error-for="email">Вкажіть email</div>
+//     <div data-form-error data-form-error-for="email"
+//          data-error-empty="Введіть email" data-error-invalid="Вкажіть коректний email">Введіть email</div>
 //     <button data-submit-button="true" data-waiting-text="Надсилання…"><span>Надіслати</span></button>
 //   </form>
 //   <div data-form-fail>…</div>  (поруч із формою, в тому ж батьківському елементі)
@@ -31,8 +32,12 @@ export function initializeForm(form) {
     return field.parentNode.querySelector('[data-form-error]');
   };
 
-  const fieldError = function (visualEl, controls, errorEl) {
+  // kind: 'empty' — поле порожнє, 'invalid' — заповнене з помилкою (email).
+  // Якщо в елемента помилки є data-error-empty / data-error-invalid, підставляємо відповідний текст.
+  const fieldError = function (visualEl, controls, errorEl, kind) {
     if (errorEl) {
+      const message = kind && errorEl.getAttribute('data-error-' + kind);
+      if (message) errorEl.textContent = message;
       errorEl.style.display = 'block';
       errorEl.setAttribute('role', 'alert');
       if (!errorEl.id) errorEl.id = 'form-error-' + ++errorIdCounter;
@@ -112,9 +117,11 @@ export function initializeForm(form) {
         const isChecked = Array.from(radioGroup).some((radio) => radio.checked);
         if (!isChecked) fieldError(field, radioGroup, errorEl);
       } else if (field.value.trim().length === 0) {
-        fieldError(field, [field], errorEl);
+        // Спочатку перевіряємо, чи поле взагалі заповнене
+        fieldError(field, [field], errorEl, 'empty');
       } else if (field.getAttribute('type') === 'email' && !isValidEmail(field.value)) {
-        fieldError(field, [field], errorEl);
+        // І лише потім — коректність email
+        fieldError(field, [field], errorEl, 'invalid');
       }
     });
 

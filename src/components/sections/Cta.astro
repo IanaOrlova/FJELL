@@ -26,7 +26,9 @@ const {
   formatOptions = [],
   submitText = 'Надіслати заявку',
   waitingText,
-  errorRequired,
+  errorName,
+  errorPhone,
+  errorEmailEmpty,
   errorEmail,
   successTitle,
   successText,
@@ -46,10 +48,10 @@ const formName = 'cta';
 
   <div class="cta_body">
     <div class="cta_head">
-      <Heading as="h2" variant="title-h3" id="cta-title" class="cta_title">
+      <Heading as="h2" variant="title-h3" id="cta-title">
         {title}
       </Heading>
-      {text && <p class="cta_text title-h5">{text}</p>}
+      {text && <p class="title-h5 text-default-secondary">{text}</p>}
     </div>
 
     <div class="cta_form-wrap">
@@ -71,7 +73,7 @@ const formName = 'cta';
             placeholder={namePlaceholder}
             autocomplete="name"
             required
-            error={errorRequired}
+            error={errorName}
           />
           <Input
             id="cta-phone"
@@ -82,7 +84,7 @@ const formName = 'cta';
             autocomplete="tel"
             inputmode="tel"
             required
-            error={errorRequired}
+            error={errorPhone}
           />
           <Input
             id="cta-email"
@@ -93,7 +95,8 @@ const formName = 'cta';
             autocomplete="email"
             inputmode="email"
             required
-            error={errorEmail}
+            error={errorEmailEmpty}
+            errorInvalid={errorEmail}
           />
           <Input
             id="cta-message"
@@ -103,7 +106,7 @@ const formName = 'cta';
             multiline
           />
           {formatOptions.length > 0 && (
-            <RadioGroup name="format" label={formatLabel ?? ''} options={formatOptions} class="cta_radio" />
+            <RadioGroup name="format" label={formatLabel ?? ''} options={formatOptions} />
           )}
         </div>
         <Button
@@ -176,10 +179,8 @@ const formName = 'cta';
     display: flex;
     flex-direction: column;
     gap: var(--size-20);
-  }
-
-  .cta_text {
-    color: var(--text-default-secondary);
+    /* Ширина з макета: на широких екранах текст не розтягується на всю половину */
+    max-width: calc(708 / 16 * 1rem * var(--fluid-scale));
   }
 
   .cta_form-wrap {

@@ -11,7 +11,10 @@ interface Props {
   required?: boolean;
   autocomplete?: astroHTML.JSX.InputHTMLAttributes['autocomplete'];
   inputmode?: astroHTML.JSX.HTMLAttributes['inputmode'];
+  /** Помилка, якщо поле порожнє */
   error?: string;
+  /** Помилка, якщо поле заповнене неправильно (напр. email) */
+  errorInvalid?: string;
   class?: string;
 }
 
@@ -26,6 +29,7 @@ const {
   autocomplete,
   inputmode,
   error,
+  errorInvalid,
   class: className,
 } = Astro.props;
 const validation = required ? ({ 'data-form-required': '', 'aria-required': 'true' } as const) : {};
@@ -50,7 +54,13 @@ const validation = required ? ({ 'data-form-required': '', 'aria-required': 'tru
     />
   )}
   {required && error && (
-    <p class="field_error caption" data-form-error data-form-error-for={id}>
+    <p
+      class="field_error caption"
+      data-form-error
+      data-form-error-for={id}
+      data-error-empty={error}
+      data-error-invalid={errorInvalid}
+    >
       {error}
     </p>
   )}

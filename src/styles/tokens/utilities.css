@@ -89,3 +89,47 @@
   width: var(--icon-height-lg) !important;
   height: var(--icon-height-lg) !important;
 }
+
+/* Колір тексту */
+.text-default-primary {
+  color: var(--text-default-primary) !important;
+}
+.text-default-secondary {
+  color: var(--text-default-secondary) !important;
+}
+.text-default-brand {
+  color: var(--text-default-brand) !important;
+}
+.text-always-white {
+  color: var(--text-always-white) !important;
+}
+.text-always-white-a80 {
+  color: var(--text-always-white-a80) !important;
+}
+.text-always-clay {
+  color: var(--text-always-clay) !important;
+}
+.text-always-primary {
+  color: var(--text-always-primary) !important;
+}
+.text-always-secondary {
+  color: var(--text-always-secondary) !important;
+}
+.text-inverse-primary {
+  color: var(--text-inverse-primary) !important;
+}
+.text-inverse-secondary {
+  color: var(--text-inverse-secondary) !important;
+}
+.text-link-default {
+  color: var(--text-link-default) !important;
+}
+.text-link-hover {
+  color: var(--text-link-hover) !important;
+}
+.text-link-invert {
+  color: var(--text-link-invert) !important;
+}
+.text-link-invert-hover {
+  color: var(--text-link-invert-hover) !important;
+}

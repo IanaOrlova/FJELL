@@ -24,15 +24,15 @@ const { titleLine1, titleLine2, lead, text, features = [], background, imageMain
 
   <div class="slavsko_inner container">
     <div class="slavsko_content">
-      <Heading as="h2" variant="title-h2" id="slavsko-title" class="slavsko_title">
+      <Heading as="h2" variant="title-h2" id="slavsko-title">
         <span class="slavsko_title-line">{titleLine1}</span>
         {titleLine2 && <span class="slavsko_title-line --is--last">{titleLine2}</span>}
       </Heading>
 
       {(lead || text) && (
         <div class="slavsko_texts">
-          {lead && <p class="slavsko_lead title-h5">{lead}</p>}
-          {text && <p class="slavsko_text body-sm">{text}</p>}
+          {lead && <p class="title-h5">{lead}</p>}
+          {text && <p class="body-sm text-always-white-a80">{text}</p>}
         </div>
       )}
 
@@ -128,10 +128,6 @@ const { titleLine1, titleLine2, lead, text, features = [], background, imageMain
     gap: var(--gap-lg);
     max-width: calc(678 / 16 * 1rem * var(--fluid-scale));
     margin-top: var(--gap-3xl);
-  }
-
-  .slavsko_text {
-    color: var(--text-always-white-a80);
   }
 
   /* Фото: велике + мале з накладанням + текстура туману (opacity 24%) */
