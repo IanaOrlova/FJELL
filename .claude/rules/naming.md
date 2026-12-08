@@ -72,7 +72,7 @@
 | `wf-design-mode`, `site-scrollbar`, `.w-*` | удалены |
 
 ## Стили текста
-Классы с именами из Figma: `title-h1…title-h5`, `body-sm`, `body-md`, `body-lg`, `body-md-caps`, `body-sm-caps`, `body-sm-secondary`, `body-2-sm`, `link`, `button_text`. Каждый собирает шрифт, размер, line-height, letter-spacing и weight **из токенов**; состав берём из Figma.
+Классы генерируются из Text Styles Figma (`src/styles/tokens/text.css`): `title-h1…title-h5`, `body-lg`, `body-md`, `body-md-caps`, `body-sm`, `body-sm-caps`, `body-sm-secondary`, `body-2-sm`, `link`, `button_text`, `placeholder`, `caption`. Каждый собирает шрифт, размер (семантический токен — сам меняется на мобильном), weight, line-height, letter-spacing и регистр.
 Тег отвечает за SEO, класс — за внешний вид: `<Heading as="h2" variant="title-h1">`.
 
 ## CSS: экранирование

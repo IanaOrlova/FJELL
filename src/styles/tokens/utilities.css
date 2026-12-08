@@ -1,0 +1,91 @@
+/* Службові класи семантичних токенів: властивість-розмір
+   ЗГЕНЕРОВАНО з design/figma-variables.json (node scripts/build-tokens.mjs). Не редагувати вручну. */
+
+/* Відступ між елементами */
+.gap-tiny {
+  gap: var(--gap-tiny) !important;
+}
+.gap-xs {
+  gap: var(--gap-xs) !important;
+}
+.gap-sm {
+  gap: var(--gap-sm) !important;
+}
+.gap-md {
+  gap: var(--gap-md) !important;
+}
+.gap-lg {
+  gap: var(--gap-lg) !important;
+}
+.gap-xl {
+  gap: var(--gap-xl) !important;
+}
+.gap-2xl {
+  gap: var(--gap-2xl) !important;
+}
+.gap-3xl {
+  gap: var(--gap-3xl) !important;
+}
+.gap-4xl {
+  gap: var(--gap-4xl) !important;
+}
+
+/* Вертикальні відступи секції */
+.padding-sm {
+  padding-block: var(--section-padding-sm) !important;
+}
+.padding-md {
+  padding-block: var(--section-padding-md) !important;
+}
+.padding-lg {
+  padding-block: var(--section-padding-lg) !important;
+}
+
+/* Радіуси */
+.border-radius-xs {
+  border-radius: var(--border-radius-xs) !important;
+}
+.border-radius-sm {
+  border-radius: var(--border-radius-sm) !important;
+}
+.border-radius-md {
+  border-radius: var(--border-radius-md) !important;
+}
+.border-radius-lg {
+  border-radius: var(--border-radius-lg) !important;
+}
+.border-radius-xl {
+  border-radius: var(--border-radius-xl) !important;
+}
+.border-radius-full {
+  border-radius: var(--border-radius-full) !important;
+}
+
+/* Товщина бордера */
+.border-width-sm {
+  border-width: var(--border-width-sm) !important;
+}
+.border-width-md {
+  border-width: var(--border-width-md) !important;
+}
+.border-width-lg {
+  border-width: var(--border-width-lg) !important;
+}
+
+/* Розмір іконки */
+.icon-tiny {
+  width: var(--icon-height-tiny) !important;
+  height: var(--icon-height-tiny) !important;
+}
+.icon-sm {
+  width: var(--icon-height-sm) !important;
+  height: var(--icon-height-sm) !important;
+}
+.icon-md {
+  width: var(--icon-height-md) !important;
+  height: var(--icon-height-md) !important;
+}
+.icon-lg {
+  width: var(--icon-height-lg) !important;
+  height: var(--icon-height-lg) !important;
+}

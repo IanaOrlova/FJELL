@@ -1,0 +1,75 @@
+/* Ширина елемента в колонках сітки Figma: w-col-N (усюди), tablet-w-col-N (480–991), mob-w-col-N (≤479)
+   ЗГЕНЕРОВАНО з design/figma-variables.json (node scripts/build-tokens.mjs). Не редагувати вручну. */
+
+.w-col-1 {
+  width: var(--container-width-1col) !important;
+}
+.w-col-2 {
+  width: var(--container-width-2col) !important;
+}
+.w-col-3 {
+  width: var(--container-width-3col) !important;
+}
+.w-col-4 {
+  width: var(--container-width-4col) !important;
+}
+.w-col-5 {
+  width: var(--container-width-5col) !important;
+}
+.w-col-6 {
+  width: var(--container-width-6col) !important;
+}
+.w-col-7 {
+  width: var(--container-width-7col) !important;
+}
+.w-col-8 {
+  width: var(--container-width-8col) !important;
+}
+.w-col-9 {
+  width: var(--container-width-9col) !important;
+}
+.w-col-10 {
+  width: var(--container-width-10col) !important;
+}
+.w-col-11 {
+  width: var(--container-width-11col) !important;
+}
+.w-col-12 {
+  width: var(--container-width-12col) !important;
+}
+
+@media (min-width: 480px) and (max-width: 991px) {
+  .tablet-w-col-1 {
+    width: var(--container-width-1col) !important;
+  }
+  .tablet-w-col-2 {
+    width: var(--container-width-2col) !important;
+  }
+  .tablet-w-col-3 {
+    width: var(--container-width-3col) !important;
+  }
+  .tablet-w-col-4 {
+    width: var(--container-width-4col) !important;
+  }
+  .tablet-w-col-5 {
+    width: var(--container-width-5col) !important;
+  }
+  .tablet-w-col-6 {
+    width: var(--container-width-6col) !important;
+  }
+}
+
+@media (max-width: 479px) {
+  .mob-w-col-1 {
+    width: var(--container-width-1col) !important;
+  }
+  .mob-w-col-2 {
+    width: var(--container-width-2col) !important;
+  }
+  .mob-w-col-3 {
+    width: var(--container-width-3col) !important;
+  }
+  .mob-w-col-4 {
+    width: var(--container-width-4col) !important;
+  }
+}

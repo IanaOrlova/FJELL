@@ -1,0 +1,11 @@
+/* Усі токени — підключається з src/styles/global.css
+   ЗГЕНЕРОВАНО з design/figma-variables.json (node scripts/build-tokens.mjs). Не редагувати вручну. */
+
+@import './primitives.css';
+@import './size.css';
+@import './frame.css';
+@import './semantic.css';
+@import './theme.css';
+@import './text.css';
+@import './width.css';
+@import './utilities.css';

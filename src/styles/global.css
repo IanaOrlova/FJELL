@@ -2,6 +2,7 @@
    Перенесено з Webflow (_source/style.css) за методологією .claude/rules/naming.md і css.md. */
 
 @import './fluid.css';
+@import './tokens/index.css';
 
 /* =========================================================
    Анімації — одні на весь проєкт
