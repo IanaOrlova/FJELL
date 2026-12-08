@@ -1,0 +1,36 @@
+/* Ядро fluid-системи (колекція Frame у Figma). Див. .claude/rules/tokens.md
+   --viewport-width ставить src/scripts/fluid.js (ширина вікна без скролбару, не більше --max).
+   Значення, які дизайнер змінює у Figma (left-right, column-gap…), — у src/styles/tokens/frame.css. */
+
+:root {
+  --reference: 1536; /* ширина макета desktop */
+  --max: 1536; /* ширше — макет не росте */
+  --min: 320; /* вужче — макет не зменшується */
+
+  /* Fallback без JS: 100vw без одиниць недоступний, тому рахуємо масштаб напряму */
+  --fluid-scale: min(calc(100vw / (var(--reference) * 1px)), calc(var(--max) / var(--reference)));
+}
+
+/* Коли fluid.js поставив --viewport-width — точний масштаб (без скролбару, з мінімумом) */
+:root[style*='--viewport-width'] {
+  --fluid-scale: calc(max(var(--viewport-width), var(--min)) / var(--reference));
+}
+
+@media (max-width: 991px) {
+  :root {
+    --reference: 768;
+  }
+}
+
+@media (max-width: 479px) {
+  :root {
+    --reference: 390;
+  }
+}
+
+/* Контейнер: максимальна ширина = --max, по центру */
+.container {
+  width: 100%;
+  max-width: calc(var(--max) / 16 * 1rem);
+  margin-inline: auto;
+}

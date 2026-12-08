@@ -23,8 +23,10 @@
   ```
 - Режим **Landscape** из Figma не используем: его значения совпадают с Tablet.
 
+**Ядро fluid-системы** — `src/styles/fluid.css` (пишется руками, меняется редко): `--reference` по брейкпоинтам, `--max`, `--min`, формула `--fluid-scale` (с fallback без JS), `.container`. Подключается через `global.css`.
+
 ## Слои токенов (`src/styles/tokens/`, генерирует навык `figma-tokens`, руками не правим)
-1. **frame.css:** `--reference`, `--max`, `--min`, `--fluid-scale`, `--left-right` (паддинг контейнера), `--column-gap`, `--column-size`.
+1. **frame.css:** значения коллекции Frame, которые задаёт дизайнер: `--left-right` (паддинг контейнера), `--column-gap`, `--column-size`.
 2. **basic.css:** max-width контейнера, swatch (базовые цвета), базовая типографика: `--font-primary` (Geist), `--font-secondary` (Roboto Mono), weight, line-height, letter-spacing.
 3. **size.css:** примитивы `--size-N: calc(N / 16 * 1rem * var(--fluid-scale))`, например `--size-24: calc(1.5rem * var(--fluid-scale))`.
 4. **semantic.css:** роли, переопределяются в медиазапросах tablet и mobile: font (`--body-sm/md/lg`, `--h1…h5`, `--link`, `--button`, `--caption`, `--placeholder`), spacing (`tiny…4xl`), icon-height, border-radius, border-width, section-padding.

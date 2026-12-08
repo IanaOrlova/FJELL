@@ -125,7 +125,8 @@ function checkTemplate(src) {
   let markup = src.replace(/^---[\s\S]*?\n---/, (s) => s.replace(/[^\n]/g, ' '));
   markup = markup.replace(/<(style|script)\b[\s\S]*?<\/\1>/g, (s) => s.replace(/[^\n]/g, ' '));
 
-  const scripts = (src.match(/<script\b(?![^>]*application\/ld\+json)/g) || []).length;
+  // Считаем только обычные (бандлящиеся) скрипты: is:inline (fluid.js, год в футере) и JSON-LD — отдельная категория.
+  const scripts = (src.match(/<script\b(?![^>]*(application\/ld\+json|is:inline))/g) || []).length;
   if (scripts > 1) issues.push(`${rel} — ${scripts} тега <script>: в файле компонента не больше одного (rules/scripts.md)`);
 
   const SVG_TAGS = new Set(['svg', 'path', 'g', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse', 'use', 'defs', 'symbol', 'stop', 'lineargradient', 'radialgradient', 'clippath', 'mask', 'pattern', 'filter', 'text', 'tspan', 'title', 'desc', 'marker', 'image', 'foreignobject']);

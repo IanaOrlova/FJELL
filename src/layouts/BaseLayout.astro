@@ -1,0 +1,55 @@
+---
+// Базовий лейаут: head (SEO, OG), fluid-скрипт до першого рендеру, глобальні стилі, Lenis і меню.
+import '../styles/global.css';
+import fluidScript from '../scripts/fluid.js?raw';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const { title, description = '', ogImage, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Fluid-масштабування до першого рендеру: код не змінювати (src/scripts/fluid.js) -->
+    <script is:inline set:html={fluidScript} />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body>
+    <div class="wrapper">
+      <slot />
+    </div>
+
+    <script>
+      // Глобальні скрипти: плавний скрол, меню, шапка, форми
+      import { initLenisMenu } from '../scripts/lenis-menu.js';
+      import { initForms } from '../scripts/forms.js';
+      import { initFormSubmit } from '../scripts/form-submit.js';
+
+      initLenisMenu();
+      initForms();
+      initFormSubmit();
+    </script>
+  </body>
+</html>
