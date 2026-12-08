@@ -74,9 +74,9 @@ const fallbackWidths = fallback
   )
 )}
 
-<style>
+<style is:global>
   /* <picture> не впливає на розкладку: стилі задаються самому <img> */
-  :global(.sanity-image_picture) {
+  .sanity-image_picture {
     display: contents;
   }
 </style>

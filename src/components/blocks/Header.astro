@@ -74,7 +74,7 @@ const items = nav.filter((item) => item.label && item.href);
   </div>
 </header>
 
-<style>
+<style is:global>
   .header {
     position: fixed;
     inset: 0 0 auto;
@@ -90,7 +90,7 @@ const items = nav.filter((item) => item.label && item.href);
 
   /* Після скролу шапка стає щільнішою, щоб читалася поверх будь-якого фону */
   .header[data-scrolled] .header_bar,
-  :global(html[data-menu-open]) .header_bar {
+  html[data-menu-open] .header_bar {
     background-color: color-mix(in srgb, var(--bg-section) 85%, transparent);
     backdrop-filter: blur(calc(8 / 16 * 1rem * var(--fluid-scale)));
   }
@@ -184,7 +184,7 @@ const items = nav.filter((item) => item.label && item.href);
       visibility var(--duration-base) var(--ease-out);
   }
 
-  :global(html[data-menu-open]) .header_menu {
+  html[data-menu-open] .header_menu {
     opacity: 1;
     visibility: visible;
   }

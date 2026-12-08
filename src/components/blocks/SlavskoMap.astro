@@ -70,7 +70,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
   });
 </script>
 
-<style>
+<style is:global>
   .slavsko-map {
     /* Одиниця карти — 1px макета у fluid-масштабі */
     --map-unit: calc(1 / 16 * 1rem * var(--fluid-scale));
@@ -88,7 +88,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
     color: var(--stroke-alw-white);
   }
 
-  .slavsko-map_graphic :global([data-map-logo]) {
+  .slavsko-map_graphic [data-map-logo] {
     color: var(--text-always-clay);
   }
 
@@ -125,7 +125,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
   }
 
   /* ---------- Анімація (лише коли скрипт поставив data-animate) ---------- */
-  .slavsko-map[data-animate] :global([data-map-logo]) {
+  .slavsko-map[data-animate] [data-map-logo] {
     opacity: 0;
     transform: scale(0.92);
     transform-origin: 47.6% 52%;
@@ -136,7 +136,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
   }
 
   /* Маршрут — path з pathLength="1": зсув штриха від 1 до 0 «малює» лінію */
-  .slavsko-map[data-animate] :global([data-map-route]) {
+  .slavsko-map[data-animate] [data-map-route] {
     stroke-dasharray: 1 1;
     stroke-dashoffset: 1;
     transition: stroke-dashoffset 1.4s var(--ease-in-out);
@@ -152,12 +152,12 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
     transition-delay: calc(1.9s + var(--i) * 0.15s);
   }
 
-  .slavsko-map[data-state='visible'] :global([data-map-logo]) {
+  .slavsko-map[data-state='visible'] [data-map-logo] {
     opacity: 1;
     transform: none;
   }
 
-  .slavsko-map[data-state='visible'] :global([data-map-route]) {
+  .slavsko-map[data-state='visible'] [data-map-route] {
     stroke-dashoffset: 0;
   }
 

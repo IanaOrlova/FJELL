@@ -133,7 +133,7 @@ const formName = 'cta';
   </div>
 </section>
 
-<style>
+<style is:global>
   .cta {
     display: flex;
     min-height: calc(700 / 16 * 1rem * var(--fluid-scale));
@@ -238,7 +238,7 @@ const formName = 'cta';
       width: 100%;
     }
 
-    .cta_form :global(.cta_submit) {
+    .cta_form .cta_submit {
       width: 100%;
     }
   }

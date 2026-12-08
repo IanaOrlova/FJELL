@@ -10,8 +10,8 @@
 ## Типы классов
 | Тип | Шаблон | Примеры | Где стили |
 |---|---|---|---|
-| **Блок** | `block`, `word1-word2` | `about`, `card`, `mini-course` | scoped-стили компонента |
-| **Элемент** | `block_element` | `about_head`, `card_media`, `mini-course_title` | scoped-стили компонента |
+| **Блок** | `block`, `word1-word2` | `about`, `card`, `mini-course` | `<style is:global>` компонента |
+| **Элемент** | `block_element` | `about_head`, `card_media`, `mini-course_title` | `<style is:global>` компонента |
 | **Модификатор** (комбо) | `name--value` | `type--big`, `rows--equal`, `gap--25/15`, `module--product-card` | рядом с базовым классом |
 | **Уникальный микс** | `--name--value` | `--home--about`, `--section--about`, `--page--about`, `--is--last`, `--padding-btm--43/34` | только в одном месте |
 | **Утилита** | `property-value` | `flex-v`, `text-align-center`, `mobile-hide` | `src/styles/global.css` |

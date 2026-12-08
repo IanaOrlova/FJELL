@@ -42,7 +42,7 @@
 Правила имён: lowercase, `/` и пробелы → `-`, псевдоним в скобках отбрасывается (`natural/300 (grey L2)` → `--natural-300`). Исключение: `font/font` → `--font-primary`.
 Text Styles `mobile/*` в Figma — неиспользуемый остаток шаблона (Plus Jakarta Sans): мобильные размеры шрифтов приходят из режима Mobile в `Semantic/font/*`.
 
-**Component-токены** (`--card-padding`, `--hero-gap`) объявляются в scoped-стилях компонента и ссылаются на семантику: `--card-padding: var(--gap-lg);`.
+**Component-токены** (`--card-padding`, `--hero-gap`) объявляются в стилях компонента (`<style is:global>`, на корневом классе блока) и ссылаются на семантику: `--card-padding: var(--gap-lg);`.
 
 ## Как выбрать значение при вёрстке
 1. Элемент в Figma привязан к семантической переменной (MCP это показывает) → `var(--gap-lg)`, `var(--container-padding-left-right)`.
