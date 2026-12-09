@@ -1,0 +1,100 @@
+---
+// Construction stage: a ring with a percentage, date and stage name (Figma: buid-item).
+// The arc is drawn with stroke-dashoffset on a circle with pathLength="100", so the offset is "100 - percent".
+// --current is set by the section script while animating; without JS the final value is shown.
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  percent?: number;
+  date?: string;
+  title?: string;
+}
+
+const { percent = 0, date, title, class: className, style, ...rest } = Astro.props;
+const value = Math.min(100, Math.max(0, Math.round(percent)));
+---
+
+<article
+  class:list={['progress-ring', className]}
+  style={`--percent: ${value};${style ?? ''}`}
+  data-progress-ring
+  data-percent={value}
+  {...rest}
+>
+  <div class="progress-ring_chart">
+    <svg class="progress-ring_svg" viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="progress-ring_track" cx="100" cy="100" r="94" pathLength="100"></circle>
+      <circle class="progress-ring_bar" cx="100" cy="100" r="94" pathLength="100"></circle>
+    </svg>
+    <p class="title-h4 progress-ring_value">
+      <span data-progress-value>{value}</span>%
+    </p>
+  </div>
+  {(date || title) && (
+    <div class="progress-ring_texts">
+      {date && <p class="body-sm text-default-secondary">{date}</p>}
+      {title && <h3 class="body-lg">{title}</h3>}
+    </div>
+  )}
+</article>
+
+<style is:global>
+  @layer components {
+    .progress-ring {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-2xl);
+      align-items: center;
+      text-align: center;
+    }
+
+    .progress-ring_chart {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: calc(200 / 16 * 1rem * var(--fluid-scale));
+      height: calc(200 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    /* Rotated by -90deg: the arc starts at 12 o'clock and grows clockwise */
+    .progress-ring_svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring_track,
+    .progress-ring_bar {
+      fill: none;
+      stroke-width: 12;
+    }
+
+    .progress-ring_track {
+      stroke: var(--stroke-default);
+    }
+
+    .progress-ring_bar {
+      stroke: var(--stroke-brand);
+      stroke-dasharray: 100 100;
+      stroke-dashoffset: calc(100 - var(--current, var(--percent)));
+    }
+
+    .progress-ring_value {
+      position: relative;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-ring_texts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+      width: 100%;
+    }
+
+    @media (max-width: 479px) {
+      .progress-ring_chart {
+        width: calc(162 / 16 * 1rem * var(--fluid-scale));
+        height: calc(162 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+  }
+</style>

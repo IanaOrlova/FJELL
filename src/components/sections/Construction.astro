@@ -1,0 +1,124 @@
+---
+// "Construction progress" section (Figma: 2141:2768 / tablet 2213:1005 / mobile 2216:1389).
+// 6 rings: 6 / 3 / 2 columns. When the section enters the viewport, each arc grows clockwise from 0
+// and the number counts up to its value (once, with a 0.1s wave between rings).
+import ProgressRing from '../blocks/ProgressRing.astro';
+import type { ConstructionData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: ConstructionData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const { title } = data;
+const stages = data.stages ?? [];
+---
+
+<section
+  class:list={['construction', className]}
+  aria-labelledby={title ? 'construction-title' : undefined}
+  data-construction
+  {...rest}
+>
+  <div class="construction_inner container">
+    {title && (
+      <h2 class="title-h1" id="construction-title">
+        {title}
+      </h2>
+    )}
+    {stages.length > 0 && (
+      <ul class="construction_grid" role="list">
+        {stages.map((stage) => (
+          <li>
+            <ProgressRing percent={stage.percent} date={stage.date} title={stage.title} />
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  @layer components {
+    .construction {
+      padding-block: var(--section-padding-lg);
+      background-color: var(--bg-section);
+      color: var(--text-default-primary);
+    }
+
+    .construction_inner {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-3xl);
+    }
+
+    .construction_grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--gap-3xl);
+      align-items: start;
+    }
+
+    @media (max-width: 991px) {
+      .construction_grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--gap-2xl);
+      }
+    }
+
+    @media (max-width: 479px) {
+      .construction_grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  }
+</style>
+
+<script>
+  // Count-up of the construction rings. Without JS or with reduced motion the final values stay as rendered.
+  const DURATION = 2500; // ms, agreed with the user
+  const STAGGER = 100; // ms between rings
+  // Same curve as the --ease-out token (cubic-bezier(0.22, 1, 0.36, 1)) ≈ ease-out quint
+  const easeOut = (t: number) => 1 - Math.pow(1 - t, 5);
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function play(ring: HTMLElement, delay: number) {
+    const target = Number(ring.dataset.percent ?? 0);
+    const valueEl = ring.querySelector<HTMLElement>('[data-progress-value]');
+    let start: number | null = null;
+
+    const frame = (now: number) => {
+      start ??= now + delay;
+      const t = Math.min(1, Math.max(0, (now - start) / DURATION));
+      const current = target * easeOut(t);
+      ring.style.setProperty('--current', String(current));
+      if (valueEl) valueEl.textContent = String(Math.round(current));
+      if (t < 1) requestAnimationFrame(frame);
+      else ring.style.removeProperty('--current');
+    };
+    requestAnimationFrame(frame);
+  }
+
+  if (!reducedMotion && 'IntersectionObserver' in window) {
+    document.querySelectorAll<HTMLElement>('[data-construction]').forEach((section) => {
+      const rings = [...section.querySelectorAll<HTMLElement>('[data-progress-ring]')];
+      // Reset to 0 until the section is visible
+      rings.forEach((ring) => {
+        ring.style.setProperty('--current', '0');
+        const valueEl = ring.querySelector<HTMLElement>('[data-progress-value]');
+        if (valueEl) valueEl.textContent = '0';
+      });
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect(); // play once
+          rings.forEach((ring, i) => play(ring, i * STAGGER));
+        },
+        { threshold: 0.3 },
+      );
+      observer.observe(section);
+    });
+  }
+</script>

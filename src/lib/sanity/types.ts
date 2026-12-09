@@ -177,6 +177,18 @@ export interface InvestmentData {
   background?: SanityImageData;
 }
 
+/** One construction stage: ring percentage, date, name */
+export interface ConstructionStageData {
+  percent?: number;
+  date?: string;
+  title?: string;
+}
+
+export interface ConstructionData {
+  title?: string;
+  stages?: ConstructionStageData[];
+}
+
 /** Lead form texts (blocks/LeadForm) */
 export interface LeadFormData {
   namePlaceholder?: string;
@@ -221,6 +233,7 @@ export interface HomePageData {
   wellness?: WellnessData;
   territory?: TerritoryData;
   investment?: InvestmentData;
+  construction?: ConstructionData;
   cta?: CtaData;
   seo?: SeoData;
 }

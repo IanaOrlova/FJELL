@@ -22,6 +22,7 @@ const homePageQuery = /* groq */ `*[_id == "homePage"][0]{
   wellness{ ..., background${image} },
   territory,
   investment{ ..., background${image} },
+  construction,
   cta{ ..., image${image} },
   seo{ ..., ogImage${image} }
 }`;

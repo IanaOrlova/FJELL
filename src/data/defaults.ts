@@ -1,7 +1,7 @@
 // Default content — texts from the Figma design.
 // Shown on the site if the matching Sanity field is empty; scripts/sanity-seed.mjs fills Sanity with it too.
 // Default photos — src/data/defaultImages.ts.
-import type { AboutData, ArchitectureData, AudienceData, CtaData, HeroData, InvestmentData, NumbersData, SeasonsData, SettingsData, SlavskoData, TerritoryData, UnitsData, WellnessData } from '../lib/sanity/types';
+import type { AboutData, ArchitectureData, AudienceData, ConstructionData, CtaData, HeroData, InvestmentData, NumbersData, SeasonsData, SettingsData, SlavskoData, TerritoryData, UnitsData, WellnessData } from '../lib/sanity/types';
 
 export const defaultSettings = {
   nav: [
@@ -196,6 +196,18 @@ export const defaultInvestment = {
   developerLead: 'Команда, що створює не просто квадратні метри, а культуру життя.',
   developerText: 'FORMA 2.0 відповідає за девелопмент проєкту та реалізацію комплексу. У фокусі — якісна інфраструктура, сучасні технології будівництва, довговічність експлуатації та продукт, який зберігає цінність у часі.',
 } satisfies InvestmentData;
+
+export const defaultConstruction = {
+  title: 'Хід будівництва',
+  stages: [
+    { percent: 75, date: 'Липень 2026', title: 'Підготовчі роботи' },
+    { percent: 45, date: 'Липень 2026', title: 'Земляні роботи' },
+    { percent: 32, date: 'Липень 2026', title: 'Інженерні мережі' },
+    { percent: 32, date: 'Липень 2026', title: 'Фундаментні роботи' },
+    { percent: 5, date: 'Липень 2026', title: 'Мурування стін' },
+    { percent: 10, date: 'Липень 2026', title: 'Монолітні роботи' },
+  ],
+} satisfies ConstructionData;
 
 export const defaultCta = {
   title: 'Дізнайтесь більше про інвестицію у FJELL',

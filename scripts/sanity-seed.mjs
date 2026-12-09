@@ -13,6 +13,7 @@ import {
   defaultCta,
   defaultHero,
   defaultInvestment,
+  defaultConstruction,
   defaultNumbers,
   defaultSeasons,
   defaultSettings,
@@ -138,6 +139,11 @@ const sections = {
     ...defaultInvestment,
     background: await upload('investment-bg', 1536, defaultAlts.investment),
   }),
+  construction: async () => ({
+    _type: 'construction',
+    ...defaultConstruction,
+    stages: defaultConstruction.stages.map((stage) => ({ _type: 'stage', _key: key(), ...stage })),
+  }),
   wellness: async () => ({
     _type: 'wellness',
     ...defaultWellness,
@@ -195,6 +201,7 @@ async function seedHome() {
     wellness: await sections.wellness(),
     territory: await sections.territory(),
     investment: await sections.investment(),
+    construction: await sections.construction(),
     cta: {
       _type: 'cta',
       ...defaultCta,
