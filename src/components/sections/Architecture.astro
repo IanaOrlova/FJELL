@@ -121,12 +121,35 @@ const slideItems =
       });
     };
 
-    const go = (direction: 1 | -1) => {
+    // Hidden slides are clipped to nothing, so the browser never lazy-loads their photos and the first
+    // transition would play on an empty slide. Load them all once the slider is 300px from the viewport.
+    const images = slides.flatMap((slide) => [...slide.querySelectorAll('img')]);
+    const preload = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        images.forEach((img) => (img.loading = 'eager'));
+        preload.disconnect();
+      },
+      { rootMargin: '300px' },
+    );
+    preload.observe(slider);
+
+    // Waits until the slide's photo is ready (decode fails on a broken image — then just go on)
+    const ready = (slide: HTMLElement) =>
+      Promise.all(
+        [...slide.querySelectorAll('img')].map((img) => {
+          img.loading = 'eager';
+          return img.decode().catch(() => undefined);
+        }),
+      );
+
+    const go = async (direction: 1 | -1) => {
       if (busy) return;
       busy = true;
       const from = slides[current];
       const nextIndex = (current + direction + slides.length) % slides.length;
       const to = slides[nextIndex];
+      await ready(to);
       const options: KeyframeAnimationOptions = {
         duration: reducedMotion.matches ? 0 : duration,
         easing,
