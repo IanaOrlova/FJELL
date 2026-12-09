@@ -1,0 +1,85 @@
+---
+// Unit format card from Figma (studio / apartment / cottage): photo, name, specs table, outlined button.
+import Button from '../ui/Button.astro';
+import SanityImage from '../ui/SanityImage.astro';
+import type { DefaultImage } from '../../data/defaultImages';
+import type { ButtonData, SanityImageData, UnitSpecData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  title?: string;
+  image?: SanityImageData;
+  /** Default photo from the design */
+  fallback?: DefaultImage;
+  specs?: UnitSpecData[];
+  button?: ButtonData;
+  /** Image width on screen, for srcset */
+  sizes: string;
+}
+
+const { title, image, fallback, specs = [], button, sizes, class: className, ...rest } = Astro.props;
+const rows = specs.filter((spec) => spec.label || spec.value);
+---
+
+<article class:list={['unit-card', className]} {...rest}>
+  <SanityImage image={image} fallback={fallback} sizes={sizes} class="unit-card_image" />
+  <div class="unit-card_body">
+    {title && <h3 class="title-h4">{title}</h3>}
+    {rows.length > 0 && (
+      <dl class="unit-card_specs body-sm">
+        {rows.map((spec) => (
+          <div class="unit-card_row">
+            <dt class="text-default-secondary">{spec.label}</dt>
+            <dd>{spec.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    {button?.text && <Button text={button.text} href={button.href} variant="secondary" class="unit-card_button" />}
+  </div>
+</article>
+
+<style is:global>
+  @layer components {
+    .unit-card {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: var(--gap-3xl);
+    }
+
+    .unit-card_image {
+      display: block;
+      width: 100%;
+      height: calc(320 / 16 * 1rem * var(--fluid-scale));
+      object-fit: cover;
+    }
+
+    .unit-card_body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--size-24);
+      padding: var(--size-24) var(--gap-2xl) 0;
+    }
+
+    .unit-card_specs {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+    }
+
+    .unit-card_row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--gap-md);
+      padding-bottom: var(--gap-md);
+      border-bottom: max(1px, var(--border-width-sm)) solid var(--stroke-default);
+    }
+
+    .unit-card_row dd {
+      text-align: right;
+    }
+
+    .unit-card_button {
+      width: 100%;
+    }
+  }
+</style>

@@ -3,20 +3,24 @@
 // A section missing in Sanity falls back to the design texts (src/data/defaults.ts).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import About from '../components/sections/About.astro';
+import Architecture from '../components/sections/Architecture.astro';
 import Audience from '../components/sections/Audience.astro';
 import Cta from '../components/sections/Cta.astro';
 import Hero from '../components/sections/Hero.astro';
 import Numbers from '../components/sections/Numbers.astro';
 import Slavsko from '../components/sections/Slavsko.astro';
+import Units from '../components/sections/Units.astro';
 import SanityImage from '../components/ui/SanityImage.astro';
 import { defaultImages } from '../data/defaultImages';
 import {
   defaultAbout,
+  defaultArchitecture,
   defaultAudience,
   defaultCta,
   defaultHero,
   defaultNumbers,
   defaultSlavsko,
+  defaultUnits,
   withDefaults,
 } from '../data/defaults';
 import { getHomePage } from '../lib/sanity/queries';
@@ -37,6 +41,8 @@ const hero = withDefaults(page.hero, defaultHero);
   </div>
   <Audience data={withDefaults(page.audience, defaultAudience)} id="audience" />
   <Slavsko data={withDefaults(page.slavsko, defaultSlavsko)} id="location" />
+  <Architecture data={withDefaults(page.architecture, defaultArchitecture)} id="architecture" />
+  <Units data={withDefaults(page.units, defaultUnits)} id="units" />
   <Cta data={withDefaults(page.cta, defaultCta)} id="request" />
 </BaseLayout>
 

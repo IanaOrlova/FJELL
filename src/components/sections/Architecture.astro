@@ -1,0 +1,355 @@
+---
+// "Architecture that doesn't compete with nature" section
+// (Figma: section 2132:471 / tablet 2213:719 / mobile 2216:1103).
+// Desktop: texts on the left, a slider on the right half (to the screen edge); tablet / mobile: slider below.
+// Slider transition is custom (agreed with the user, Swiper has no such effect): see the script below.
+import ChevronRight from '../../assets/svg/chevron-right.svg';
+import SanityImage from '../ui/SanityImage.astro';
+import { defaultArchitectureImages } from '../../data/defaultImages';
+import type { ArchitectureData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: ArchitectureData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const { titleLine1, titleLine2, titleLine3, lead, text } = data;
+const lines = [titleLine1, titleLine2, titleLine3];
+const hasTitle = lines.some(Boolean);
+const features = (data.features ?? []).filter(Boolean);
+const slides = (data.slides ?? []).filter((slide) => slide?.asset);
+// Before the section is filled in Sanity — photos from the design
+const slideItems =
+  slides.length > 0
+    ? slides.map((image) => ({ image, fallback: undefined }))
+    : defaultArchitectureImages.map((fallback) => ({ image: undefined, fallback }));
+---
+
+<section
+  class:list={['architecture', className]}
+  aria-labelledby={hasTitle ? 'architecture-title' : undefined}
+  {...rest}
+>
+  <div class="architecture_inner container">
+    {hasTitle && (
+      <h2 class="title-h2" id="architecture-title">
+        {lines.map(
+          (line, i) => line && <span class:list={['architecture_title-line', `--line--${i + 1}`]}>{line}</span>,
+        )}
+      </h2>
+    )}
+    {(lead || text || features.length > 0) && (
+      <div class="architecture_content">
+        {lead && <p class="title-h5">{lead}</p>}
+        {text && <p class="body-md text-default-secondary">{text}</p>}
+        {features.length > 0 && (
+          <ul class="architecture_list body-md text-default-secondary" role="list">
+            {features.map((feature) => (
+              <li class="architecture_item">{feature}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )}
+  </div>
+
+  {slideItems.length > 0 && (
+    <div class="architecture_slider" data-grow-slider aria-roledescription="carousel" aria-label="Фото архітектури">
+      {slideItems.map((slide, i) => (
+        <div
+          class="architecture_slide"
+          data-slide
+          data-state={i === 0 ? 'active' : undefined}
+          aria-hidden={i === 0 ? undefined : 'true'}
+          aria-roledescription="slide"
+        >
+          <SanityImage
+            image={slide.image}
+            fallback={slide.fallback}
+            sizes="(max-width: 991px) 100vw, 50vw"
+            class="architecture_slide-image"
+          />
+        </div>
+      ))}
+      {slideItems.length > 1 && (
+        <>
+          <button type="button" class="architecture_arrow --is--prev" data-slider-prev aria-label="Попереднє фото">
+            <ChevronRight aria-hidden="true" />
+          </button>
+          <button type="button" class="architecture_arrow --is--next" data-slider-next aria-label="Наступне фото">
+            <ChevronRight aria-hidden="true" />
+          </button>
+        </>
+      )}
+    </div>
+  )}
+</section>
+
+<script>
+  // Slider with a "grow from the center" transition. Swiper has no such effect, so it is custom (agreed with the user).
+  // Next: the new slide opens over the current one from the center to the 4 corners (clip-path inset 50% → 0).
+  // Prev: the current slide closes back into the center (inset 0 → 50%) and reveals the previous one under it.
+  // Loops in both directions; arrows on every screen, swipe on touch screens. No autoplay.
+  const SWIPE_THRESHOLD = 40;
+
+  function initGrowSlider(slider: HTMLElement) {
+    const slides = [...slider.querySelectorAll<HTMLElement>('[data-slide]')];
+    if (slides.length < 2) return;
+
+    const root = getComputedStyle(document.documentElement);
+    const duration = parseFloat(root.getPropertyValue('--duration-slow')) * 1000 || 800;
+    const easing = root.getPropertyValue('--ease-in-out').trim() || 'ease-in-out';
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let current = Math.max(
+      0,
+      slides.findIndex((slide) => slide.dataset.state === 'active'),
+    );
+    let busy = false;
+
+    const setActive = (index: number) => {
+      slides.forEach((slide, i) => {
+        if (i === index) {
+          slide.dataset.state = 'active';
+          slide.removeAttribute('aria-hidden');
+        } else {
+          slide.removeAttribute('data-state');
+          slide.setAttribute('aria-hidden', 'true');
+        }
+        slide.style.zIndex = '';
+        slide.style.clipPath = '';
+      });
+    };
+
+    const go = (direction: 1 | -1) => {
+      if (busy) return;
+      busy = true;
+      const from = slides[current];
+      const nextIndex = (current + direction + slides.length) % slides.length;
+      const to = slides[nextIndex];
+      const options: KeyframeAnimationOptions = {
+        duration: reducedMotion.matches ? 0 : duration,
+        easing,
+        fill: 'forwards',
+      };
+
+      let animation: Animation;
+      if (direction === 1) {
+        // The new slide grows from the center on top of the current one
+        to.style.zIndex = '2';
+        animation = to.animate([{ clipPath: 'inset(50%)' }, { clipPath: 'inset(0%)' }], options);
+      } else {
+        // The previous slide waits underneath, the current one shrinks into the center
+        to.style.zIndex = '1';
+        to.style.clipPath = 'inset(0%)';
+        from.style.zIndex = '2';
+        animation = from.animate([{ clipPath: 'inset(0%)' }, { clipPath: 'inset(50%)' }], options);
+      }
+
+      animation.onfinish = () => {
+        current = nextIndex;
+        setActive(current);
+        animation.cancel();
+        busy = false;
+      };
+    };
+
+    slider.querySelector('[data-slider-prev]')?.addEventListener('click', () => go(-1));
+    slider.querySelector('[data-slider-next]')?.addEventListener('click', () => go(1));
+
+    // Swipe on touch screens only (a mouse uses the arrows)
+    let startX = 0;
+    let startY = 0;
+    slider.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse') return;
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+    slider.addEventListener('pointerup', (event) => {
+      if (event.pointerType === 'mouse') return;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-grow-slider]').forEach(initGrowSlider);
+</script>
+
+<style is:global>
+  @layer components {
+    .architecture {
+      position: relative;
+      min-height: calc(768 / 16 * 1rem * var(--fluid-scale));
+      background-color: var(--bg-section);
+      color: var(--text-default-primary);
+    }
+
+    /* Desktop: the section height comes from the 768 photo (min-height), the bottom padding is only a minimum */
+    .architecture_inner {
+      padding-top: var(--section-padding-lg);
+      padding-bottom: var(--size-100);
+    }
+
+    /* Each title line has its own indent, as in the design */
+    .architecture_title-line {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .architecture_title-line.--line--2 {
+      padding-left: calc(139 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .architecture_title-line.--line--3 {
+      padding-left: var(--size-80);
+    }
+
+    .architecture_content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+      width: calc(514 / 16 * 1rem * var(--fluid-scale));
+      margin: var(--size-30) 0 0 var(--size-80);
+    }
+
+    .architecture_list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-xs);
+    }
+
+    /* Round 8×8 marker in icon/default/grey */
+    .architecture_item {
+      display: flex;
+      align-items: center;
+      gap: var(--size-12);
+    }
+
+    .architecture_item::before {
+      content: '';
+      flex: none;
+      width: var(--size-8);
+      height: var(--size-8);
+      border-radius: 50%;
+      background-color: var(--icon-default-grey);
+    }
+
+    /* Desktop: the right half of the section, to the screen edge */
+    .architecture_slider {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 50%;
+      overflow: hidden;
+      background-color: var(--bg-section);
+      touch-action: pan-y;
+    }
+
+    /* Inactive slides are fully clipped into the center point */
+    .architecture_slide {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(50%);
+    }
+
+    .architecture_slide[data-state='active'] {
+      z-index: 1;
+      clip-path: inset(0%);
+    }
+
+    .architecture_slide-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .architecture_arrow {
+      position: absolute;
+      top: 50%;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--size-32);
+      height: var(--size-32);
+      background-color: var(--icon-default-clay-light);
+      color: var(--icon-default-primary);
+      /* Shadow from Figma (2 2 8, 19% black), no separate token */
+      box-shadow: calc(2 / 16 * 1rem * var(--fluid-scale)) calc(2 / 16 * 1rem * var(--fluid-scale)) var(--size-8)
+        rgb(0 0 0 / 0.19);
+      cursor: pointer;
+      transform: translateY(-50%);
+      transition:
+        background-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out),
+        transform var(--duration-fast) var(--ease-out);
+    }
+
+    .architecture_arrow.--is--prev {
+      left: var(--size-20);
+    }
+
+    .architecture_arrow.--is--next {
+      right: var(--size-20);
+    }
+
+    .architecture_arrow.--is--prev svg {
+      transform: scaleX(-1);
+    }
+
+    @media (hover: hover) {
+      .architecture_arrow:hover {
+        background-color: var(--icon-default-primary);
+        color: var(--icon-default-clay-light);
+      }
+    }
+
+    .architecture_arrow:active {
+      transform: translateY(-50%) scale(0.94);
+    }
+
+    /* Tablet and mobile: texts on top, the slider below at full width */
+    @media (max-width: 991px) {
+      .architecture {
+        min-height: 0;
+      }
+
+      .architecture_inner {
+        padding-bottom: var(--size-80);
+      }
+
+      .architecture_slider {
+        position: relative;
+        width: 100%;
+        height: calc(768 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+
+    @media (min-width: 480px) and (max-width: 991px) {
+      .architecture_content {
+        margin-top: var(--size-32);
+      }
+    }
+
+    @media (max-width: 479px) {
+      .architecture_title-line.--line--2 {
+        padding-left: calc(34 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .architecture_title-line.--line--3 {
+        padding-left: var(--size-100);
+      }
+
+      .architecture_content {
+        width: 100%;
+        margin: var(--size-18) 0 0;
+      }
+
+      .architecture_slider {
+        height: calc(621 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+  }
+</style>

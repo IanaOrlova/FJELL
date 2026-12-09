@@ -8,12 +8,14 @@ import { apiVersion, dataset, projectId } from '../sanity/env.ts';
 import {
   defaultAbout,
   defaultAlts,
+  defaultArchitecture,
   defaultAudience,
   defaultCta,
   defaultHero,
   defaultNumbers,
   defaultSettings,
   defaultSlavsko,
+  defaultUnits,
 } from '../src/data/defaults.ts';
 import { uploadImage } from './lib/sanity-images.mjs';
 
@@ -90,6 +92,29 @@ const sections = {
       background: await upload('audience-bg', 1536, defaultAlts.audienceBackground),
     };
   },
+  architecture: async () => {
+    const slides = [];
+    for (const [i, file] of ['architecture-1', 'architecture-2'].entries()) {
+      const image = await upload(file, 768, defaultAlts.architectureSlides[i]);
+      slides.push({ ...image, _type: 'slide', _key: key() });
+    }
+    return { _type: 'architecture', ...defaultArchitecture, slides };
+  },
+  units: async () => {
+    const files = ['studio', 'apartment', 'cottage'];
+    const cards = [];
+    for (const [i, card] of defaultUnits.cards.entries()) {
+      cards.push({
+        _type: 'unitCard',
+        _key: key(),
+        title: card.title,
+        specs: card.specs.map((spec) => ({ _type: 'spec', _key: key(), ...spec })),
+        button: button(card.button),
+        image: await upload(`units-${files[i]}`, 460, defaultAlts.unitCards[i]),
+      });
+    }
+    return { _type: 'units', ...defaultUnits, cards };
+  },
 };
 
 /** Adds sections that the existing document doesn't have yet (never overwrites the client's content) */
@@ -136,6 +161,8 @@ async function seedHome() {
       imageMain: await upload('slavsko-resort', 637, defaultAlts.slavskoMain),
       imageSecondary: await upload('slavsko-forest', 297, defaultAlts.slavskoSecondary),
     },
+    architecture: await sections.architecture(),
+    units: await sections.units(),
     cta: {
       _type: 'cta',
       ...defaultCta,

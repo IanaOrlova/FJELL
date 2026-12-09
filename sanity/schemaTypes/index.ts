@@ -5,11 +5,13 @@ import { mapPoint } from './objects/mapPoint';
 import { navItem } from './objects/navItem';
 import { seo } from './objects/seo';
 import { about } from './sections/about';
+import { architecture } from './sections/architecture';
 import { audience } from './sections/audience';
 import { cta } from './sections/cta';
 import { hero } from './sections/hero';
 import { numbers } from './sections/numbers';
 import { slavsko } from './sections/slavsko';
+import { units } from './sections/units';
 
 export const schemaTypes = [
   // Documents
@@ -21,6 +23,8 @@ export const schemaTypes = [
   numbers,
   audience,
   slavsko,
+  architecture,
+  units,
   cta,
   // Objects
   button,

@@ -1,0 +1,154 @@
+---
+// "Spaces for rest, work and returning to yourself" section — unit formats
+// (Figma: section 2132:503 / tablet 2213:751 / mobile 2216:1135).
+// Desktop: 3 cards in a row; tablet: one row scrolled by swipe; mobile: cards stacked.
+import UnitCard from '../blocks/UnitCard.astro';
+import { defaultUnitImages } from '../../data/defaultImages';
+import type { UnitsData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: UnitsData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const { titleLine1, titleLine2, lead, text } = data;
+const cards = data.cards ?? [];
+const hasTitle = Boolean(titleLine1 || titleLine2);
+---
+
+<section class:list={['units', className]} aria-labelledby={hasTitle ? 'units-title' : undefined} {...rest}>
+  <div class="units_inner container">
+    <div class="units_head">
+      {hasTitle && (
+        <h2 class="title-h2" id="units-title">
+          {titleLine1 && <span class="units_title-line">{titleLine1}</span>}{' '}
+          {titleLine2 && <span class="units_title-line --is--last">{titleLine2}</span>}
+        </h2>
+      )}
+      {(lead || text) && (
+        <div class="units_texts">
+          {lead && <p class="title-h5">{lead}</p>}
+          {text && <p class="body-md text-default-secondary">{text}</p>}
+        </div>
+      )}
+    </div>
+
+    {cards.length > 0 && (
+      <ul class="units_cards scrollbar--hidden" role="list">
+        {cards.map((card, i) => (
+          <li class="units_item">
+            <UnitCard
+              title={card.title}
+              image={card.image}
+              fallback={defaultUnitImages[i]}
+              specs={card.specs}
+              button={card.button}
+              sizes="(max-width: 479px) 90vw, (max-width: 991px) 60vw, 30vw"
+            />
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  @layer components {
+    .units {
+      padding-top: var(--section-padding-lg);
+      padding-bottom: calc(58 / 16 * 1rem * var(--fluid-scale));
+      background-color: var(--bg-section);
+      color: var(--text-default-primary);
+    }
+
+    .units_inner {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-4xl);
+    }
+
+    .units_head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-xl);
+    }
+
+    /* Desktop: two lines, the second one indented by 80 */
+    .units_title-line {
+      display: block;
+    }
+
+    .units_title-line.--is--last {
+      padding-left: var(--size-80);
+    }
+
+    /* Desktop: lead from x=138, text from x=936 (container + 80 / + 878) */
+    .units_texts {
+      display: grid;
+      grid-template-columns: calc(696 / 16 * 1rem * var(--fluid-scale)) calc(542 / 16 * 1rem * var(--fluid-scale));
+      justify-content: space-between;
+      padding-left: var(--size-80);
+    }
+
+    .units_cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--gap-xl);
+    }
+
+    /* Tablet and mobile: title as one paragraph, texts stacked */
+    @media (max-width: 991px) {
+      .units {
+        padding-bottom: var(--section-padding-lg);
+      }
+
+      .units_head {
+        max-width: calc(690 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .units_title-line,
+      .units_title-line.--is--last {
+        display: inline;
+        padding-left: 0;
+      }
+
+      .units_texts {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap-lg);
+        padding-left: 0;
+      }
+    }
+
+    /* Tablet: one row of 460-wide cards, scrolled by swipe; it runs to the screen edges */
+    @media (min-width: 480px) and (max-width: 991px) {
+      .units_cards {
+        display: flex;
+        margin-inline: calc(-1 * var(--container-padding-left-right));
+        padding-inline: var(--container-padding-left-right);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: var(--container-padding-left-right);
+      }
+
+      .units_item {
+        flex: none;
+        width: calc(460 / 16 * 1rem * var(--fluid-scale));
+        scroll-snap-align: start;
+      }
+    }
+
+    /* Mobile: cards stacked */
+    @media (max-width: 479px) {
+      .units_head {
+        max-width: none;
+      }
+
+      .units_cards {
+        grid-template-columns: 1fr;
+        gap: var(--gap-xl);
+      }
+    }
+  }
+</style>

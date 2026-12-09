@@ -67,6 +67,8 @@ Only `<dialog>` (`showModal()` / `close()`), closes on Esc, backdrop click and t
 
 ## Sliders
 SwiperJS from npm. Arrows get a disabled state on the first and last slide. Swiper CSS goes into the `vendor` layer (`rules/css.md` → "Layers").
+- Looped sliders (agreed in the plan) have no disabled arrows.
+- **A transition the library can't do out of the box** (e.g. a slide growing from the center): write it ourselves in vanilla JS + CSS, **but only after asking the user** in the plan. Don't bend a library's effects to fake it.
 
 ## Third-party scripts (GA, GTM, pixels, chats)
 - At the end of `<body>`. `async` for DOM-independent, `defer` for DOM-dependent.

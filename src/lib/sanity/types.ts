@@ -95,6 +95,36 @@ export interface SlavskoData {
   pointBorzhava?: MapPointData;
 }
 
+export interface ArchitectureData {
+  titleLine1?: string;
+  titleLine2?: string;
+  titleLine3?: string;
+  lead?: string;
+  text?: string;
+  features?: string[];
+  slides?: SanityImageData[];
+}
+
+export interface UnitSpecData {
+  label?: string;
+  value?: string;
+}
+
+export interface UnitCardData {
+  title?: string;
+  image?: SanityImageData;
+  specs?: UnitSpecData[];
+  button?: ButtonData;
+}
+
+export interface UnitsData {
+  titleLine1?: string;
+  titleLine2?: string;
+  lead?: string;
+  text?: string;
+  cards?: UnitCardData[];
+}
+
 /** Lead form texts (blocks/LeadForm) */
 export interface LeadFormData {
   namePlaceholder?: string;
@@ -133,6 +163,8 @@ export interface HomePageData {
   numbers?: NumbersData;
   audience?: AudienceData;
   slavsko?: SlavskoData;
+  architecture?: ArchitectureData;
+  units?: UnitsData;
   cta?: CtaData;
   seo?: SeoData;
 }

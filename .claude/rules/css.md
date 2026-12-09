@@ -83,6 +83,7 @@ Desktop-first, like Webflow. No other breakpoints without a critical need.
 
 ## Animations
 - **Prefer CSS.** JS / GSAP only when a scenario is impossible or awkward in CSS (GSAP from npm).
+- No ready-made animation in a library → a custom one, only after asking the user (`rules/scripts.md` → "Sliders").
 - Tokens in `global.css`, **one set for the whole project**:
   ```css
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
