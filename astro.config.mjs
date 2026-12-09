@@ -5,8 +5,8 @@ import react from '@astrojs/react';
 import sanity from '@sanity/astro';
 import { apiVersion, dataset, projectId } from './sanity/env.ts';
 
-// TODO: replace with the production domain before launch
-const SITE_URL = 'https://example.com';
+// Production address (Cloudflare Pages). With a custom domain: change it here and in public/robots.txt
+const SITE_URL = 'https://fjell.pages.dev';
 
 export default defineConfig({
   site: SITE_URL,
