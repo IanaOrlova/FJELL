@@ -1,13 +1,21 @@
 ---
 // Секція «Славсько — нова хвиля карпатської нерухомості»
-// (Figma: 2218:937 / tablet 1505:2353 / mobile 1537:4009). Карта — blocks/SlavskoMap.
+// (Figma: 2218:937 / tablet 1505:2353 / mobile 1537:4009).
+// Карта локацій (Figma: група 2218:1074, 368×1069 — однакова на всіх брейкпоінтах):
+// графіка (маршрути, логотип) — src/assets/svg/slavsko-map.svg (збирає scripts/build-svg-assets.mjs),
+// точки й підписи — HTML, тексти з Sanity.
+// Анімація при появі: логотип → маршрути «малюються» → точки з підписами з'являються по черзі.
 import { Image } from 'astro:assets';
 import fog from '../../assets/images/fog.png';
-import SlavskoMap from '../blocks/SlavskoMap.astro';
-import Heading from '../ui/Heading.astro';
+import MapGraphic from '../../assets/svg/slavsko-map.svg';
+import IconCastle from '../../assets/svg/icon-castle.svg';
+import IconForest from '../../assets/svg/icon-forest.svg';
+import IconMountain from '../../assets/svg/icon-mountain.svg';
+import IconTrain from '../../assets/svg/icon-train.svg';
+import IconWaterfall from '../../assets/svg/icon-waterfall.svg';
 import SanityImage from '../ui/SanityImage.astro';
 import { defaultImages } from '../../data/defaultImages';
-import type { SlavskoData } from '../../lib/sanity/types';
+import type { MapPointData, SlavskoData } from '../../lib/sanity/types';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: SlavskoData;
@@ -15,6 +23,16 @@ interface Props extends astroHTML.JSX.HTMLAttributes {
 
 const { data = {}, class: className, ...rest } = Astro.props;
 const { titleLine1, titleLine2, lead, text, features = [], background, imageMain, imageSecondary } = data;
+
+// Положення з макета (px від лівого верхнього кута карти): підпис (x, y) і крапка (dx, dy) відносно підпису
+const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: number; dx: number; dy: number }[] = [
+  { point: data.pointSkole, Icon: IconForest, x: 61, y: 0, dx: -25, dy: 62 },
+  { point: data.pointTustan, Icon: IconCastle, x: 229, y: 140, dx: -25, dy: 62 },
+  { point: data.pointStation, Icon: IconTrain, x: 244, y: 328, dx: -25, dy: 62 },
+  { point: data.pointPylypets, Icon: IconMountain, x: 0, y: 719, dx: 51, dy: 45 },
+  { point: data.pointShypit, Icon: IconWaterfall, x: 226, y: 714, dx: -22, dy: 33 },
+  { point: data.pointBorzhava, Icon: IconMountain, x: 0, y: 927, dx: 52, dy: 19 },
+];
 ---
 
 <section class:list={['slavsko', className]} aria-labelledby="slavsko-title" {...rest}>
@@ -24,10 +42,10 @@ const { titleLine1, titleLine2, lead, text, features = [], background, imageMain
 
   <div class="slavsko_inner container">
     <div class="slavsko_content">
-      <Heading as="h2" variant="title-h2" id="slavsko-title">
+      <h2 class="title-h2" id="slavsko-title">
         <span class="slavsko_title-line">{titleLine1}</span>
         {titleLine2 && <span class="slavsko_title-line --is--last">{titleLine2}</span>}
-      </Heading>
+      </h2>
 
       {(lead || text) && (
         <div class="slavsko_texts">
@@ -61,9 +79,49 @@ const { titleLine1, titleLine2, lead, text, features = [], background, imageMain
       </ul>
     )}
 
-    <SlavskoMap data={data} class="slavsko_map" />
+    <div class="slavsko_map" data-slavsko-map>
+      <MapGraphic class="slavsko_map-graphic" aria-hidden="true" />
+      <ul>
+        {points.map(
+          ({ point, Icon, x, y, dx, dy }, index) =>
+            point?.title && (
+              <li class="slavsko_map-point" style={`--x: ${x}; --y: ${y}; --dx: ${dx}; --dy: ${dy}; --i: ${index}`}>
+                <span class="slavsko_map-dot" aria-hidden="true" />
+                <Icon class="slavsko_map-icon" aria-hidden="true" />
+                <span class="slavsko_map-texts">
+                  <span class="body-md-caps">{point.title}</span>
+                  {point.line1 && <span class="body-2-sm text-always-white-a80">{point.line1}</span>}
+                  {point.line2 && <span class="body-2-sm text-always-white-a80">{point.line2}</span>}
+                </span>
+              </li>
+            ),
+        )}
+      </ul>
+    </div>
   </div>
 </section>
+
+<script>
+  // Запуск анімації карти, коли вона з'являється в кадрі (один раз).
+  // Без JS або з prefers-reduced-motion карта показується одразу повністю.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-slavsko-map]').forEach((map) => {
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    map.setAttribute('data-animate', '');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          map.setAttribute('data-state', 'visible');
+          observer.disconnect();
+        });
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(map);
+  });
+</script>
 
 <style is:global>
   .slavsko {
@@ -181,10 +239,103 @@ const { titleLine1, titleLine2, lead, text, features = [], background, imageMain
     list-style: disc;
   }
 
+  /* ---------- Карта ---------- */
   .slavsko_map {
     grid-column: 5;
     grid-row: 1;
     margin-top: var(--size-6);
+    /* Одиниця карти — 1px макета у fluid-масштабі */
+    --map-unit: calc(1 / 16 * 1rem * var(--fluid-scale));
+    position: relative;
+    width: calc(368 * var(--map-unit));
+    height: calc(1069 * var(--map-unit));
+    color: var(--text-always-clay);
+  }
+
+  .slavsko_map-graphic {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--stroke-alw-white);
+  }
+
+  .slavsko_map-graphic [data-map-logo] {
+    color: var(--text-always-clay);
+  }
+
+  .slavsko_map-point {
+    position: absolute;
+    left: calc(var(--x) * var(--map-unit));
+    top: calc(var(--y) * var(--map-unit));
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-lg);
+    width: calc(124 * var(--map-unit));
+  }
+
+  .slavsko_map-dot {
+    position: absolute;
+    left: calc(var(--dx) * var(--map-unit));
+    top: calc(var(--dy) * var(--map-unit));
+    width: var(--size-15);
+    height: var(--size-15);
+    border-radius: var(--border-radius-full);
+    background-color: var(--icon-default-clay-light);
+  }
+
+  .slavsko_map-icon {
+    width: var(--size-40);
+    height: var(--size-40);
+    color: var(--icon-default-alw-white);
+  }
+
+  .slavsko_map-texts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-sm);
+  }
+
+  /* ---------- Анімація (лише коли скрипт поставив data-animate) ---------- */
+  .slavsko_map[data-animate] [data-map-logo] {
+    opacity: 0;
+    transform: scale(0.92);
+    transform-origin: 47.6% 52%;
+    transform-box: view-box;
+    transition:
+      opacity var(--duration-slow) var(--ease-out),
+      transform var(--duration-slow) var(--ease-out);
+  }
+
+  /* Маршрут — path з pathLength="1": зсув штриха від 1 до 0 «малює» лінію */
+  .slavsko_map[data-animate] [data-map-route] {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.4s var(--ease-in-out);
+    transition-delay: calc(0.6s + var(--i) * 0.12s);
+  }
+
+  .slavsko_map[data-animate] .slavsko_map-point {
+    opacity: 0;
+    transform: translateY(calc(8 * var(--map-unit)));
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+    transition-delay: calc(1.9s + var(--i) * 0.15s);
+  }
+
+  .slavsko_map[data-state='visible'] [data-map-logo] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .slavsko_map[data-state='visible'] [data-map-route] {
+    stroke-dashoffset: 0;
+  }
+
+  .slavsko_map[data-state='visible'] .slavsko_map-point {
+    opacity: 1;
+    transform: none;
   }
 
   /* Tablet і mobile: фон, як у макеті, шириною 1536 від лівого краю */

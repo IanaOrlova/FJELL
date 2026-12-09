@@ -1,11 +1,8 @@
 ---
 // Секція з формою заявки (Figma: section CTA 2218:1373 / tablet 1505:2849 / mobile 1537:4503).
-// Валідація — src/scripts/forms.js, відправка в Netlify Forms — src/scripts/form-submit.js.
+// Сама форма — blocks/LeadForm.astro.
 import KnotOutline from '../../assets/svg/knot-outline.svg';
-import Button from '../ui/Button.astro';
-import Heading from '../ui/Heading.astro';
-import Input from '../ui/Input.astro';
-import RadioGroup from '../ui/RadioGroup.astro';
+import LeadForm from '../blocks/LeadForm.astro';
 import SanityImage from '../ui/SanityImage.astro';
 import { defaultImages } from '../../data/defaultImages';
 import type { CtaData } from '../../lib/sanity/types';
@@ -15,29 +12,7 @@ interface Props extends astroHTML.JSX.HTMLAttributes {
 }
 
 const { data = {}, class: className, ...rest } = Astro.props;
-const {
-  title,
-  text,
-  namePlaceholder = 'Ім’я',
-  phonePlaceholder = 'Телефон',
-  emailPlaceholder = 'Email',
-  commentPlaceholder = 'Коментар',
-  formatLabel,
-  formatOptions = [],
-  submitText = 'Надіслати заявку',
-  waitingText,
-  errorName,
-  errorPhone,
-  errorEmailEmpty,
-  errorEmail,
-  successTitle,
-  successText,
-  failText,
-  image,
-} = data;
-
-// Ім'я форми в Netlify (Forms → «cta»)
-const formName = 'cta';
+const { title, text, image, ...form } = data;
 ---
 
 <section class:list={['cta', className]} aria-labelledby="cta-title" {...rest}>
@@ -48,88 +23,12 @@ const formName = 'cta';
 
   <div class="cta_body">
     <div class="cta_head">
-      <Heading as="h2" variant="title-h3" id="cta-title">
-        {title}
-      </Heading>
+      <h2 class="title-h3" id="cta-title">{title}</h2>
       {text && <p class="title-h5 text-default-secondary">{text}</p>}
     </div>
 
-    <div class="cta_form-wrap">
-      <form
-        name={formName}
-        method="POST"
-        data-netlify="true"
-        data-functional-form
-        data-form-name="CTA form"
-        class="cta_form"
-        novalidate
-      >
-        <input type="hidden" name="form-name" value={formName} />
-        <div class="cta_fields">
-          <Input
-            id="cta-name"
-            name="name"
-            label={namePlaceholder}
-            placeholder={namePlaceholder}
-            autocomplete="name"
-            required
-            error={errorName}
-          />
-          <Input
-            id="cta-phone"
-            name="phone"
-            type="tel"
-            label={phonePlaceholder}
-            placeholder={phonePlaceholder}
-            autocomplete="tel"
-            inputmode="tel"
-            required
-            error={errorPhone}
-          />
-          <Input
-            id="cta-email"
-            name="email"
-            type="email"
-            label={emailPlaceholder}
-            placeholder={emailPlaceholder}
-            autocomplete="email"
-            inputmode="email"
-            required
-            error={errorEmailEmpty}
-            errorInvalid={errorEmail}
-          />
-          <Input
-            id="cta-message"
-            name="message"
-            label={commentPlaceholder}
-            placeholder={commentPlaceholder}
-            multiline
-          />
-          {formatOptions.length > 0 && (
-            <RadioGroup name="format" label={formatLabel ?? ''} options={formatOptions} />
-          )}
-        </div>
-        <Button
-          text={submitText}
-          type="submit"
-          variant="primary"
-          class="cta_submit"
-          data-submit-button="true"
-          data-waiting-text={waitingText}
-        />
-      </form>
-
-      <div class="cta_success" data-form-success role="status">
-        {successTitle && <p class="title-h4">{successTitle}</p>}
-        {successText && <p class="body-md">{successText}</p>}
-      </div>
-
-      {failText && (
-        <p class="cta_fail body-sm" data-form-fail role="alert">
-          {failText}
-        </p>
-      )}
-    </div>
+    {/* Імʼя форми в Netlify: «cta» */}
+    <LeadForm formName="cta" data={form} class="cta_form" />
   </div>
 </section>
 
@@ -183,38 +82,9 @@ const formName = 'cta';
     max-width: calc(708 / 16 * 1rem * var(--fluid-scale));
   }
 
-  .cta_form-wrap {
+  .cta_form {
     width: calc(442 / 16 * 1rem * var(--fluid-scale));
     max-width: 100%;
-  }
-
-  .cta_form {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--gap-2xl);
-  }
-
-  .cta_fields {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-sm);
-    width: 100%;
-  }
-
-  /* Стани після відправки показує form-submit.js */
-  .cta_success,
-  .cta_fail {
-    display: none;
-  }
-
-  .cta_success > * + * {
-    margin-top: var(--gap-md);
-  }
-
-  .cta_fail {
-    margin-top: var(--gap-lg);
-    color: var(--input-text-error);
   }
 
   /* Tablet і mobile: фото зверху (квадрат), форма під ним */
@@ -234,11 +104,7 @@ const formName = 'cta';
       width: calc(50 / 16 * 1rem * var(--fluid-scale));
     }
 
-    .cta_form-wrap {
-      width: 100%;
-    }
-
-    .cta_form .cta_submit {
+    .cta_form {
       width: 100%;
     }
   }

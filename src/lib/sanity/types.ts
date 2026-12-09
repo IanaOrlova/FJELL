@@ -56,9 +56,8 @@ export interface SlavskoData {
   pointBorzhava?: MapPointData;
 }
 
-export interface CtaData {
-  title?: string;
-  text?: string;
+/** Тексти форми заявки (blocks/LeadForm) */
+export interface LeadFormData {
   namePlaceholder?: string;
   phonePlaceholder?: string;
   emailPlaceholder?: string;
@@ -74,6 +73,11 @@ export interface CtaData {
   successTitle?: string;
   successText?: string;
   failText?: string;
+}
+
+export interface CtaData extends LeadFormData {
+  title?: string;
+  text?: string;
   image?: SanityImageData;
 }
 

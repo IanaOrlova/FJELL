@@ -25,7 +25,7 @@ description: Сверстать секцию или страницу по ссы
 ## Секция: About
 Компоненты:
 - новые: sections/About.astro, blocks/StatCard.astro
-- переиспользуем: ui/Heading, ui/Text, ui/Button, ui/SanityImage
+- переиспользуем: ui/Button, ui/SanityImage, ui/Input, blocks/LeadForm (заголовки и текст — тегами с классом стиля)
 - модифицируем: ui/Button — новый вариант `outline`
 Глубина: StatCard — отдельный компонент (повторяется 4 раза), остальное — разметка секции.
 Пропы и варианты: About — theme (light/dark), imagePosition (left/right).

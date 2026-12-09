@@ -1,0 +1,144 @@
+---
+// Форма заявки: імʼя, телефон, email, коментар, формат, кнопка + стани «успіх» / «помилка відправки».
+// Валідація — src/scripts/forms.js, відправка в Netlify Forms — src/scripts/form-submit.js.
+// Ширину й положення задає секція класом на корені.
+import Button from '../ui/Button.astro';
+import Input from '../ui/Input.astro';
+import RadioGroup from '../ui/RadioGroup.astro';
+import type { LeadFormData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  /** Імʼя форми в Netlify (Forms → імʼя): за ним видно, звідки прийшла заявка */
+  formName: string;
+  /** Тексти з Sanity */
+  data?: LeadFormData;
+}
+
+const { formName, data = {}, class: className, ...rest } = Astro.props;
+const {
+  namePlaceholder = 'Ім’я',
+  phonePlaceholder = 'Телефон',
+  emailPlaceholder = 'Email',
+  commentPlaceholder = 'Коментар',
+  formatLabel,
+  formatOptions = [],
+  submitText = 'Надіслати заявку',
+  waitingText,
+  errorName,
+  errorPhone,
+  errorEmailEmpty,
+  errorEmail,
+  successTitle,
+  successText,
+  failText,
+} = data;
+
+// id полів унікальні на сторінці, навіть якщо форм кілька
+const id = (field: string) => `${formName}-${field}`;
+---
+
+<div class:list={['lead-form', className]} {...rest}>
+  <form
+    name={formName}
+    method="POST"
+    data-netlify="true"
+    data-functional-form
+    data-form-name={formName}
+    class="lead-form_form"
+    novalidate
+  >
+    <input type="hidden" name="form-name" value={formName} />
+    <div class="lead-form_fields">
+      <Input
+        id={id('name')}
+        name="name"
+        label={namePlaceholder}
+        placeholder={namePlaceholder}
+        autocomplete="name"
+        required
+        error={errorName}
+      />
+      <Input
+        id={id('phone')}
+        name="phone"
+        type="tel"
+        label={phonePlaceholder}
+        placeholder={phonePlaceholder}
+        autocomplete="tel"
+        inputmode="tel"
+        required
+        error={errorPhone}
+      />
+      <Input
+        id={id('email')}
+        name="email"
+        type="email"
+        label={emailPlaceholder}
+        placeholder={emailPlaceholder}
+        autocomplete="email"
+        inputmode="email"
+        required
+        error={errorEmailEmpty}
+        errorInvalid={errorEmail}
+      />
+      <Input id={id('message')} name="message" label={commentPlaceholder} placeholder={commentPlaceholder} multiline />
+      {formatOptions.length > 0 && <RadioGroup name="format" label={formatLabel ?? ''} options={formatOptions} />}
+    </div>
+    <Button
+      text={submitText}
+      type="submit"
+      variant="primary"
+      class="lead-form_submit"
+      data-submit-button="true"
+      data-waiting-text={waitingText}
+    />
+  </form>
+
+  <div class="lead-form_success" data-form-success role="status">
+    {successTitle && <p class="title-h4">{successTitle}</p>}
+    {successText && <p class="body-md">{successText}</p>}
+  </div>
+
+  {failText && (
+    <p class="lead-form_fail body-sm" data-form-fail role="alert">
+      {failText}
+    </p>
+  )}
+</div>
+
+<style is:global>
+  .lead-form_form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-2xl);
+  }
+
+  .lead-form_fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-sm);
+    width: 100%;
+  }
+
+  /* Стани після відправки показує form-submit.js */
+  .lead-form_success,
+  .lead-form_fail {
+    display: none;
+  }
+
+  .lead-form_success > * + * {
+    margin-top: var(--gap-md);
+  }
+
+  .lead-form_fail {
+    margin-top: var(--gap-lg);
+    color: var(--input-text-error);
+  }
+
+  @media (max-width: 479px) {
+    .lead-form_form .lead-form_submit {
+      width: 100%;
+    }
+  }
+</style>

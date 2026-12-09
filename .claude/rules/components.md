@@ -13,7 +13,11 @@ src/
 └─ styles/       # tokens/, global.css
 ```
 
-**Универсальный минимум `ui/`:** Button, Heading, Text, Link, Icon, SanityImage, Container, Section, Input / Textarea / Checkbox / Radio / Form, Modal, VideoEmbed, Slider, Pagination, Breadcrumbs.
+**Универсальный минимум `ui/`:** Button, Link, Icon, SanityImage, Input (+ textarea) / Checkbox / RadioGroup, Modal, VideoEmbed, Slider, Pagination, Breadcrumbs.
+
+- **Заголовки и текст — обычные теги с классом стиля**, без компонентов-обёрток: `<h1 class="title-h2">`, `<p class="body-md">`. Тег — для SEO, класс — для вида.
+- **Контейнер** — класс `.container`, без компонента.
+- **Форма целиком** (поля, кнопка, success / fail, атрибуты Netlify) — блок в `blocks/` (`LeadForm`). Секция только ставит её и задаёт ширину классом. Поля внутри — компоненты `ui/` (`Input`, `RadioGroup`), чтобы собирать из них и другие формы.
 
 ## Структура секции: секция → контейнер → контент
 Весь контент секции лежит в `.container` (`src/styles/fluid.css`):
