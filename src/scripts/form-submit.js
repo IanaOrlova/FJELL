@@ -1,14 +1,19 @@
 // Submits forms to the site's own endpoint — a Cloudflare Pages Function (functions/api/lead.ts) that emails them.
 // Listens to the submit event that forms.js dispatches after successful validation.
 // Form markup: <form name="cta" action="/api/lead" method="POST" data-functional-form data-form-name="cta">
-//   + hidden inputs: form-name (which form), [data-form-started] (filled here: when the form was shown)
+//   + hidden input form-name (which form); "elapsed" is added on submit: ms since the page opened
+//     (measured by one browser clock; the endpoint marks too fast submissions as possible spam)
 //     and the honeypot "website" (hidden from people; bots fill it and the endpoint drops the submission).
 //     "page" is added on submit: the full page address (with UTM tags) — shown in the email.
 // Success → the form is hidden, [data-form-success] is shown at the form's height (the page doesn't jump);
 // error → [data-form-fail] is shown.
 
+// When the page was opened (performance.now() — not affected by the computer's clock)
+const openedAt = performance.now();
+
 async function sendForm(form) {
   const data = new FormData(form);
+  data.set('elapsed', String(Math.round(performance.now() - openedAt)));
   data.set('page', location.href);
   const response = await fetch(form.action, {
     method: 'POST',
@@ -19,10 +24,6 @@ async function sendForm(form) {
 
 export function initFormSubmit() {
   document.querySelectorAll('form[data-functional-form]').forEach((form) => {
-    // Fill time check: the endpoint drops forms sent faster than a person can type
-    const started = form.querySelector('[data-form-started]');
-    if (started) started.value = String(Date.now());
-
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const parent = form.parentNode;

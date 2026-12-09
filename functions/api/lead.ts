@@ -3,7 +3,9 @@
 //   RESEND_API_KEY  — secret, Resend API key (resend.com → API Keys)
 //   LEAD_EMAIL_TO   — where submissions go (without a verified domain in Resend: only the Resend account email)
 //   LEAD_EMAIL_FROM — sender; default "FJELL <onboarding@resend.dev>" (works without a domain)
-// Spam protection: a honeypot field, a minimum fill time and a simple per-IP rate limit.
+// Spam protection: a honeypot field (filled — dropped), a minimum fill time (too fast — sent, marked in the subject,
+// so a real person is never lost) and a simple per-IP rate limit. Dropped and marked submissions are logged
+// (Cloudflare → Workers & Pages → the project → Functions → Logs), without personal data.
 // Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 sending failed.
 
 interface Env {
@@ -72,6 +74,16 @@ function pageAddress(value: string, request: Request): string {
   return '';
 }
 
+/** "09.12, 23:41" in Kyiv time */
+const kyivTime = () =>
+  new Intl.DateTimeFormat('uk-UA', {
+    timeZone: 'Europe/Kyiv',
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date());
+
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 export async function onRequestPost({ request, env }: Context): Promise<Response> {
@@ -86,9 +98,19 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
       .trim()
       .slice(0, 2000);
 
-  // Honeypot filled or the form sent too fast: answer "ok" so the bot doesn't retry, but send nothing
-  const started = Number(field('started'));
-  if (field('website') || !started || Date.now() - started < MIN_FILL_MS) return json({ ok: true });
+  const formName = field('form-name');
+
+  // Honeypot filled — a bot: answer "ok" so it doesn't retry, but send nothing
+  if (field('website')) {
+    console.log('lead: dropped, honeypot filled', { form: formName });
+    return json({ ok: true });
+  }
+
+  // Fill time, measured in the browser (one clock, so a wrong computer clock doesn't matter).
+  // Too fast is suspicious, but browser autofill can be fast too: the email is sent, marked in the subject.
+  const elapsed = Number(field('elapsed'));
+  const suspicious = !(elapsed >= MIN_FILL_MS);
+  if (suspicious) console.log('lead: marked as possible spam, fill time', { form: formName, elapsed: field('elapsed') });
 
   if (isRateLimited(request.headers.get('CF-Connecting-IP') ?? 'unknown')) {
     return json({ ok: false, error: 'rate' }, 429);
@@ -105,7 +127,6 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     return json({ ok: false, error: 'config' }, 500);
   }
 
-  const formName = field('form-name');
   const source = FORM_TITLES[formName] ?? formName ?? 'Сайт';
   const rows = FIELDS.filter(([name]) => field(name)).map(([name, label]) => [label, field(name)]);
   const page = pageAddress(field('page'), request);
@@ -118,7 +139,8 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
       from: env.LEAD_EMAIL_FROM || 'FJELL <onboarding@resend.dev>',
       to: env.LEAD_EMAIL_TO.split(',').map((address) => address.trim()),
       reply_to: email,
-      subject: `Нова заявка: ${field('name')} — ${source}`,
+      // The time keeps every submission a separate email (Gmail threads emails with the same subject)
+      subject: `${suspicious ? '[можливо спам] ' : ''}Нова заявка: ${field('name')} — ${source}, ${kyivTime()}`,
       text: [...rows.map(([label, value]) => `${label}: ${value}`), '', `Звідки: ${source}`, page && `Сторінка: ${page}`].join('\n'),
       // Hidden first line: the inbox preview shows it instead of the table cells glued together
       html: `<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(preview)}</div><table cellpadding="6">${rows
