@@ -36,11 +36,13 @@ const items = (data.items ?? []).filter((item) => item.question);
       </div>
     )}
     {items.length > 0 && (
-      <div class="faq_list">
+      <ul class="faq_list">
         {items.map((item) => (
-          <FaqItem question={item.question} answer={item.answer} name="faq" />
+          <li>
+            <FaqItem question={item.question} answer={item.answer} name="faq" />
+          </li>
         ))}
-      </div>
+      </ul>
     )}
   </div>
 </section>

@@ -77,3 +77,4 @@ All section content lives in `.container` (`src/styles/fluid.css`):
 - Styles — `<style is:global>` with `@layer components { … }` inside, no `!important` (`rules/css.md` → "Layers").
 - Component script — a single `<script>` in the same file (see `rules/scripts.md`).
 - Semantic root tag (`section`, `article`, `nav`, `header`, `footer`, `ul/li`…).
+- Repeating items (FAQ, cards, stages…) — `<ul>` + `<li>` around each item, the component inside the `<li>` (`rules/seo.md` → Semantics).

@@ -2,6 +2,7 @@
 
 ## Semantics — from day one
 Fixing it later takes long. Every section is a `<section>` with a heading; navigation — `<nav>`; lists — `<ul>/<li>`; cards — `<article>`; one `<h1>` per page; heading levels don't skip. The tag sets the meaning, the text style class sets the look.
+- **Any set of repeating items is a list:** the wrapper is `<ul>` (`<ol>` if the order matters), every item is an `<li>`, and the component (`<details>`, `<article>`, a card) goes inside the `<li>`. This covers FAQ items, cards, stages, features, menu and footer links, socials — never a bare `<div>` around repeated components. Lists are reset in `global.css` (no padding, no markers), so the layout doesn't change.
 
 ## Head (BaseLayout)
 - `<html lang="…">` — the language of the Figma content. With more than one locale — `hreflang`.
