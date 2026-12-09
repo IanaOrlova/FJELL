@@ -51,6 +51,23 @@ function isRateLimited(ip: string): boolean {
 const json = (body: object, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
+/**
+ * The page the form was sent from: the "page" field (full address with UTM tags), else the Referer.
+ * Only addresses of this site are accepted, so a bot can't put a foreign link into the email.
+ */
+function pageAddress(value: string, request: Request): string {
+  const host = new URL(request.url).host;
+  for (const candidate of [value, request.headers.get('Referer') ?? '']) {
+    try {
+      const url = new URL(candidate);
+      if (url.host === host && /^https?:$/.test(url.protocol)) return url.href.slice(0, 500);
+    } catch {
+      // not a URL — try the next source
+    }
+  }
+  return '';
+}
+
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 export async function onRequestPost({ request, env }: Context): Promise<Response> {
@@ -87,7 +104,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   const formName = field('form-name');
   const source = FORM_TITLES[formName] ?? formName ?? 'Сайт';
   const rows = FIELDS.filter(([name]) => field(name)).map(([name, label]) => [label, field(name)]);
-  const page = request.headers.get('Referer') ?? '';
+  const page = pageAddress(field('page'), request);
 
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -97,10 +114,12 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
       to: env.LEAD_EMAIL_TO.split(',').map((address) => address.trim()),
       reply_to: email,
       subject: `Нова заявка: ${field('name')} — ${source}`,
-      text: [...rows.map(([label, value]) => `${label}: ${value}`), '', `Звідки: ${source}`, page].join('\n'),
+      text: [...rows.map(([label, value]) => `${label}: ${value}`), '', `Звідки: ${source}`, page && `Сторінка: ${page}`].join('\n'),
       html: `<table cellpadding="6">${rows
         .map(([label, value]) => `<tr><td><b>${escapeHtml(label)}</b></td><td>${escapeHtml(value)}</td></tr>`)
-        .join('')}</table><p>Звідки: ${escapeHtml(source)}<br>${escapeHtml(page)}</p>`,
+        .join('')}</table><p>Звідки: ${escapeHtml(source)}${
+        page ? `<br>Сторінка: <a href="${escapeHtml(page)}">${escapeHtml(page)}</a>` : ''
+      }</p>`,
     }),
   });
 

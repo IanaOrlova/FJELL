@@ -133,8 +133,12 @@ const id = (field: string) => `${formName}-${field}`;
       display: none;
     }
 
-    .lead-form_success > * + * {
-      margin-top: var(--gap-md);
+    /* Shown by form-submit.js (display: flex) at the height of the hidden form, text centered vertically */
+    .lead-form_success {
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--gap-md);
+      min-height: var(--form-height, auto);
     }
 
     /* Visually hidden without moving off-screen (an offset would add horizontal scroll in the modal) */

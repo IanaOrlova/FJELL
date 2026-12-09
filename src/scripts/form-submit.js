@@ -3,12 +3,16 @@
 // Form markup: <form name="cta" action="/api/lead" method="POST" data-functional-form data-form-name="cta">
 //   + hidden inputs: form-name (which form), [data-form-started] (filled here: when the form was shown)
 //     and the honeypot "website" (hidden from people; bots fill it and the endpoint drops the submission).
-// Success → the form is hidden, [data-form-success] is shown; error → [data-form-fail] is shown.
+//     "page" is added on submit: the full page address (with UTM tags) — shown in the email.
+// Success → the form is hidden, [data-form-success] is shown at the form's height (the page doesn't jump);
+// error → [data-form-fail] is shown.
 
 async function sendForm(form) {
+  const data = new FormData(form);
+  data.set('page', location.href);
   const response = await fetch(form.action, {
     method: 'POST',
-    body: new URLSearchParams(new FormData(form)),
+    body: new URLSearchParams(data),
   });
   if (!response.ok) throw new Error('Form submit failed: ' + response.status);
 }
@@ -30,10 +34,12 @@ export function initFormSubmit() {
 
       try {
         await sendForm(form);
+        // The success block takes the form's height, so the content below doesn't move up
+        if (success) success.style.setProperty('--form-height', `${form.offsetHeight}px`);
         form.reset();
         // forms.js resets the button once it sees the form is hidden
         form.style.display = 'none';
-        if (success) success.style.display = 'block';
+        if (success) success.style.display = 'flex';
       } catch {
         if (fail) fail.style.display = 'block';
       }
