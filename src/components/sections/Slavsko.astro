@@ -4,10 +4,12 @@
 // Location map (Figma: group 2218:1074, 368×1069 — the same on all breakpoints):
 // graphics (routes, logo) — src/assets/svg/slavsko-map.svg (built by scripts/build-svg-assets.mjs),
 // points and labels — HTML, texts from Sanity.
-// Reveal animation: logo → routes "draw" → points with labels appear one by one.
+// Reveal animation: logo → route dashes appear one by one from the logo outwards → points with labels appear one by one.
 import fog from '../../assets/images/fog.png';
 import StaticImage from '../ui/StaticImage.astro';
 import MapGraphic from '../../assets/svg/slavsko-map.svg';
+// Dashes drawn by the moment each point appears (built together with the map by scripts/build-svg-assets.mjs)
+import mapTiming from '../../assets/svg/slavsko-map-timing.json';
 import IconCastle from '../../assets/svg/icon-castle.svg';
 import IconForest from '../../assets/svg/icon-forest.svg';
 import IconMountain from '../../assets/svg/icon-mountain.svg';
@@ -35,9 +37,18 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
 ];
 ---
 
-<section class:list={['slavsko', className]} aria-labelledby={titleLine1 || titleLine2 ? 'slavsko-title' : undefined} {...rest}>
+<section
+  class:list={['slavsko', className]}
+  aria-labelledby={titleLine1 || titleLine2 ? 'slavsko-title' : undefined}
+  {...rest}
+>
   <div class="slavsko_bg">
-    <SanityImage image={background} fallback={defaultImages.slavskoBackground} sizes="100vw" class="slavsko_bg-image" />
+    <SanityImage
+      image={background}
+      fallback={defaultImages.slavskoBackground}
+      sizes="(max-width: 479px) 630vw, (max-width: 991px) 310vw, 100vw"
+      class="slavsko_bg-image"
+    />
   </div>
 
   <div class="slavsko_inner container">
@@ -71,7 +82,14 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
           class="slavsko_photo --is--last mobile-hide"
           data-parallax
         />
-        <StaticImage src={fog} alt="" sizes="(max-width: 479px) 207vw, (max-width: 991px) 105vw, 53vw" class="slavsko_fog" aria-hidden="true" data-parallax />
+        <StaticImage
+          src={fog}
+          alt=""
+          sizes="(max-width: 479px) 207vw, (max-width: 991px) 105vw, 53vw"
+          class="slavsko_fog"
+          aria-hidden="true"
+          data-parallax
+        />
       </div>
     </div>
 
@@ -89,7 +107,10 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
         {points.map(
           ({ point, Icon, x, y, dx, dy }, index) =>
             point?.title && (
-              <li class="slavsko_map-point" style={`--x: ${x}; --y: ${y}; --dx: ${dx}; --dy: ${dy}; --i: ${index}`}>
+              <li
+                class="slavsko_map-point"
+                style={`--x: ${x}; --y: ${y}; --dx: ${dx}; --dy: ${dy}; --i: ${index}; --at: ${mapTiming[index]}`}
+              >
                 <span class="slavsko_map-dot" aria-hidden="true" />
                 <Icon class="slavsko_map-icon" aria-hidden="true" />
                 <span class="slavsko_map-texts">
@@ -316,46 +337,69 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       gap: var(--gap-sm);
     }
 
-    /* ---------- Animation (only when the script has set data-animate) ---------- */
-    .slavsko_map[data-animate] [data-map-logo] {
+    /* ---------- Animation (only when the script has set data-animate) ----------
+       Keyframe animations, not transitions: a transition needs the hidden state painted first, which
+       doesn't happen when the page loads already scrolled to the map (reload), so it would be skipped */
+    .slavsko_map[data-animate] :is([data-map-logo], [data-map-dash], .slavsko_map-point) {
       opacity: 0;
-      transform: scale(0.92);
+    }
+
+    .slavsko_map[data-animate] [data-map-logo] {
       transform-origin: 47.6% 52%;
       transform-box: view-box;
-      transition:
-        opacity var(--duration-slow) var(--ease-out),
-        transform var(--duration-slow) var(--ease-out);
-    }
-
-    /* A route is a path with pathLength="1": shifting the dash from 1 to 0 "draws" the line */
-    .slavsko_map[data-animate] [data-map-route] {
-      stroke-dasharray: 1 1;
-      stroke-dashoffset: 1;
-      transition: stroke-dashoffset 1.4s var(--ease-in-out);
-      transition-delay: calc(0.6s + var(--i) * 0.12s);
-    }
-
-    .slavsko_map[data-animate] .slavsko_map-point {
-      opacity: 0;
-      transform: translateY(calc(8 * var(--map-unit)));
-      transition:
-        opacity var(--duration-base) var(--ease-out),
-        transform var(--duration-base) var(--ease-out);
-      transition-delay: calc(1.9s + var(--i) * 0.15s);
     }
 
     .slavsko_map[data-state='visible'] [data-map-logo] {
-      opacity: 1;
-      transform: none;
+      animation: slavsko-map-logo var(--duration-slow) var(--ease-out) both;
     }
 
-    .slavsko_map[data-state='visible'] [data-map-route] {
-      stroke-dashoffset: 0;
+    /* Routes play one after another: dash by dash from the logo outwards, then the route's point appears,
+       then the next route starts. Every dash is its own path: --n0 = dashes of the previous routes,
+       --d = its place in the route, --i = route / point number, --at = dashes drawn when the point appears */
+    .slavsko_map {
+      --map-start: 0.6s;
+      --map-dash-step: 0.035s;
+      --map-point-pause: 0.3s;
+    }
+
+    .slavsko_map[data-state='visible'] [data-map-dash] {
+      animation: slavsko-map-fade var(--duration-fast) var(--ease-out) both;
+      animation-delay: calc(
+        var(--map-start) + (var(--n0) + var(--d)) * var(--map-dash-step) + var(--i) * var(--map-point-pause)
+      );
     }
 
     .slavsko_map[data-state='visible'] .slavsko_map-point {
-      opacity: 1;
-      transform: none;
+      animation: slavsko-map-point var(--duration-base) var(--ease-out) both;
+      animation-delay: calc(var(--map-start) + var(--at) * var(--map-dash-step) + var(--i) * var(--map-point-pause));
+    }
+
+    @keyframes slavsko-map-logo {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slavsko-map-fade {
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slavsko-map-point {
+      from {
+        opacity: 0;
+        transform: translateY(calc(8 * var(--map-unit)));
+      }
+
+      to {
+        opacity: 1;
+      }
     }
 
     /* Tablet and mobile: background 1536 wide from the left edge, as in the design */

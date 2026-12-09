@@ -85,6 +85,7 @@ Desktop-first, like Webflow. No other breakpoints without a critical need.
 - **Prefer CSS.** JS / GSAP only when a scenario is impossible or awkward in CSS (GSAP from npm).
 - No ready-made animation in a library → a custom one, only after asking the user (`rules/scripts.md` → "Sliders").
 - **Scroll parallax** (desktop only): add `data-parallax` to the element and set `--parallax-x` / `--parallax-y` (fluid sizes) on its class; the mechanism lives in `global.css` (CSS scroll-driven animation, no JS). Section wrappers cut overflow with `overflow: clip`, **never `hidden`**: `hidden` makes a scroll container and the parallax freezes.
+- **Reveal on scroll** (the script sets a state attribute when the block enters the viewport): animate with `@keyframes` (`animation … both`), **not `transition`**. A transition only runs if the hidden state was painted first; when the page loads already scrolled to the block (reload, anchor link) both states land in the same frame and the element appears without animation.
 - Tokens in `global.css`, **one set for the whole project**:
   ```css
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

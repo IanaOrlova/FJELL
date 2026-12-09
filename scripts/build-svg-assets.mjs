@@ -167,13 +167,67 @@ const g = (pieces, attrs) =>
     .map(([file, x, y]) => `<g transform="translate(${round(x - OX)} ${round(y - OY)})">${inner(file)}</g>`)
     .join('\n')}\n</g>`;
 
-// Each route is one path with dash subpaths; pathLength="1" lets us "draw" it via stroke-dashoffset
-const routeMarkup = routes
-  .map(
-    ([file, x, y], i) =>
-      `<g transform="translate(${round(x - OX)} ${round(y - OY)})">${inner(file).replace('<path ', `<path data-map-route="" style="--i:${i}" pathLength="1" `)}</g>`,
-  )
+// Each route in Figma is one path whose subpaths are the dashes (absolute M/C only), not in route order.
+// We split it into one <path> per dash and order the dashes along the route, starting from the end
+// nearest to the FJELL logo, so the animation can reveal them one by one (--d = dash index in its route).
+const LOGO_CENTER = [1284 - OX, 685 - OY];
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+function routeDashes(file, x, y) {
+  const d = inner(file).match(/ d="([^"]+)"/)[1];
+  const dashes = d.split(/(?=M)/).map((sub) => {
+    const nums = sub.match(/-?\d*\.?\d+(?:e-?\d+)?/g).map(Number);
+    // Ends in map coordinates: the M point and the last point of the subpath
+    const a = [nums[0] + x - OX, nums[1] + y - OY];
+    const b = [nums[nums.length - 2] + x - OX, nums[nums.length - 1] + y - OY];
+    return { sub: sub.trim(), ends: [a, b] };
+  });
+  // Chain: start at the dash end closest to the logo, then always take the nearest unused dash
+  const ordered = [];
+  const left = [...dashes];
+  let cursor = LOGO_CENTER;
+  while (left.length) {
+    let best = 0;
+    let bestDist = Infinity;
+    left.forEach((dash, i) => {
+      const near = Math.min(...dash.ends.map((end) => dist(end, cursor)));
+      if (near < bestDist) [best, bestDist] = [i, near];
+    });
+    const [dash] = left.splice(best, 1);
+    // Continue from the far end of the dash just taken
+    const [a, b] = dash.ends;
+    cursor = dist(a, cursor) < dist(b, cursor) ? b : a;
+    ordered.push(dash.sub);
+  }
+  // cursor is now the far end of the route: the point it leads to
+  return { dashes: ordered, end: cursor };
+}
+
+// Routes play one after another, in the order of the points (dots): a route is drawn, its point appears,
+// then the next route starts. Each route gets --i (its place = index of its point) and --n0 (dashes drawn
+// before it); slavsko-map-timing.json gives Slavsko.astro the dash count at which each point appears.
+const dotCenters = dots.map(([x, y]) => [x - OX + 7.5, y - OY + 7.5]);
+const routeData = routes
+  .map(([file, x, y]) => {
+    const { dashes, end } = routeDashes(file, x, y);
+    const point = dotCenters.reduce((best, c, i) => (dist(c, end) < dist(dotCenters[best], end) ? i : best), 0);
+    return { x, y, dashes, point };
+  })
+  .sort((a, b) => a.point - b.point);
+if (new Set(routeData.map((r) => r.point)).size !== routeData.length) throw new Error('Two routes lead to one point');
+
+let drawn = 0;
+const timing = [];
+const routeMarkup = routeData
+  .map(({ x, y, dashes, point }) => {
+    const paths = dashes.map((sub, d) => `<path data-map-dash="" style="--d:${d}" d="${sub}"/>`).join('');
+    const markup = `<g data-map-route="" style="--i:${point};--n0:${drawn}" transform="translate(${round(x - OX)} ${round(y - OY)})" stroke="currentColor" stroke-linejoin="round">${paths}</g>`;
+    drawn += dashes.length;
+    timing[point] = drawn;
+    return markup;
+  })
   .join('\n');
+writeFileSync(`${OUT}/slavsko-map-timing.json`, JSON.stringify(timing) + '\n');
 
 const map = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 368 1069" fill="none">
 <g data-map-logo="">
