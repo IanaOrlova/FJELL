@@ -9,6 +9,7 @@ export const settings = defineType({
     { name: 'menu', title: 'Меню', default: true },
     { name: 'footer', title: 'Контакти та футер' },
     { name: 'popup', title: 'Попап заявки' },
+    { name: 'notFound', title: 'Сторінка 404' },
     { name: 'seo', title: 'SEO за замовчуванням' },
   ],
   fields: [
@@ -111,6 +112,38 @@ export const settings = defineType({
       ],
     }),
     defineField({
+      name: 'notFound',
+      title: 'Сторінка 404',
+      description: 'Показується, коли відвідувач відкрив посилання на сторінку, якої немає на сайті (помилка в адресі, старе посилання).',
+      type: 'object',
+      group: 'notFound',
+      options: { collapsible: false },
+      fields: [
+        defineField({
+          name: 'title',
+          title: 'Заголовок',
+          description: 'Великий заголовок по центру сторінки. Бажано до 40 символів.',
+          type: 'string',
+          validation: (rule) => rule.max(60),
+        }),
+        defineField({
+          name: 'text',
+          title: 'Текст під заголовком',
+          description: 'Одне-два речення: що сталося і куди перейти. Бажано до 140 символів.',
+          type: 'text',
+          rows: 2,
+          validation: (rule) => rule.max(200),
+        }),
+        defineField({
+          name: 'buttonText',
+          title: 'Текст кнопки',
+          description: 'Кнопка веде на головну сторінку. Бажано до 25 символів.',
+          type: 'string',
+          validation: (rule) => rule.max(40),
+        }),
+      ],
+    }),
+    defineField({
       name: 'siteTitle',
       title: 'Назва сайту',
       description: 'Додається до заголовків сторінок у Google, наприклад «FJELL Mountain Resort».',
@@ -130,8 +163,10 @@ export const settings = defineType({
     defineField({
       name: 'ogImage',
       title: 'Картинка для соцмереж за замовчуванням',
-      description: 'Показується, коли посиланням на сайт діляться в месенджерах. 1200×630 px.',
+      description:
+        'Показується, коли посиланням на сайт діляться в месенджерах і соцмережах. Рекомендовано 1200×630 px; інший розмір сайт обріже до 1200×630 навколо точки фокусу. Якщо порожньо — береться фото першого екрана головної.',
       type: 'image',
+      options: { hotspot: true },
       group: 'seo',
     }),
   ],

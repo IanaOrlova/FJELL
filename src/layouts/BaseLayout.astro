@@ -11,7 +11,7 @@ import geistMediumCyrillic from '@fontsource/geist/files/geist-cyrillic-500-norm
 import Header from '../components/blocks/Header.astro';
 import Footer from '../components/blocks/Footer.astro';
 import RequestModal from '../components/blocks/RequestModal.astro';
-import { imageUrl } from '../lib/sanity/image';
+import { OG_HEIGHT, OG_WIDTH, ogImageUrl } from '../lib/sanity/image';
 import { getSettings } from '../lib/sanity/queries';
 import { defaultCta, defaultSettings, withDefaults } from '../data/defaults';
 import type { SeoData } from '../lib/sanity/types';
@@ -20,9 +20,11 @@ interface Props {
   /** Page title — for <title> and default image alt */
   title: string;
   seo?: SeoData;
+  /** Header bar theme: "dark" for pages with a dark first screen */
+  headerTheme?: 'default' | 'dark';
 }
 
-const { title, seo = {} } = Astro.props;
+const { title, seo = {}, headerTheme } = Astro.props;
 const settings = withDefaults(await getSettings(), defaultSettings);
 
 Astro.locals.pageTitle = title;
@@ -30,9 +32,32 @@ Astro.locals.imageIndex = 0;
 
 const metaTitle = seo.metaTitle || (settings.siteTitle ? `${title} — ${settings.siteTitle}` : title);
 const description = seo.metaDescription || settings.metaDescription || '';
-const ogSource = seo.ogImage?.asset ? seo.ogImage : settings.ogImage;
-const ogImage = ogSource?.asset ? imageUrl(ogSource, 1200) : undefined;
+const siteName = settings.siteTitle || title;
+// Share image: the page's own → the site default → the home page hero photo
+const ogSource = [seo.ogImage, settings.ogImage, settings.heroImage].find((image) => image?.asset);
+const ogImage = ogSource ? ogImageUrl(ogSource) : undefined;
+const ogImageAlt = ogSource?.alt || siteName;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Structured data for search engines: the organization and its contacts from Site settings
+const sameAs = [settings.facebook, settings.instagram, settings.youtube].filter(Boolean);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': new URL('/#website', Astro.site).href, url: Astro.site?.href, name: siteName, inLanguage: 'uk' },
+    {
+      '@type': 'Organization',
+      '@id': new URL('/#organization', Astro.site).href,
+      name: siteName,
+      url: Astro.site?.href,
+      logo: new URL('/icon-512.png', Astro.site).href,
+      ...(settings.email && { email: settings.email }),
+      ...(settings.phone && { telephone: settings.phone }),
+      ...(settings.address && { address: { '@type': 'PostalAddress', streetAddress: settings.address, addressCountry: 'UA' } }),
+      ...(sameAs.length && { sameAs }),
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -53,17 +78,41 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {seo.noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="uk_UA" />
     <meta property="og:title" content={metaTitle} />
     {description && <meta property="og:description" content={description} />}
     <meta property="og:url" content={canonical} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    {
+      ogImage && (
+        <>
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:type" content="image/jpeg" />
+          <meta property="og:image:width" content={String(OG_WIDTH)} />
+          <meta property="og:image:height" content={String(OG_HEIGHT)} />
+          <meta property="og:image:alt" content={ogImageAlt} />
+        </>
+      )
+    }
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={metaTitle} />
+    {description && <meta name="twitter:description" content={description} />}
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {ogImage && <meta name="twitter:image:alt" content={ogImageAlt} />}
 
+    {/* Icons from the Figma "Media" section: favicon (F) and web clip */}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="FJELL" />
+    <meta name="application-name" content="FJELL" />
+    <meta name="theme-color" content="#c7c4c3" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
-    <Header nav={settings.nav} menuButton={settings.menuButton} />
+    <Header nav={settings.nav} menuButton={settings.menuButton} theme={headerTheme} />
     <div class="wrapper">
       <main>
         <slot />

@@ -61,6 +61,7 @@ const settingsExtras = () => ({
   instagram: defaultSettings.instagram,
   youtube: defaultSettings.youtube,
   requestPopup: defaultSettings.requestPopup,
+  notFound: defaultSettings.notFound,
 });
 
 async function seedSettings() {

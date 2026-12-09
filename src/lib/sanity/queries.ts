@@ -41,7 +41,9 @@ const settingsQuery = /* groq */ `*[_id == "settings"][0]{
   siteTitle,
   metaDescription,
   ogImage${image},
+  "heroImage": *[_id == "homePage"][0].hero.image${image},
   requestPopup,
+  notFound,
   "leadForm": *[_id == "homePage"][0].cta{
     namePlaceholder, phonePlaceholder, emailPlaceholder, commentPlaceholder, formatLabel, formatOptions,
     submitText, waitingText, errorName, errorPhone, errorEmailEmpty, errorEmail, successTitle, successText, failText

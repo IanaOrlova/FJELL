@@ -1,6 +1,7 @@
 ---
 // Header (navbar from Figma): logo, anchor menu on desktop, burger and full-screen menu on tablet / mobile.
 // Menu behavior — src/scripts/lenis-menu.js (data-header, data-menu-toggle, data-mobile-menu, data-menu-link).
+import { sectionHref } from '../../lib/links';
 import Logo from '../../assets/svg/logo.svg';
 import Button from '../ui/Button.astro';
 import type { ButtonData, NavItemData } from '../../lib/sanity/types';
@@ -8,14 +9,16 @@ import type { ButtonData, NavItemData } from '../../lib/sanity/types';
 interface Props extends astroHTML.JSX.HTMLAttributes {
   nav?: NavItemData[];
   menuButton?: ButtonData;
+  /** Theme of the top bar: "dark" — light texts for pages with a dark first screen (404, Figma navbar on dark) */
+  theme?: 'default' | 'dark';
 }
 
-const { nav = [], menuButton, class: className, ...rest } = Astro.props;
+const { nav = [], menuButton, theme = 'default', class: className, ...rest } = Astro.props;
 const items = nav.filter((item) => item.label && item.href);
 ---
 
 <header class:list={['header', className]} data-header {...rest}>
-  <div class="header_bar">
+  <div class="header_bar" data-theme={theme === 'dark' ? 'dark' : undefined}>
     <div class="header_container container">
       <a href="/" class="header_logo" aria-label="FJELL — на головну">
         <Logo aria-hidden="true" />
@@ -26,7 +29,7 @@ const items = nav.filter((item) => item.label && item.href);
           <ul class="header_list">
             {items.map((item) => (
               <li>
-                <a href={item.href} class="header_link button_text">
+                <a href={sectionHref(item.href, Astro.url.pathname)} class="header_link button_text">
                   {item.label}
                 </a>
               </li>
@@ -55,7 +58,7 @@ const items = nav.filter((item) => item.label && item.href);
       <ul class="header_menu-list">
         {items.map((item) => (
           <li>
-            <a href={item.href} class="header_menu-link title-h5" data-menu-link>
+            <a href={sectionHref(item.href, Astro.url.pathname)} class="header_menu-link title-h5" data-menu-link>
               {item.label}
             </a>
           </li>
@@ -65,7 +68,7 @@ const items = nav.filter((item) => item.label && item.href);
     {menuButton?.text && (
       <Button
         text={menuButton.text}
-        href={menuButton.href}
+        href={sectionHref(menuButton.href, Astro.url.pathname)}
         variant="secondary"
         class="header_menu-button"
         data-menu-link
@@ -110,6 +113,11 @@ const items = nav.filter((item) => item.label && item.href);
       width: calc(142.31 / 16 * 1rem * var(--fluid-scale));
       height: var(--size-32);
       color: var(--text-link-default);
+    }
+
+    /* The burger always sits on a light (clay) square, so its lines stay dark in the dark bar too */
+    .header_bar[data-theme='dark'] .header_burger {
+      color: var(--text-always-primary);
     }
 
     .header_list {

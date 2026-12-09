@@ -35,6 +35,13 @@ export function imageUrl(image: SanityImageData, width = 1600) {
   return builder.image(image).width(width).format('jpg').quality(80).url();
 }
 
+/** Social share image (og:image): 1200×630 cut around the client's hotspot */
+export const OG_WIDTH = 1200;
+export const OG_HEIGHT = 630;
+export function ogImageUrl(image: SanityImageData) {
+  return builder.image(image).width(OG_WIDTH).height(OG_HEIGHT).fit('crop').format('jpg').quality(80).url();
+}
+
 /** object-position from the hotspot, so the focal point stays in frame with object-fit: cover */
 export function imagePosition(image: SanityImageData) {
   if (!image.hotspot) return undefined;

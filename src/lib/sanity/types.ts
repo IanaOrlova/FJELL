@@ -264,7 +264,10 @@ export interface SettingsData {
   siteTitle?: string;
   metaDescription?: string;
   ogImage?: SanityImageData;
+  /** Home page hero photo: the share image when no social image is set */
+  heroImage?: SanityImageData;
   requestPopup?: { title?: string; text?: string };
+  notFound?: { title?: string; text?: string; buttonText?: string };
   /** Form texts for the popup: taken from the home page CTA form */
   leadForm?: LeadFormData;
 }
