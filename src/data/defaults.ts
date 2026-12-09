@@ -1,7 +1,15 @@
 // Default content — texts from the Figma design.
 // Shown on the site if the matching Sanity field is empty; scripts/sanity-seed.mjs fills Sanity with it too.
 // Default photos — src/data/defaultImages.ts.
-import type { CtaData, HeroData, SettingsData, SlavskoData } from '../lib/sanity/types';
+import type {
+  AboutData,
+  AudienceData,
+  CtaData,
+  HeroData,
+  NumbersData,
+  SettingsData,
+  SlavskoData,
+} from '../lib/sanity/types';
 
 export const defaultSettings = {
   nav: [
@@ -29,6 +37,41 @@ export const defaultHero = {
   primaryButton: { text: 'Отримати презентацію' },
   secondaryButton: { text: 'Залишити заявку', href: '#request' },
 } satisfies HeroData;
+
+export const defaultAbout = {
+  titleLine1: 'Гірський резорт',
+  titleLine2: 'нового формату',
+  lead: 'FJELL поєднує приватність, сервіс, архітектуру та природний ритм Карпат.',
+  text: 'Комплекс передбачає апарт-готель на 99 номерів, окремі котеджі з просторими терасами та власну інфраструктуру для комфортного відпочинку: ресторан, SPA, басейни, дитячі й спортивні зони.\n\nЦе не масовий курорт і не класичний готель. FJELL створюється для людей, які цінують тишу, естетику, якісний сервіс і можливість повертатися в гори в будь-який сезон.',
+} satisfies AboutData;
+
+export const defaultNumbers = {
+  title: 'FJELL у цифрах',
+  text: 'Коротко про масштаб, формат і можливості комплексу.',
+  stats: [
+    { value: '15+', label: 'лижних трас у радіусі 2-10 км' },
+    { value: '2', label: 'Спортивні зони і 2 басейни' },
+    { value: '365', label: 'днів потенційного використання' },
+    { value: '99', label: 'номерів в апарт-готелі' },
+    { value: '1,5 км', label: 'до залізничного сполучення' },
+  ],
+} satisfies NumbersData;
+
+export const defaultAudience = {
+  titleLine1: 'Для тих,',
+  titleLine2: 'хто їде в гори',
+  titleLine3: 'за станом',
+  lead: 'FJELL підходить людям, які хочуть сповільнитися, відновитися і провести час без шуму масових курортів.',
+  text: 'Проєкт орієнтований на мешканців великих міст, підприємців, креативний клас, пари, сім’ї з дітьми, remote workers і гостей, які шукають якісний відпочинок у природі без хаосу, черг і візуального шуму.',
+  cards: [
+    { title: 'Для короткої втечі на вихідні', text: 'Ідеальне місце для швидкого перезавантаження.' },
+    { title: 'Для пар і приватного відпочинку', text: 'Атмосфера тиші та затишку.' },
+    { title: 'Для wellness і відновлення', text: 'Програми догляду та SPA-ритуали.' },
+    { title: 'Для інвестицій у lifestyle-нерухомість', text: 'Актив, що працює та приносить задоволення.' },
+    { title: 'Для роботи з видом на гори', text: 'Простір для творчості та концентрації.' },
+    { title: 'Для сімейного часу', text: 'Безпека та розваги для дітей.' },
+  ],
+} satisfies AudienceData;
 
 export const defaultSlavsko = {
   titleLine1: 'Славсько — нова хвиля',
@@ -76,26 +119,25 @@ export const defaultAlts = {
   slavskoMain: 'Апарт-комплекс FJELL з басейном серед ялин',
   slavskoSecondary: 'Гори в тумані біля Славсько',
   cta: 'Територія FJELL: сходи, тераси та апарт-комплекс',
+  aboutMain: 'Інтерʼєр котеджу з панорамними вікнами на ліс',
+  aboutSmall: 'Пара на гірській стежці біля котеджу',
+  aboutTop: 'Сімʼя в басейні апарт-комплексу',
+  numbers: 'Апарт-комплекс FJELL з басейном і шезлонгами',
+  audienceBackground: 'Гірський схил, вкритий високою травою',
+  audienceCards: [
+    'Гість читає книгу біля вікна з видом на ліс',
+    'Пара йде стежкою до котеджу в горах',
+    'Ранкова йога на терасі серед ялин',
+    'Котедж FJELL на трав’янистому схилі',
+    'Робота за ноутбуком з видом на гори',
+    'Сімʼя відпочиває в басейні апарт-комплексу',
+  ],
 };
 
 /**
- * Fills in defaults where Sanity is empty:
- * an empty string or array → the design value; nested objects — the same, field by field.
+ * Design content for a section that is missing in Sanity (before seeding).
+ * Only the whole section falls back: a field the client emptied stays empty on the site.
  */
-export function withDefaults<T extends object>(data: T | undefined, defaults: Partial<T>): T {
-  const result: Record<string, unknown> = { ...defaults, ...(data ?? {}) };
-  for (const [key, fallback] of Object.entries(defaults)) {
-    const value = (data as Record<string, unknown> | undefined)?.[key];
-    const isEmpty =
-      value === undefined ||
-      value === null ||
-      (typeof value === 'string' && value.trim() === '') ||
-      (Array.isArray(value) && value.length === 0);
-    if (isEmpty) {
-      result[key] = fallback;
-    } else if (fallback && typeof fallback === 'object' && !Array.isArray(fallback) && typeof value === 'object') {
-      result[key] = withDefaults(value as object, fallback as object);
-    }
-  }
-  return result as T;
+export function withDefaults<T extends object>(data: T | undefined | null, defaults: T): T {
+  return data ?? defaults;
 }

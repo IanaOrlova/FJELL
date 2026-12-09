@@ -1,0 +1,177 @@
+---
+// "FJELL in numbers" section (Figma: section 2132:255 / tablet 2213:503 / mobile 2216:884).
+// No background of its own: the photo comes from the shared intro wrapper on the page (hero + about + numbers).
+import { Image } from 'astro:assets';
+import fog from '../../assets/images/fog.png';
+import SanityImage from '../ui/SanityImage.astro';
+import { defaultImages } from '../../data/defaultImages';
+import type { NumbersData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: NumbersData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const { title, text, image } = data;
+const stats = (data.stats ?? []).filter((stat) => stat.value || stat.label);
+---
+
+<section class:list={['numbers', className]} aria-labelledby={title ? 'numbers-title' : undefined} {...rest}>
+  <div class="numbers_inner container">
+    <Image src={fog} alt="" width={1800} class="numbers_fog" aria-hidden="true" />
+
+    {(title || text) && (
+      <div class="numbers_head">
+        {title && (
+          <h2 class="title-h2" id="numbers-title">
+            {title}
+          </h2>
+        )}
+        {text && <p class="body-sm">{text}</p>}
+      </div>
+    )}
+
+    {stats.length > 0 && (
+      <ul class="numbers_list" role="list">
+        {stats.map((stat) => (
+          <li class="numbers_item">
+            {stat.value && <p class="title-h4">{stat.value}</p>}
+            {stat.label && <p class="body-sm-secondary text-always-white-a80">{stat.label}</p>}
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <SanityImage
+      image={image}
+      fallback={defaultImages.numbers}
+      sizes="(max-width: 479px) 48vw, (max-width: 991px) 38vw, 20vw"
+      class="numbers_photo"
+    />
+  </div>
+</section>
+
+<style is:global>
+  @layer components {
+    .numbers {
+      position: relative;
+      color: var(--text-always-clay);
+    }
+
+    /* Desktop: coordinates from the design, relative to the container (x − 58).
+       Tablet / mobile: absolute elements count from the container's outer edge (its padding box) = the screen edge */
+    .numbers_inner {
+      position: relative;
+      display: grid;
+      grid-template-columns: calc(585 / 16 * 1rem * var(--fluid-scale)) calc(592 / 16 * 1rem * var(--fluid-scale));
+      align-items: start;
+      min-height: calc(573 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    /* Fog texture, mirrored as in the design */
+    .numbers_fog {
+      position: absolute;
+      top: calc(39 / 16 * 1rem * var(--fluid-scale));
+      left: calc(581 / 16 * 1rem * var(--fluid-scale));
+      width: calc(900 / 16 * 1rem * var(--fluid-scale));
+      max-width: none;
+      height: calc(344 / 16 * 1rem * var(--fluid-scale));
+      object-fit: cover;
+      opacity: 0.2;
+      transform: scaleX(-1);
+      pointer-events: none;
+    }
+
+    .numbers_head {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+      max-width: calc(236 / 16 * 1rem * var(--fluid-scale));
+      padding-top: var(--size-17);
+    }
+
+    .numbers_list {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .numbers_item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-sm);
+      padding: var(--gap-lg);
+    }
+
+    .numbers_photo {
+      position: absolute;
+      bottom: 0;
+      left: calc(1141 / 16 * 1rem * var(--fluid-scale));
+      width: calc(295 / 16 * 1rem * var(--fluid-scale));
+      height: calc(328 / 16 * 1rem * var(--fluid-scale));
+      object-fit: cover;
+      box-shadow: var(--img-shadow);
+    }
+
+    /* Tablet and mobile: title on top, figures below it, the photo at the right screen edge */
+    @media (max-width: 991px) {
+      .numbers_inner {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .numbers_fog {
+        left: calc(639 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .numbers_photo {
+        right: 0;
+        left: auto;
+      }
+    }
+
+    @media (min-width: 480px) and (max-width: 991px) {
+      .numbers_head {
+        max-width: calc(443 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      /* Items have inner padding: shift the grid so the text lines up with the title */
+      .numbers_list {
+        width: calc(592 / 16 * 1rem * var(--fluid-scale));
+        margin-top: var(--size-24);
+        margin-left: calc(-1 * var(--gap-lg));
+      }
+
+      .numbers_photo {
+        width: calc(285 / 16 * 1rem * var(--fluid-scale));
+        height: calc(317 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+
+    @media (max-width: 479px) {
+      .numbers_head {
+        max-width: none;
+        padding-top: var(--size-40);
+      }
+
+      .numbers_list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--size-12) var(--size-20);
+        width: 100%;
+        margin-top: var(--size-20);
+      }
+
+      .numbers_item {
+        padding: 0;
+      }
+
+      .numbers_photo {
+        bottom: var(--size-40);
+        width: calc(185 / 16 * 1rem * var(--fluid-scale));
+        height: calc(204 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+  }
+</style>

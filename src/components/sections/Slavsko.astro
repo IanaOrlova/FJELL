@@ -35,17 +35,19 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
 ];
 ---
 
-<section class:list={['slavsko', className]} aria-labelledby="slavsko-title" {...rest}>
+<section class:list={['slavsko', className]} aria-labelledby={titleLine1 || titleLine2 ? 'slavsko-title' : undefined} {...rest}>
   <div class="slavsko_bg">
     <SanityImage image={background} fallback={defaultImages.slavskoBackground} sizes="100vw" class="slavsko_bg-image" />
   </div>
 
   <div class="slavsko_inner container">
     <div class="slavsko_content">
-      <h2 class="title-h2" id="slavsko-title">
-        <span class="slavsko_title-line">{titleLine1}</span>
-        {titleLine2 && <span class="slavsko_title-line --is--last">{titleLine2}</span>}
-      </h2>
+      {(titleLine1 || titleLine2) && (
+        <h2 class="title-h2" id="slavsko-title">
+          {titleLine1 && <span class="slavsko_title-line">{titleLine1}</span>}
+          {titleLine2 && <span class="slavsko_title-line --is--last">{titleLine2}</span>}
+        </h2>
+      )}
 
       {(lead || text) && (
         <div class="slavsko_texts">

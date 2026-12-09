@@ -20,7 +20,7 @@ export const slavsko = defineType({
       description: 'Наприклад, «Славсько — нова хвиля». До 30 символів.',
       type: 'string',
       group: 'content',
-      validation: (rule) => rule.required().max(30),
+      validation: (rule) => rule.max(30),
     }),
     defineField({
       name: 'titleLine2',

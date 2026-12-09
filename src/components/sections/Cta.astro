@@ -15,7 +15,7 @@ const { data = {}, class: className, ...rest } = Astro.props;
 const { title, text, image, ...form } = data;
 ---
 
-<section class:list={['cta', className]} aria-labelledby="cta-title" {...rest}>
+<section class:list={['cta', className]} aria-labelledby={title ? 'cta-title' : undefined} {...rest}>
   <div class="cta_media">
     <SanityImage image={image} fallback={defaultImages.cta} sizes="(max-width: 991px) 100vw, 50vw" class="cta_image" />
     <KnotOutline class="cta_knot" aria-hidden="true" />
@@ -23,9 +23,11 @@ const { title, text, image, ...form } = data;
 
   <div class="cta_body">
     <div class="cta_head">
-      <h2 class="title-h3" id="cta-title">
-        {title}
-      </h2>
+      {title && (
+        <h2 class="title-h3" id="cta-title">
+          {title}
+        </h2>
+      )}
       {text && <p class="title-h5 text-default-secondary">{text}</p>}
     </div>
 

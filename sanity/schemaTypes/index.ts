@@ -4,8 +4,11 @@ import { button } from './objects/button';
 import { mapPoint } from './objects/mapPoint';
 import { navItem } from './objects/navItem';
 import { seo } from './objects/seo';
+import { about } from './sections/about';
+import { audience } from './sections/audience';
 import { cta } from './sections/cta';
 import { hero } from './sections/hero';
+import { numbers } from './sections/numbers';
 import { slavsko } from './sections/slavsko';
 
 export const schemaTypes = [
@@ -14,6 +17,9 @@ export const schemaTypes = [
   settings,
   // Sections
   hero,
+  about,
+  numbers,
+  audience,
   slavsko,
   cta,
   // Objects

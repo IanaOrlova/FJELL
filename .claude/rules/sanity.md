@@ -26,10 +26,12 @@ src/lib/sanity/    # client, GROQ queries, image helpers
     title: 'Заголовок секції',
     description: 'Великий заголовок над картками. Бажано до 60 символів.',
     type: 'string',
-    validation: (r) => r.required().max(80),
+    validation: (r) => r.max(80),
   })
   ```
-- **Ask the user which fields are required** and add `validation`.
+- **Text fields are never required.** The client may leave any text empty, and the site then simply doesn't show that element (components render text only when it is filled). Validation for text is only `max` length.
+- **Image fields:** required only where the layout breaks without a photo (agree in the plan).
+- **Defaults** from `src/data/defaults.ts` are used only when a whole section is missing in Sanity (before seeding), never field by field: an emptied field stays empty on the site.
 - Group fields (`groups` / `fieldsets`): content, media, settings, SEO.
 - Variants the client switches — `options.list` with clear labels and `layout: 'radio'`.
 - A `preview` on documents and array items, so the client sees what is where.

@@ -39,6 +39,45 @@ export interface HeroData {
   image?: SanityImageData;
 }
 
+export interface AboutData {
+  titleLine1?: string;
+  titleLine2?: string;
+  lead?: string;
+  /** Paragraphs separated by an empty line */
+  text?: string;
+  imageMain?: SanityImageData;
+  imageSmall?: SanityImageData;
+  imageTop?: SanityImageData;
+}
+
+export interface StatData {
+  value?: string;
+  label?: string;
+}
+
+export interface NumbersData {
+  title?: string;
+  text?: string;
+  stats?: StatData[];
+  image?: SanityImageData;
+}
+
+export interface AudienceCardData {
+  title?: string;
+  text?: string;
+  image?: SanityImageData;
+}
+
+export interface AudienceData {
+  titleLine1?: string;
+  titleLine2?: string;
+  titleLine3?: string;
+  lead?: string;
+  text?: string;
+  cards?: AudienceCardData[];
+  background?: SanityImageData;
+}
+
 export interface SlavskoData {
   titleLine1?: string;
   titleLine2?: string;
@@ -90,6 +129,9 @@ export interface SeoData {
 
 export interface HomePageData {
   hero?: HeroData;
+  about?: AboutData;
+  numbers?: NumbersData;
+  audience?: AudienceData;
   slavsko?: SlavskoData;
   cta?: CtaData;
   seo?: SeoData;

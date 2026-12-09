@@ -1,18 +1,83 @@
 ---
 // Home page: content — the "Головна сторінка" document in Sanity.
-// Empty fields are filled with texts from the design (src/data/defaults.ts).
+// A section missing in Sanity falls back to the design texts (src/data/defaults.ts).
 import BaseLayout from '../layouts/BaseLayout.astro';
+import About from '../components/sections/About.astro';
+import Audience from '../components/sections/Audience.astro';
 import Cta from '../components/sections/Cta.astro';
 import Hero from '../components/sections/Hero.astro';
+import Numbers from '../components/sections/Numbers.astro';
 import Slavsko from '../components/sections/Slavsko.astro';
-import { defaultCta, defaultHero, defaultSlavsko, withDefaults } from '../data/defaults';
+import SanityImage from '../components/ui/SanityImage.astro';
+import { defaultImages } from '../data/defaultImages';
+import {
+  defaultAbout,
+  defaultAudience,
+  defaultCta,
+  defaultHero,
+  defaultNumbers,
+  defaultSlavsko,
+  withDefaults,
+} from '../data/defaults';
 import { getHomePage } from '../lib/sanity/queries';
 
 const page = await getHomePage();
+const hero = withDefaults(page.hero, defaultHero);
 ---
 
 <BaseLayout title="Головна" seo={page.seo}>
-  <Hero data={withDefaults(page.hero, defaultHero)} />
+  {/* One photo runs under hero, about and numbers (1536 × 1914 in the design), so it lives on a shared wrapper */}
+  <div class="home-intro">
+    <div class="home-intro_bg">
+      <SanityImage image={hero.image} fallback={defaultImages.hero} sizes="100vw" priority class="home-intro_image" />
+    </div>
+    <Hero data={hero} background={false} />
+    <About data={withDefaults(page.about, defaultAbout)} id="about" />
+    <Numbers data={withDefaults(page.numbers, defaultNumbers)} id="numbers" />
+  </div>
+  <Audience data={withDefaults(page.audience, defaultAudience)} id="audience" />
   <Slavsko data={withDefaults(page.slavsko, defaultSlavsko)} id="location" />
   <Cta data={withDefaults(page.cta, defaultCta)} id="request" />
 </BaseLayout>
+
+<style is:global>
+  @layer components {
+    .home-intro {
+      position: relative;
+      overflow: clip;
+      isolation: isolate;
+    }
+
+    .home-intro_bg {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--bg-section);
+    }
+
+    /* 24% darkening over the photo (in Figma — rgba(0,0,0,0.24), no separate token) */
+    .home-intro_bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: rgb(0 0 0 / 0.24);
+    }
+
+    .home-intro_image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    /* Tablet and mobile: the photo stays 1536 × 1914 as in the design, pinned to the top left corner */
+    @media (max-width: 991px) {
+      .home-intro_image {
+        width: calc(1536 / 16 * 1rem * var(--fluid-scale));
+        max-width: none;
+        min-height: calc(1914 / 16 * 1rem * var(--fluid-scale));
+        object-position: left top;
+      }
+    }
+  }
+</style>

@@ -33,7 +33,7 @@ export const settings = defineType({
       description: 'Додається до заголовків сторінок у Google, наприклад «FJELL Mountain Resort».',
       type: 'string',
       group: 'seo',
-      validation: (rule) => rule.required().max(40),
+      validation: (rule) => rule.max(40),
     }),
     defineField({
       name: 'metaDescription',

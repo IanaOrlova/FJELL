@@ -1,11 +1,20 @@
 // Initial Sanity content from the defaults (src/data/defaults.ts — texts from the Figma design)
 // and photos from src/assets/images/defaults (already prepared per the figma-images rules).
-// Run: node scripts/sanity-seed.mjs          — creates documents only if they don't exist yet
+// Run: node scripts/sanity-seed.mjs          — creates documents if missing; adds sections missing in an existing document
 //      node scripts/sanity-seed.mjs --force  — overwrites (the client's edits will be lost!)
 // Token: SANITY_API_WRITE_TOKEN in .env (never goes into code or output).
 import { createClient } from '@sanity/client';
 import { apiVersion, dataset, projectId } from '../sanity/env.ts';
-import { defaultAlts, defaultCta, defaultHero, defaultSettings, defaultSlavsko } from '../src/data/defaults.ts';
+import {
+  defaultAbout,
+  defaultAlts,
+  defaultAudience,
+  defaultCta,
+  defaultHero,
+  defaultNumbers,
+  defaultSettings,
+  defaultSlavsko,
+} from '../src/data/defaults.ts';
 import { uploadImage } from './lib/sanity-images.mjs';
 
 try {
@@ -44,11 +53,62 @@ async function seedSettings() {
   console.log('settings: done');
 }
 
+const upload = (file, layerWidth, alt, hotspot) =>
+  uploadImage(client, { file: `${images}/${file}.jpg`, layerWidth, filename: file, alt, hotspot });
+
+// Sections added after the first seed: built lazily, so photos are uploaded only when needed
+const sections = {
+  about: async () => ({
+    _type: 'about',
+    ...defaultAbout,
+    imageSmall: await upload('about-couple', 215, defaultAlts.aboutSmall),
+    imageMain: await upload('about-interior', 365, defaultAlts.aboutMain),
+    imageTop: await upload('about-pool', 237, defaultAlts.aboutTop),
+  }),
+  numbers: async () => ({
+    _type: 'numbers',
+    ...defaultNumbers,
+    stats: defaultNumbers.stats.map((stat) => ({ _type: 'stat', _key: key(), ...stat })),
+    image: await upload('numbers-resort', 295, defaultAlts.numbers),
+  }),
+  audience: async () => {
+    const files = ['weekend', 'couple', 'wellness', 'invest', 'work', 'family'];
+    const widths = [244, 236, 363, 275, 236, 244];
+    const cards = [];
+    for (const [i, card] of defaultAudience.cards.entries()) {
+      cards.push({
+        _type: 'audienceCard',
+        _key: key(),
+        ...card,
+        image: await upload(`audience-${files[i]}`, widths[i], defaultAlts.audienceCards[i]),
+      });
+    }
+    return {
+      _type: 'audience',
+      ...defaultAudience,
+      cards,
+      background: await upload('audience-bg', 1536, defaultAlts.audienceBackground),
+    };
+  },
+};
+
+/** Adds sections that the existing document doesn't have yet (never overwrites the client's content) */
+async function seedMissingSections() {
+  const doc = await client.getDocument('homePage');
+  const patch = {};
+  for (const [name, build] of Object.entries(sections)) {
+    if (doc[name]) continue;
+    console.log(`homePage.${name}: adding`);
+    patch[name] = await build();
+  }
+  if (Object.keys(patch).length === 0) return console.log('homePage: all sections present, skipping');
+  await client.patch('homePage').setIfMissing(patch).commit();
+  console.log('homePage: sections added');
+}
+
 async function seedHome() {
-  if (!force && (await exists('homePage'))) return console.log('homePage: already exists, skipping');
+  if (!force && (await exists('homePage'))) return seedMissingSections();
   console.log('Uploading photos:');
-  const upload = (file, layerWidth, alt, hotspot) =>
-    uploadImage(client, { file: `${images}/${file}.jpg`, layerWidth, filename: file, alt, hotspot });
 
   await client.createOrReplace({
     _id: 'homePage',
@@ -60,6 +120,9 @@ async function seedHome() {
       secondaryButton: button(defaultHero.secondaryButton),
       image: await upload('hero', 1536, defaultAlts.hero, { x: 0.5, y: 0.2 }),
     },
+    about: await sections.about(),
+    numbers: await sections.numbers(),
+    audience: await sections.audience(),
     slavsko: {
       _type: 'slavsko',
       ...defaultSlavsko,

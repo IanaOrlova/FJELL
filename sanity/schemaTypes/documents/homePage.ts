@@ -7,12 +7,18 @@ export const homePage = defineType({
   type: 'document',
   groups: [
     { name: 'hero', title: 'Перший екран', default: true },
+    { name: 'about', title: 'Про проєкт' },
+    { name: 'numbers', title: 'Цифри' },
+    { name: 'audience', title: 'Для кого' },
     { name: 'slavsko', title: 'Локація' },
     { name: 'cta', title: 'Форма заявки' },
     { name: 'seo', title: 'SEO' },
   ],
   fields: [
     defineField({ name: 'hero', title: 'Перший екран', type: 'hero', group: 'hero' }),
+    defineField({ name: 'about', title: 'Про проєкт', type: 'about', group: 'about' }),
+    defineField({ name: 'numbers', title: 'Цифри', type: 'numbers', group: 'numbers' }),
+    defineField({ name: 'audience', title: 'Для кого', type: 'audience', group: 'audience' }),
     defineField({ name: 'slavsko', title: 'Локація (Славсько)', type: 'slavsko', group: 'slavsko' }),
     defineField({ name: 'cta', title: 'Форма заявки', type: 'cta', group: 'cta' }),
     defineField({ name: 'seo', title: 'SEO', type: 'seo', group: 'seo' }),

@@ -8,16 +8,22 @@ import type { HeroData } from '../../lib/sanity/types';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: HeroData;
+  /** false — the photo is drawn by a wrapper shared with the next sections (see pages/index.astro) */
+  background?: boolean;
 }
 
-const { data = {}, class: className, ...rest } = Astro.props;
+const { data = {}, background = true, class: className, ...rest } = Astro.props;
 const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryButton, image } = data;
 ---
 
-<section class:list={['hero', className]} aria-labelledby="hero-title" {...rest}>
-  <div class="hero_bg">
-    <SanityImage image={image} fallback={defaultImages.hero} sizes="100vw" priority class="hero_image" />
-  </div>
+<section class:list={['hero', className]} aria-labelledby={title ? 'hero-title' : undefined} {...rest}>
+  {
+    background && (
+      <div class="hero_bg">
+        <SanityImage image={image} fallback={defaultImages.hero} sizes="100vw" priority class="hero_image" />
+      </div>
+    )
+  }
 
   <div class="hero_container container">
     <div class="hero_content">
@@ -34,9 +40,11 @@ const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryB
       )}
       <div class="hero_main">
         <div class="hero_head">
-          <h1 class="title-h2" id="hero-title">
-            {title}
-          </h1>
+          {title && (
+            <h1 class="title-h2" id="hero-title">
+              {title}
+            </h1>
+          )}
           {subtitle && <p class="hero_subtitle title-h5">{subtitle}</p>}
         </div>
         <div class="hero_buttons">

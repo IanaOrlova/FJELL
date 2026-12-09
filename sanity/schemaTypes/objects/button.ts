@@ -11,7 +11,7 @@ export const button = defineType({
       title: 'Текст кнопки',
       description: 'Коротко, 1–3 слова. До 30 символів.',
       type: 'string',
-      validation: (rule) => rule.required().max(30),
+      validation: (rule) => rule.max(30),
     }),
     defineField({
       name: 'href',

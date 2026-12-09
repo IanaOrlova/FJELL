@@ -1,0 +1,59 @@
+---
+// Photo card from Figma ("card"): photo on top, title and short text below.
+// Set by the parent (each slot in a collage has its own): --photo-card-image-height,
+// --photo-card-title-width and --photo-card-body-width (text line length as in the design).
+import SanityImage from '../ui/SanityImage.astro';
+import type { DefaultImage } from '../../data/defaultImages';
+import type { SanityImageData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  title?: string;
+  text?: string;
+  image?: SanityImageData;
+  /** Default photo from the design */
+  fallback?: DefaultImage;
+  /** Image width on screen, for srcset */
+  sizes: string;
+}
+
+const { title, text, image, fallback, sizes, class: className, ...rest } = Astro.props;
+---
+
+<article class:list={['photo-card', className]} {...rest}>
+  <SanityImage image={image} fallback={fallback} sizes={sizes} class="photo-card_image" />
+  {(title || text) && (
+    <div class="photo-card_body">
+      {title && <h3 class="photo-card_title body-lg">{title}</h3>}
+      {text && <p class="body-sm">{text}</p>}
+    </div>
+  )}
+</article>
+
+<style is:global>
+  @layer components {
+    .photo-card {
+      --photo-card-image-height: calc(300 / 16 * 1rem * var(--fluid-scale));
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+    }
+
+    .photo-card_image {
+      display: block;
+      width: 100%;
+      height: var(--photo-card-image-height);
+      object-fit: cover;
+    }
+
+    .photo-card_body {
+      max-width: var(--photo-card-body-width, none);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-xs);
+    }
+
+    .photo-card_title {
+      max-width: var(--photo-card-title-width, none);
+    }
+  }
+</style>

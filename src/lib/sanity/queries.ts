@@ -12,6 +12,9 @@ const image = /* groq */ `{
 
 const homePageQuery = /* groq */ `*[_id == "homePage"][0]{
   hero{ ..., image${image} },
+  about{ ..., imageMain${image}, imageSmall${image}, imageTop${image} },
+  numbers{ ..., image${image} },
+  audience{ ..., background${image}, cards[]{ ..., image${image} } },
   slavsko{ ..., background${image}, imageMain${image}, imageSecondary${image} },
   cta{ ..., image${image} },
   seo{ ..., ogImage${image} }

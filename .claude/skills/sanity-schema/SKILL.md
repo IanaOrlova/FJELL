@@ -9,7 +9,7 @@ Read `.claude/rules/sanity.md` first.
 
 ## Steps
 1. **List the fields from the design:** every text, image, button, repeating element. Only what the client will certainly never change stays hardcoded in the component (agree in the plan).
-2. **Required fields:** ask the user which fields are required (unless settled in the plan).
+2. **Required fields:** text is never required (`rules/sanity.md`); for images agree in the plan where a photo is required.
 3. **Write the schema** in `sanity/schemaTypes/sections/<name>.ts` (section), `documents/` or `objects/`. Code comments in English; Studio labels (`title`, `description`, validation messages, groups, previews) in the project's language (FJELL: Ukrainian):
    ```ts
    import { defineType, defineField } from 'sanity';
@@ -31,7 +31,7 @@ Read `.claude/rules/sanity.md` first.
          description: 'Головний заголовок секції. До 60 символів.',
          type: 'string',
          group: 'content',
-         validation: (r) => r.required().max(80),
+         validation: (r) => r.max(80),
        }),
        // Image: hotspot, alt field and the heavy-file warning are built into the helper
        imageField({

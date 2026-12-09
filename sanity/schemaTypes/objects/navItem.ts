@@ -11,7 +11,7 @@ export const navItem = defineType({
       title: 'Текст',
       description: 'Назва пункту меню, 1–2 слова.',
       type: 'string',
-      validation: (rule) => rule.required().max(25),
+      validation: (rule) => rule.max(25),
     }),
     defineField({
       name: 'href',
@@ -20,7 +20,6 @@ export const navItem = defineType({
       type: 'string',
       validation: (rule) =>
         rule
-          .required()
           .custom((value) =>
             !value || /^(#|\/|https?:\/\/)/.test(value) ? true : 'Посилання має починатися з #, / або https://',
           ),

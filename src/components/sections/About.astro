@@ -1,0 +1,214 @@
+---
+// "A new-format mountain resort" section (Figma: section 2132:243 / tablet 2213:490 / mobile 2216:871).
+// No background of its own: the photo comes from the shared intro wrapper on the page (hero + about + numbers).
+import { Image } from 'astro:assets';
+import fog from '../../assets/images/fog.png';
+import SanityImage from '../ui/SanityImage.astro';
+import { defaultImages } from '../../data/defaultImages';
+import type { AboutData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: AboutData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const { titleLine1, titleLine2, lead, text, imageMain, imageSmall, imageTop } = data;
+// Paragraphs are separated by an empty line in Sanity
+const paragraphs = (text ?? '')
+  .split(/\n\s*\n/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+const hasTitle = Boolean(titleLine1 || titleLine2);
+---
+
+<section class:list={['about', className]} aria-labelledby={hasTitle ? 'about-title' : undefined} {...rest}>
+  <div class="about_inner container">
+    <Image src={fog} alt="" width={1800} class="about_fog" aria-hidden="true" />
+
+    <SanityImage
+      image={imageSmall}
+      fallback={defaultImages.aboutSmall}
+      sizes="(max-width: 479px) 44vw, (max-width: 991px) 28vw, 14vw"
+      class="about_photo-small"
+    />
+    <SanityImage image={imageMain} fallback={defaultImages.aboutMain} sizes="24vw" class="about_photo-main" />
+    <SanityImage image={imageTop} fallback={defaultImages.aboutTop} sizes="16vw" class="about_photo-top" />
+
+    <div class="about_content">
+      {hasTitle && (
+        <h2 class="title-h2" id="about-title">
+          {titleLine1 && <span class="about_title-line --is--first">{titleLine1}</span>}
+          {titleLine2 && <span class="about_title-line --is--last">{titleLine2}</span>}
+        </h2>
+      )}
+      {(lead || paragraphs.length > 0) && (
+        <div class="about_texts">
+          {lead && <p class="title-h5">{lead}</p>}
+          {paragraphs.length > 0 && (
+            <div class="about_text body-sm">
+              {paragraphs.map((p) => (
+                <p>{p}</p>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  @layer components {
+    .about {
+      position: relative;
+      color: var(--text-always-clay);
+    }
+
+    /* Desktop: coordinates from the design, relative to the container (x − 58).
+       Tablet / mobile: absolute elements count from the container's outer edge (its padding box) = the screen edge */
+    .about_inner {
+      position: relative;
+      min-height: calc(620 / 16 * 1rem * var(--fluid-scale));
+      padding-top: var(--size-80);
+    }
+
+    .about_fog {
+      position: absolute;
+      top: calc(51 / 16 * 1rem * var(--fluid-scale));
+      left: calc(175 / 16 * 1rem * var(--fluid-scale));
+      width: calc(900 / 16 * 1rem * var(--fluid-scale));
+      max-width: none;
+      height: calc(344 / 16 * 1rem * var(--fluid-scale));
+      object-fit: cover;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .about_photo-small,
+    .about_photo-main,
+    .about_photo-top {
+      position: absolute;
+      object-fit: cover;
+      box-shadow: var(--img-shadow);
+    }
+
+    .about_photo-small {
+      z-index: 1;
+      top: var(--size-60);
+      left: 0;
+      width: calc(215 / 16 * 1rem * var(--fluid-scale));
+      height: calc(302 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .about_photo-main {
+      top: calc(195 / 16 * 1rem * var(--fluid-scale));
+      left: calc(175 / 16 * 1rem * var(--fluid-scale));
+      width: calc(365 / 16 * 1rem * var(--fluid-scale));
+      height: calc(380 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .about_photo-top {
+      top: 0;
+      left: calc(1141 / 16 * 1rem * var(--fluid-scale));
+      width: calc(237 / 16 * 1rem * var(--fluid-scale));
+      height: calc(286 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .about_content {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+      width: calc(442 / 16 * 1rem * var(--fluid-scale));
+      margin-left: calc(601 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .about_title-line {
+      display: block;
+      white-space: nowrap;
+    }
+
+    /* The first line starts further left than the text column */
+    .about_title-line.--is--first {
+      margin-left: calc(-136 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .about_texts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+    }
+
+    .about_text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-sm);
+    }
+
+    /* Tablet and mobile: only the small photo, pinned to the screen edge */
+    @media (max-width: 991px) {
+      .about_photo-main,
+      .about_photo-top {
+        display: none;
+      }
+    }
+
+    /* Tablet: title from x=40, text column from x=268 */
+    @media (min-width: 480px) and (max-width: 991px) {
+      .about_inner {
+        padding-top: var(--size-100);
+      }
+
+      .about_fog {
+        top: var(--size-40);
+        left: calc(233 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .about_photo-small {
+        top: calc(212 / 16 * 1rem * var(--fluid-scale));
+        left: 0;
+      }
+
+      .about_content {
+        margin-left: calc(228 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .about_title-line.--is--first {
+        margin-left: calc(-228 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+
+    /* Mobile: full-width text, the photo at the right edge, the last paragraph wraps beside it */
+    @media (max-width: 479px) {
+      .about_fog {
+        top: var(--size-40);
+        left: calc(233 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .about_photo-small {
+        top: calc(326 / 16 * 1rem * var(--fluid-scale));
+        right: 0;
+        left: auto;
+        width: calc(170 / 16 * 1rem * var(--fluid-scale));
+        height: calc(238 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .about_content {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .about_title-line.--is--first {
+        margin-left: 0;
+      }
+
+      .about_title-line.--is--last {
+        padding-left: calc(62 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .about_text > p:last-child:not(:first-child) {
+        max-width: calc(186 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+  }
+</style>

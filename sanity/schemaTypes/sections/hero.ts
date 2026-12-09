@@ -26,7 +26,7 @@ export const hero = defineType({
       description: 'Головний заголовок сайту (H1) — найважливіший текст для Google. До 70 символів.',
       type: 'string',
       group: 'content',
-      validation: (rule) => rule.required().max(80),
+      validation: (rule) => rule.max(80),
     }),
     defineField({
       name: 'subtitle',
@@ -71,7 +71,7 @@ export const hero = defineType({
       name: 'image',
       title: 'Фонове фото',
       description:
-        'Фото на весь перший екран, від 2560 px завширшки. Поверх фото — легке затемнення, щоб текст читався. Позначте точку фокуса: вона залишиться в кадрі на телефоні.',
+        'Вертикальне фото, яке продовжується фоном на секціях «Про проєкт» і «Цифри» (у макеті 1536 × 1914). Від 2560 px завширшки. Поверх фото — легке затемнення, щоб текст читався.',
       group: 'media',
       required: true,
     }),

@@ -1,0 +1,330 @@
+---
+// "For those who go to the mountains for a state of mind" section
+// (Figma: section 2132:279 / tablet 2213:527 / mobile 2216:909).
+// Desktop: 6 cards in a collage, each in its own slot (order in Sanity = slot).
+// Tablet and mobile: the cards are one row scrolled by swipe.
+import { Image } from 'astro:assets';
+import fog from '../../assets/images/fog.png';
+import Knot from '../../assets/svg/knot.svg';
+import PhotoCard from '../blocks/PhotoCard.astro';
+import SanityImage from '../ui/SanityImage.astro';
+import { defaultAudienceImages, defaultImages } from '../../data/defaultImages';
+import type { AudienceData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: AudienceData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const { titleLine1, titleLine2, titleLine3, lead, text, background } = data;
+const cards = (data.cards ?? []).slice(0, 6);
+const lines = [titleLine1, titleLine2, titleLine3];
+const hasTitle = lines.some(Boolean);
+---
+
+<section class:list={['audience', className]} aria-labelledby={hasTitle ? 'audience-title' : undefined} {...rest}>
+  <div class="audience_bg">
+    <SanityImage
+      image={background}
+      fallback={defaultImages.audienceBackground}
+      sizes="(max-width: 991px) 200vw, 100vw"
+      class="audience_bg-image"
+    />
+  </div>
+
+  <div class="audience_inner container">
+    <Image src={fog} alt="" width={1800} class="audience_fog" aria-hidden="true" />
+    <Knot class="audience_knot" aria-hidden="true" />
+
+    <div class="audience_content">
+      {hasTitle && (
+        <h2 class="title-h1" id="audience-title">
+          {lines.map((line, i) => line && <span class:list={['audience_title-line', `--line--${i + 1}`]}>{line}</span>)}
+        </h2>
+      )}
+      {(lead || text) && (
+        <div class="audience_texts">
+          {lead && <p class="title-h5">{lead}</p>}
+          {text && <p class="body-sm">{text}</p>}
+        </div>
+      )}
+    </div>
+
+    {cards.length > 0 && (
+      <ul class="audience_cards scrollbar--hidden" role="list">
+        {cards.map((card, i) => (
+          <li class="audience_item">
+            <PhotoCard
+              title={card.title}
+              text={card.text}
+              image={card.image}
+              fallback={defaultAudienceImages[i]}
+              sizes="(max-width: 479px) 93vw, (max-width: 991px) 48vw, 24vw"
+            />
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  @layer components {
+    .audience {
+      position: relative;
+      color: var(--text-always-clay);
+      overflow: clip;
+      isolation: isolate;
+    }
+
+    .audience_bg {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--bg-section);
+    }
+
+    /* Gradient from y=120 down: rgba(15,15,15,0 → 0.8) in Figma, no separate token */
+    .audience_bg::after {
+      content: '';
+      position: absolute;
+      inset: calc(120 / 16 * 1rem * var(--fluid-scale)) 0 0;
+      background-image: linear-gradient(rgb(15 15 15 / 0), rgb(15 15 15 / 0.8));
+    }
+
+    .audience_bg-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+    }
+
+    /* Desktop: coordinates from the design, relative to the container (x − 58).
+       Tablet / mobile: absolute elements count from the container's outer edge (its padding box) = the screen edge */
+    .audience_inner {
+      position: relative;
+      min-height: calc(1431 / 16 * 1rem * var(--fluid-scale));
+      padding-top: var(--size-120);
+    }
+
+    /* Fog texture, mirrored as in the design */
+    .audience_fog {
+      position: absolute;
+      top: 0;
+      left: calc(842 / 16 * 1rem * var(--fluid-scale));
+      width: calc(900 / 16 * 1rem * var(--fluid-scale));
+      max-width: none;
+      height: calc(344 / 16 * 1rem * var(--fluid-scale));
+      object-fit: cover;
+      opacity: 0.2;
+      transform: scaleX(-1);
+      pointer-events: none;
+    }
+
+    .audience_knot {
+      position: absolute;
+      top: calc(589 / 16 * 1rem * var(--fluid-scale));
+      left: calc(93 / 16 * 1rem * var(--fluid-scale));
+      width: calc(58.27 / 16 * 1rem * var(--fluid-scale));
+      height: auto;
+      color: var(--text-always-clay);
+    }
+
+    .audience_content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--size-20);
+      width: calc(481 / 16 * 1rem * var(--fluid-scale));
+      margin-left: calc(601 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .audience_title-line {
+      display: block;
+      white-space: nowrap;
+    }
+
+    /* Each title line has its own indent, as in the design */
+    .audience_title-line.--line--1 {
+      padding-left: calc(54 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .audience_title-line.--line--2 {
+      padding-left: calc(97 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .audience_texts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--size-12);
+      max-width: calc(442 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    /* Desktop collage: every card has its own slot (x, y, width, photo height) */
+    .audience_cards {
+      position: absolute;
+      inset: 0;
+    }
+
+    .audience_item {
+      position: absolute;
+      width: var(--audience-card-width);
+    }
+
+    .audience_item .photo-card {
+      --photo-card-image-height: var(--audience-photo-height);
+    }
+
+    /* Text widths from the design: the 1st card's title and the 5th card's texts are narrower than the card */
+    .audience_item:nth-child(1) .photo-card {
+      --photo-card-title-width: calc(195 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .audience_item:nth-child(5) .photo-card {
+      --photo-card-body-width: calc(184 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .audience_item:nth-child(1) {
+      --audience-card-width: calc(244 / 16 * 1rem * var(--fluid-scale));
+      --audience-photo-height: calc(328 / 16 * 1rem * var(--fluid-scale));
+      top: 0;
+      left: 0;
+    }
+
+    .audience_item:nth-child(2) {
+      --audience-card-width: calc(230 / 16 * 1rem * var(--fluid-scale));
+      --audience-photo-height: calc(268 / 16 * 1rem * var(--fluid-scale));
+      top: calc(589 / 16 * 1rem * var(--fluid-scale));
+      left: calc(331 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .audience_item:nth-child(3) {
+      --audience-card-width: calc(363 / 16 * 1rem * var(--fluid-scale));
+      --audience-photo-height: calc(243 / 16 * 1rem * var(--fluid-scale));
+      top: calc(940 / 16 * 1rem * var(--fluid-scale));
+      left: calc(1057 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .audience_item:nth-child(4) {
+      --audience-card-width: calc(275 / 16 * 1rem * var(--fluid-scale));
+      --audience-photo-height: calc(370 / 16 * 1rem * var(--fluid-scale));
+      top: calc(589 / 16 * 1rem * var(--fluid-scale));
+      left: calc(601 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .audience_item:nth-child(5) {
+      --audience-card-width: calc(195 / 16 * 1rem * var(--fluid-scale));
+      --audience-photo-height: calc(232 / 16 * 1rem * var(--fluid-scale));
+      top: calc(492 / 16 * 1rem * var(--fluid-scale));
+      left: calc(1057 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .audience_item:nth-child(6) {
+      --audience-card-width: calc(244 / 16 * 1rem * var(--fluid-scale));
+      --audience-photo-height: calc(302 / 16 * 1rem * var(--fluid-scale));
+      top: calc(940 / 16 * 1rem * var(--fluid-scale));
+      left: 0;
+    }
+
+    /* Tablet and mobile: one row, scrolled by swipe; it runs to the screen edges */
+    @media (max-width: 991px) {
+      .audience_bg-image {
+        width: calc(1536 / 16 * 1rem * var(--fluid-scale));
+        max-width: none;
+        object-position: left bottom;
+      }
+
+      .audience_cards {
+        position: static;
+        display: flex;
+        align-items: flex-start;
+        gap: var(--gap-2xl);
+        margin-inline: calc(-1 * var(--container-padding-left-right));
+        padding-inline: var(--container-padding-left-right);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: var(--container-padding-left-right);
+      }
+
+      .audience_item {
+        position: static;
+        flex: none;
+        scroll-snap-align: start;
+      }
+
+      .audience_item:nth-child(n) {
+        --audience-card-width: calc(236 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .audience_item:nth-child(3) {
+        --audience-card-width: calc(363 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .audience_item:nth-child(4) {
+        --audience-card-width: calc(275 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+
+    /* Tablet: knot at the top left, text column on the right */
+    @media (min-width: 480px) and (max-width: 991px) {
+      .audience_fog {
+        left: 0;
+      }
+
+      .audience_knot {
+        top: 0;
+        left: var(--container-padding-left-right);
+      }
+
+      .audience_content {
+        margin-left: auto;
+      }
+
+      .audience_cards {
+        margin-top: calc(132 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+
+    /* Mobile: the knot above the title, everything in one column */
+    @media (max-width: 479px) {
+      .audience_inner {
+        padding-top: var(--size-100);
+      }
+
+      .audience_fog {
+        top: var(--size-40);
+        left: 50%;
+        width: calc(675 / 16 * 1rem * var(--fluid-scale));
+        height: calc(258 / 16 * 1rem * var(--fluid-scale));
+        transform: translateX(calc(-50% + 14.5 / 16 * 1rem * var(--fluid-scale))) scaleX(-1);
+      }
+
+      .audience_knot {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: var(--size-44);
+        margin: 0 auto var(--size-24);
+      }
+
+      .audience_content {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .audience_title-line.--line--2 {
+        padding-left: calc(88 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .audience_texts {
+        max-width: none;
+      }
+
+      .audience_cards {
+        margin-top: var(--size-36);
+      }
+    }
+  }
+</style>
