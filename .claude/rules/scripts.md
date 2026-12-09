@@ -60,6 +60,12 @@ An anchor link stops exactly at the top of the section: `lenis.scrollTo(target, 
 ## Modals
 Only `<dialog>` (`showModal()` / `close()`), closes on Esc, backdrop click and the close button, returns focus.
 
+## Accordions (FAQ)
+- Native `<details>` / `<summary>`: works from the keyboard and without JS, and the answers stay in the HTML for search engines.
+- **Only one item is open at a time:** all items of a list share one `name` attribute (`<details name="faq">`). Opening an item closes the previous one; this is native browser behaviour, so no JS is needed for it.
+- All items are closed on load unless the design shows an open one.
+- The height animation is CSS-only, via `::details-content` + `interpolate-size: allow-keywords`. A browser without support simply opens the item without animation.
+
 ## Video (YouTube / Vimeo)
 - Only `<iframe>` (via `VideoEmbed`), no embedded players.
 - The iframe is created only: on cover click, when a modal opens, or 300px before entering the viewport (IntersectionObserver `rootMargin: '300px'`).

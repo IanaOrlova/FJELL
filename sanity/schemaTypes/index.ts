@@ -11,6 +11,7 @@ import { cta } from './sections/cta';
 import { hero } from './sections/hero';
 import { investment } from './sections/investment';
 import { construction } from './sections/construction';
+import { faq } from './sections/faq';
 import { numbers } from './sections/numbers';
 import { seasons } from './sections/seasons';
 import { slavsko } from './sections/slavsko';
@@ -35,6 +36,7 @@ export const schemaTypes = [
   territory,
   investment,
   construction,
+  faq,
   cta,
   // Objects
   button,

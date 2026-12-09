@@ -7,6 +7,7 @@ import Architecture from '../components/sections/Architecture.astro';
 import Audience from '../components/sections/Audience.astro';
 import Construction from '../components/sections/Construction.astro';
 import Cta from '../components/sections/Cta.astro';
+import Faq from '../components/sections/Faq.astro';
 import Hero from '../components/sections/Hero.astro';
 import Investment from '../components/sections/Investment.astro';
 import Numbers from '../components/sections/Numbers.astro';
@@ -23,6 +24,7 @@ import {
   defaultAudience,
   defaultConstruction,
   defaultCta,
+  defaultFaq,
   defaultHero,
   defaultInvestment,
   defaultNumbers,
@@ -58,6 +60,7 @@ const hero = withDefaults(page.hero, defaultHero);
   <Territory data={withDefaults(page.territory, defaultTerritory)} id="territory" />
   <Investment data={withDefaults(page.investment, defaultInvestment)} id="investment" />
   <Construction data={withDefaults(page.construction, defaultConstruction)} id="construction" />
+  <Faq data={withDefaults(page.faq, defaultFaq)} id="faq" />
   <Cta data={withDefaults(page.cta, defaultCta)} id="request" />
 </BaseLayout>
 

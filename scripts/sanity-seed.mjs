@@ -14,6 +14,7 @@ import {
   defaultHero,
   defaultInvestment,
   defaultConstruction,
+  defaultFaq,
   defaultNumbers,
   defaultSeasons,
   defaultSettings,
@@ -144,6 +145,11 @@ const sections = {
     ...defaultConstruction,
     stages: defaultConstruction.stages.map((stage) => ({ _type: 'stage', _key: key(), ...stage })),
   }),
+  faq: async () => ({
+    _type: 'faq',
+    ...defaultFaq,
+    items: defaultFaq.items.map((item) => ({ _type: 'faqItem', _key: key(), ...item })),
+  }),
   wellness: async () => ({
     _type: 'wellness',
     ...defaultWellness,
@@ -202,6 +208,7 @@ async function seedHome() {
     territory: await sections.territory(),
     investment: await sections.investment(),
     construction: await sections.construction(),
+    faq: await sections.faq(),
     cta: {
       _type: 'cta',
       ...defaultCta,

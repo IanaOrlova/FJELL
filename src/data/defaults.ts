@@ -1,7 +1,7 @@
 // Default content — texts from the Figma design.
 // Shown on the site if the matching Sanity field is empty; scripts/sanity-seed.mjs fills Sanity with it too.
 // Default photos — src/data/defaultImages.ts.
-import type { AboutData, ArchitectureData, AudienceData, ConstructionData, CtaData, HeroData, InvestmentData, NumbersData, SeasonsData, SettingsData, SlavskoData, TerritoryData, UnitsData, WellnessData } from '../lib/sanity/types';
+import type { AboutData, ArchitectureData, AudienceData, ConstructionData, CtaData, FaqData, HeroData, InvestmentData, NumbersData, SeasonsData, SettingsData, SlavskoData, TerritoryData, UnitsData, WellnessData } from '../lib/sanity/types';
 
 export const defaultSettings = {
   nav: [
@@ -208,6 +208,27 @@ export const defaultConstruction = {
     { percent: 10, date: 'Липень 2026', title: 'Монолітні роботи' },
   ],
 } satisfies ConstructionData;
+
+/** Placeholder answers until the client writes real ones (agreed with the user) */
+const LOREM =
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
+
+export const defaultFaq = {
+  title: 'Питання, які важливо поставити до купівлі',
+  subtitle: 'Короткі відповіді на головні питання покупців та інвесторів.',
+  items: [
+    { question: 'Що саме можна придбати у FJELL?', answer: LOREM },
+    { question: 'Чи можна користуватися апартаментами самому?', answer: LOREM },
+    { question: 'Хто управляє нерухомістю?', answer: LOREM },
+    { question: 'Як формується дохід інвестора?', answer: LOREM },
+    { question: 'Які витрати має власник?', answer: LOREM },
+    { question: 'Коли планується завершення будівництва?', answer: LOREM },
+    { question: 'Які документи є по проєкту?', answer: LOREM },
+    { question: 'Чи є розтермінування?', answer: LOREM },
+    { question: 'Що входить у вартість?', answer: LOREM },
+    { question: 'Чим FJELL відрізняється від класичного готелю чи апарт-комплексу?', answer: LOREM },
+  ],
+} satisfies FaqData;
 
 export const defaultCta = {
   title: 'Дізнайтесь більше про інвестицію у FJELL',

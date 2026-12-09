@@ -189,6 +189,18 @@ export interface ConstructionData {
   stages?: ConstructionStageData[];
 }
 
+/** One FAQ accordion item */
+export interface FaqItemData {
+  question?: string;
+  answer?: string;
+}
+
+export interface FaqData {
+  title?: string;
+  subtitle?: string;
+  items?: FaqItemData[];
+}
+
 /** Lead form texts (blocks/LeadForm) */
 export interface LeadFormData {
   namePlaceholder?: string;
@@ -234,6 +246,7 @@ export interface HomePageData {
   territory?: TerritoryData;
   investment?: InvestmentData;
   construction?: ConstructionData;
+  faq?: FaqData;
   cta?: CtaData;
   seo?: SeoData;
 }

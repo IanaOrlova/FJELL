@@ -1,0 +1,118 @@
+---
+// FAQ section (Figma: 2141:2844 / tablet 2213:1078 / mobile 2216:1462).
+// Title on the left, accordion on the right (one column on tablet / mobile); a forest strip as decor at the bottom.
+import forest from '../../assets/images/faq-forest.png';
+import StaticImage from '../ui/StaticImage.astro';
+import FaqItem from '../blocks/FaqItem.astro';
+import type { FaqData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: FaqData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const { title, subtitle } = data;
+const items = (data.items ?? []).filter((item) => item.question);
+---
+
+<section class:list={['faq', className]} aria-labelledby={title ? 'faq-title' : undefined} {...rest}>
+  <StaticImage
+    src={forest}
+    alt=""
+    sizes="(max-width: 479px) 394vw, (max-width: 991px) 200vw, 100vw"
+    class="faq_forest"
+    aria-hidden="true"
+  />
+
+  <div class="faq_inner container">
+    {(title || subtitle) && (
+      <div class="faq_head">
+        {title && (
+          <h2 class="title-h2" id="faq-title">
+            {title}
+          </h2>
+        )}
+        {subtitle && <p class="title-h5 text-default-secondary">{subtitle}</p>}
+      </div>
+    )}
+    {items.length > 0 && (
+      <div class="faq_list">
+        {items.map((item) => (
+          <FaqItem question={item.question} answer={item.answer} name="faq" />
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  @layer components {
+    /* overflow-anchor: none — otherwise the browser shifts the scroll when an answer opens and the whole section jumps */
+    .faq {
+      overflow-anchor: none;
+      position: relative;
+      isolation: isolate;
+      overflow: clip;
+      padding-block: var(--section-padding-lg);
+      background-color: var(--bg-section);
+      color: var(--text-default-primary);
+    }
+
+    /* Forest strip 1536×580 (Figma px), anchored to the bottom right; never narrower than the screen */
+    .faq_forest {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      z-index: -1;
+      width: max(100%, calc(1536 / 16 * 1rem * var(--fluid-scale)));
+      max-width: none;
+      height: calc(580 / 16 * 1rem * var(--fluid-scale));
+      object-fit: cover;
+      object-position: 100% 100%;
+      pointer-events: none;
+    }
+
+    .faq_inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--gap-4xl);
+    }
+
+    .faq_head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-xl);
+      width: calc(580 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .faq_list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-sm);
+      width: calc(700 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    @media (max-width: 991px) {
+      /* The forest shows below the list, as in the design */
+      .faq {
+        padding-bottom: calc(485 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .faq_inner {
+        flex-direction: column;
+      }
+
+      .faq_head,
+      .faq_list {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 479px) {
+      .faq {
+        padding-bottom: calc(371 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+  }
+</style>
