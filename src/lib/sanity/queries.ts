@@ -18,6 +18,8 @@ const homePageQuery = /* groq */ `*[_id == "homePage"][0]{
   slavsko{ ..., background${image}, imageMain${image}, imageSecondary${image} },
   architecture{ ..., slides[]${image} },
   units{ ..., cards[]{ ..., image${image} } },
+  seasons{ ..., cards[]{ ..., image${image} } },
+  wellness{ ..., background${image} },
   cta{ ..., image${image} },
   seo{ ..., ogImage${image} }
 }`;

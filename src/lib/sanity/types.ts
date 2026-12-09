@@ -125,6 +125,30 @@ export interface UnitsData {
   cards?: UnitCardData[];
 }
 
+export interface SeasonCardData {
+  title?: string;
+  text?: string;
+  image?: SanityImageData;
+}
+
+export interface SeasonsData {
+  titleLine1?: string;
+  titleLine2?: string;
+  lead?: string;
+  text?: string;
+  cards?: SeasonCardData[];
+}
+
+export interface WellnessData {
+  titleLine1?: string;
+  titleLine2?: string;
+  titleLine3?: string;
+  lead?: string;
+  text?: string;
+  features?: string[];
+  background?: SanityImageData;
+}
+
 /** Lead form texts (blocks/LeadForm) */
 export interface LeadFormData {
   namePlaceholder?: string;
@@ -165,6 +189,8 @@ export interface HomePageData {
   slavsko?: SlavskoData;
   architecture?: ArchitectureData;
   units?: UnitsData;
+  seasons?: SeasonsData;
+  wellness?: WellnessData;
   cta?: CtaData;
   seo?: SeoData;
 }

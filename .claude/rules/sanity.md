@@ -31,6 +31,7 @@ src/lib/sanity/    # client, GROQ queries, image helpers
   ```
 - **Text fields are never required.** The client may leave any text empty, and the site then simply doesn't show that element (components render text only when it is filled). Validation for text is only `max` length.
 - **Image fields:** required only where the layout breaks without a photo (agree in the plan).
+- **Lists with a count fixed by the layout** (e.g. a 2-column grid of exactly 6 cards): `options.disableActions: ['add', 'addBefore', 'addAfter', 'remove', 'duplicate', 'copy']` + `validation: rule.length(N)`. The client edits and reorders items but can't add or remove them; the description says why. Such lists must be seeded, since the client can't create items.
 - **Defaults** from `src/data/defaults.ts` are used only when a whole section is missing in Sanity (before seeding), never field by field: an emptied field stays empty on the site.
 - Group fields (`groups` / `fieldsets`): content, media, settings, SEO.
 - Variants the client switches — `options.list` with clear labels and `layout: 'radio'`.

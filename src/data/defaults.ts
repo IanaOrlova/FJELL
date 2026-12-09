@@ -1,17 +1,7 @@
 // Default content — texts from the Figma design.
 // Shown on the site if the matching Sanity field is empty; scripts/sanity-seed.mjs fills Sanity with it too.
 // Default photos — src/data/defaultImages.ts.
-import type {
-  AboutData,
-  ArchitectureData,
-  AudienceData,
-  CtaData,
-  HeroData,
-  NumbersData,
-  SettingsData,
-  SlavskoData,
-  UnitsData,
-} from '../lib/sanity/types';
+import type { AboutData, ArchitectureData, AudienceData, CtaData, HeroData, NumbersData, SeasonsData, SettingsData, SlavskoData, UnitsData, WellnessData } from '../lib/sanity/types';
 
 export const defaultSettings = {
   nav: [
@@ -149,6 +139,30 @@ export const defaultUnits = {
   ],
 } satisfies UnitsData;
 
+export const defaultSeasons = {
+  titleLine1: 'Одна локація',
+  titleLine2: '— різні стани',
+  lead: 'FJELL створюється не навколо одного сезону, а навколо різних сценаріїв відпочинку протягом року.',
+  text: 'Взимку — лижі, камін, SPA і тиша після активного дня. Навесні — прогулянки, свіже повітря й перезавантаження. Влітку — басейн, маршрути, сімейний відпочинок і робота з видом на гори. Восени — туман, гастрономія, повільний темп і час для себе.',
+  cards: [
+    { title: 'Winter: лижі, SPA, камін', text: 'Зимова казка з активним відпочинком та релаксом.' },
+    { title: 'Spring: прогулянки, природа, reset', text: 'Відновлення сил під час пробудження гір.' },
+    { title: 'Summer: басейн, тераси, сімейний відпочинок', text: 'Теплі дні біля води та гірські маршрути.' },
+    { title: 'Autumn: туман, гастрономія, slow living', text: 'Час для роздумів, смачної їжі та тиші.' },
+    { title: 'Workation: тиша, приватність, remote work', text: 'Ваш ідеальний офіс з краєвидом на Карпати.' },
+    { title: 'Weekend escape: коротка втеча з міста', text: 'Швидке перезавантаження за 2-3 дні.' },
+  ],
+} satisfies SeasonsData;
+
+export const defaultWellness = {
+  titleLine1: 'Відпочинок,',
+  titleLine2: 'який повертає',
+  titleLine3: 'баланс',
+  lead: 'SPA, вода, тиша, природа й повільний темп як частини досвіду FJELL.',
+  text: 'Wellness у FJELL — це не окрема послуга, а логіка всього комплексу. Тут важливі світло, матеріали, звук, запахи, вода, тепло й відчуття приватності. Все має працювати на стан спокою та відновлення.',
+  features: ['SPA-зона', 'Басейни', 'Камін', 'Wellness-процедури', 'Маршрути для прогулянок', 'Тиша і приватність'],
+} satisfies WellnessData;
+
 export const defaultCta = {
   title: 'Дізнайтесь більше про інвестицію у FJELL',
   text: 'Залиште заявку, і команда проєкту надішле презентацію, доступні формати нерухомості та умови придбання.',
@@ -182,6 +196,15 @@ export const defaultAlts = {
   numbers: 'Апарт-комплекс FJELL з басейном і шезлонгами',
   audienceBackground: 'Гірський схил, вкритий високою травою',
   architectureSlides: ['Котеджі FJELL серед ялин із кам’яними сходами', 'Котедж FJELL з панорамними вікнами'],
+  seasonCards: [
+    'Вітальня котеджу з каміном і видом на засніжений ліс',
+    'Пара туристів на гірській стежці на заході сонця',
+    'Басейн апарт-комплексу з шезлонгами',
+    'Плетені крісла на терасі серед зелені',
+    'Чоловік працює за ноутбуком біля вікна',
+    'Тераси апарт-комплексу FJELL з квітами',
+  ],
+  wellness: 'Двір апарт-комплексу FJELL з басейном, кафе та ялинами',
   unitCards: ['Спальня студії в теплих тонах', 'Спальня апартаменту з деревʼяними панелями', 'Вітальня котеджу з каміном і видом на ліс'],
   audienceCards: [
     'Гість читає книгу біля вікна з видом на ліс',

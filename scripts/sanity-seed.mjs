@@ -13,9 +13,11 @@ import {
   defaultCta,
   defaultHero,
   defaultNumbers,
+  defaultSeasons,
   defaultSettings,
   defaultSlavsko,
   defaultUnits,
+  defaultWellness,
 } from '../src/data/defaults.ts';
 import { uploadImage } from './lib/sanity-images.mjs';
 
@@ -115,6 +117,24 @@ const sections = {
     }
     return { _type: 'units', ...defaultUnits, cards };
   },
+  seasons: async () => {
+    const files = ['winter', 'spring', 'summer', 'autumn', 'workation', 'weekend'];
+    const cards = [];
+    for (const [i, card] of defaultSeasons.cards.entries()) {
+      cards.push({
+        _type: 'seasonCard',
+        _key: key(),
+        ...card,
+        image: await upload(`seasons-${files[i]}`, 706, defaultAlts.seasonCards[i]),
+      });
+    }
+    return { _type: 'seasons', ...defaultSeasons, cards };
+  },
+  wellness: async () => ({
+    _type: 'wellness',
+    ...defaultWellness,
+    background: await upload('wellness-bg', 1536, defaultAlts.wellness),
+  }),
 };
 
 /** Adds sections that the existing document doesn't have yet (never overwrites the client's content) */
@@ -163,6 +183,8 @@ async function seedHome() {
     },
     architecture: await sections.architecture(),
     units: await sections.units(),
+    seasons: await sections.seasons(),
+    wellness: await sections.wellness(),
     cta: {
       _type: 'cta',
       ...defaultCta,

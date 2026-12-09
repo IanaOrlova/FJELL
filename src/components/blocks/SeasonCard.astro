@@ -1,0 +1,102 @@
+---
+// Season card: photo over the whole card, a dark gradient at the bottom with centered white texts,
+// a decorative outline knot in the top right corner (Figma component "1-1 card").
+import KnotOutline from '../../assets/svg/knot-outline.svg';
+import SanityImage from '../ui/SanityImage.astro';
+import type { DefaultImage } from '../../data/defaultImages';
+import type { SanityImageData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  title?: string;
+  text?: string;
+  image?: SanityImageData;
+  fallback?: DefaultImage;
+  sizes?: string;
+}
+
+const {
+  title,
+  text,
+  image,
+  fallback,
+  sizes = '(max-width: 991px) 90vw, 46vw',
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<article class:list={['season-card', className]} {...rest}>
+  <SanityImage image={image} fallback={fallback} sizes={sizes} class="season-card_image" />
+  <KnotOutline class="season-card_knot" aria-hidden="true" />
+  {(title || text) && (
+    <div class="season-card_body text-always-white">
+      {title && <h3 class="title-h5">{title}</h3>}
+      {text && <p class="body-md">{text}</p>}
+    </div>
+  )}
+</article>
+
+<style is:global>
+  @layer components {
+    .season-card {
+      position: relative;
+      height: calc(600 / 16 * 1rem * var(--fluid-scale));
+      overflow: hidden;
+      background-color: var(--bg-section);
+    }
+
+    .season-card_image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .season-card_knot {
+      position: absolute;
+      top: var(--size-30);
+      right: var(--size-30);
+      width: auto;
+      height: calc(143 / 16 * 1rem * var(--fluid-scale));
+      z-index: 1;
+      color: var(--icon-default-alw-white);
+      pointer-events: none;
+    }
+
+    /* Gradient from 60px below the top to the bottom: transparent → 90% black (Figma, no separate token) */
+    .season-card_body {
+      position: absolute;
+      inset: var(--size-60) 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-xs);
+      align-items: center;
+      justify-content: flex-end;
+      padding: var(--gap-4xl);
+      text-align: center;
+      background-image: linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / 0.9));
+    }
+
+    .season-card_body > * {
+      max-width: calc(500 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    @media (max-width: 479px) {
+      .season-card {
+        height: auto;
+        aspect-ratio: 1;
+      }
+
+      .season-card_knot {
+        top: calc(17.5 / 16 * 1rem * var(--fluid-scale));
+        right: var(--size-15);
+        height: calc(83 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .season-card_body > * {
+        max-width: calc(270 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+  }
+</style>

@@ -1,0 +1,150 @@
+---
+// "One location — different states" section (Figma: section 2132:1974 / tablet 2213:816 / mobile 2216:1201).
+// Title and texts on top, then 6 season cards: 2 columns on desktop, 1 column on tablet / mobile.
+import { Image } from 'astro:assets';
+import fog from '../../assets/images/fog.png';
+import SeasonCard from '../blocks/SeasonCard.astro';
+import { defaultSeasonImages } from '../../data/defaultImages';
+import type { SeasonsData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: SeasonsData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const { titleLine1, titleLine2, lead, text } = data;
+const cards = data.cards ?? [];
+const hasTitle = Boolean(titleLine1 || titleLine2);
+---
+
+<section class:list={['seasons', className]} aria-labelledby={hasTitle ? 'seasons-title' : undefined} {...rest}>
+  <div class="seasons_inner container">
+    <Image src={fog} alt="" width={1800} class="seasons_fog" aria-hidden="true" />
+
+    <div class="seasons_head">
+      {hasTitle && (
+        <h2 class="title-h1" id="seasons-title">
+          {titleLine1 && <span class="seasons_title-line">{titleLine1}</span>}{' '}
+          {titleLine2 && <span class="seasons_title-line --is--last">{titleLine2}</span>}
+        </h2>
+      )}
+      {(lead || text) && (
+        <div class="seasons_texts">
+          {lead && <p class="title-h5">{lead}</p>}
+          {text && <p class="body-md text-default-secondary">{text}</p>}
+        </div>
+      )}
+    </div>
+
+    {cards.length > 0 && (
+      <ul class="seasons_cards" role="list">
+        {cards.map((card, i) => (
+          <li>
+            <SeasonCard
+              title={card.title}
+              text={card.text}
+              image={card.image}
+              fallback={defaultSeasonImages[i]}
+              sizes="(max-width: 991px) 100vw, 46vw"
+            />
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  @layer components {
+    .seasons {
+      padding-block: var(--section-padding-lg);
+      overflow: clip;
+      background-color: var(--bg-section);
+      color: var(--text-default-primary);
+    }
+
+    .seasons_inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-4xl);
+    }
+
+    /* Fog behind the title: 32% opacity, as in the design */
+    .seasons_fog {
+      position: absolute;
+      top: calc(-57 / 16 * 1rem * var(--fluid-scale));
+      left: calc(-9 / 16 * 1rem * var(--fluid-scale));
+      width: calc(805 / 16 * 1rem * var(--fluid-scale));
+      max-width: none;
+      height: calc(308 / 16 * 1rem * var(--fluid-scale));
+      object-fit: cover;
+      opacity: 0.32;
+      pointer-events: none;
+    }
+
+    .seasons_head {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--gap-4xl);
+    }
+
+    .seasons_title-line {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .seasons_title-line.--is--last {
+      padding-left: var(--size-80);
+    }
+
+    .seasons_texts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--size-16);
+      width: calc(577 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .seasons_cards {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap-sm);
+    }
+
+    @media (max-width: 991px) {
+      .seasons_fog {
+        top: calc(-100 / 16 * 1rem * var(--fluid-scale));
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .seasons_head {
+        flex-direction: column;
+        gap: var(--size-24);
+      }
+
+      .seasons_texts {
+        width: 100%;
+      }
+
+      .seasons_cards {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 479px) {
+      .seasons_fog {
+        top: calc(206 / 16 * 1rem * var(--fluid-scale));
+        left: calc(-207 / 16 * 1rem * var(--fluid-scale));
+        transform: none;
+      }
+
+      .seasons_title-line.--is--last {
+        padding-left: calc(90 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+  }
+</style>

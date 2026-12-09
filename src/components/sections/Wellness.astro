@@ -1,0 +1,198 @@
+---
+// "Rest that brings back balance" section (Figma: section 2132:2252 / tablet 2213:839 / mobile 2216:1221).
+// A photo over the whole section; a "stepped" title and texts on the sky, a numbered list at the bottom left.
+import SanityImage from '../ui/SanityImage.astro';
+import { defaultImages } from '../../data/defaultImages';
+import type { WellnessData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: WellnessData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const { titleLine1, titleLine2, titleLine3, lead, text, background } = data;
+const lines = [titleLine1, titleLine2, titleLine3];
+const hasTitle = lines.some(Boolean);
+const features = (data.features ?? []).filter(Boolean);
+---
+
+<section class:list={['wellness', className]} aria-labelledby={hasTitle ? 'wellness-title' : undefined} {...rest}>
+  {/* The photo covers the section height, so it is wider than the screen: sizes = rendered width / viewport */}
+  <SanityImage
+    image={background}
+    fallback={defaultImages.wellness}
+    sizes="(max-width: 479px) 545vw, (max-width: 991px) 305vw, 120vw"
+    class="wellness_bg"
+  />
+
+  <div class="wellness_inner container">
+    <div class="wellness_head text-always-primary">
+      {hasTitle && (
+        <h2 class="title-h1 wellness_title" id="wellness-title">
+          {lines.map((line, i) => line && <span class:list={['wellness_title-line', `--line--${i + 1}`]}>{line}</span>)}
+        </h2>
+      )}
+      {(lead || text) && (
+        <div class="wellness_texts">
+          {lead && <p class="title-h5">{lead}</p>}
+          {text && <p class="body-md">{text}</p>}
+        </div>
+      )}
+    </div>
+
+    {features.length > 0 && (
+      <ol class="wellness_list body-md text-always-white" role="list">
+        {features.map((feature) => (
+          <li class="wellness_item">{feature}</li>
+        ))}
+      </ol>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  @layer components {
+    .wellness {
+      position: relative;
+      display: flex;
+      min-height: calc(1030 / 16 * 1rem * var(--fluid-scale));
+      overflow: clip;
+      background-color: var(--bg-section);
+    }
+
+    .wellness_bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .wellness_inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--size-80);
+      padding-top: var(--size-100);
+      padding-bottom: var(--section-padding-lg);
+    }
+
+    .wellness_head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .wellness_title {
+      margin: var(--size-20) 0 0 calc(281 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    /* Stepped title: each line has its own indent, as in the design */
+    .wellness_title-line {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .wellness_title-line.--line--1 {
+      padding-left: calc(220 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .wellness_title-line.--line--3 {
+      padding-left: calc(320 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .wellness_texts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--size-16);
+      width: calc(396 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .wellness_list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-sm);
+      counter-reset: wellness;
+    }
+
+    .wellness_item {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      counter-increment: wellness;
+    }
+
+    /* Number in a translucent circle; the client types only the text */
+    .wellness_item::before {
+      content: counter(wellness);
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: var(--size-32);
+      height: var(--size-32);
+      border-radius: var(--border-radius-full);
+      background-color: var(--bg-card-default);
+      backdrop-filter: blur(2px);
+      color: var(--text-inverse-primary);
+      font-size: var(--font-caption);
+      line-height: 1.35;
+    }
+
+    @media (max-width: 991px) {
+      .wellness {
+        min-height: calc(1316 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .wellness_inner {
+        padding-top: var(--section-padding-lg);
+      }
+
+      .wellness_head {
+        flex-direction: column;
+        gap: var(--size-24);
+      }
+
+      .wellness_title {
+        margin: 0 0 0 calc(63 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .wellness_title-line.--line--1 {
+        padding-left: calc(164 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .wellness_texts {
+        width: calc(458 / 16 * 1rem * var(--fluid-scale));
+        margin-left: calc(230 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+
+    @media (max-width: 479px) {
+      .wellness {
+        min-height: calc(1196 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .wellness_head {
+        gap: calc(21 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .wellness_title {
+        margin-left: 0;
+      }
+
+      .wellness_title-line.--line--1 {
+        padding-left: var(--size-52);
+      }
+
+      .wellness_title-line.--line--3 {
+        padding-left: var(--size-120);
+      }
+
+      .wellness_texts {
+        width: calc(294 / 16 * 1rem * var(--fluid-scale));
+        margin-left: var(--size-52);
+      }
+    }
+  }
+</style>

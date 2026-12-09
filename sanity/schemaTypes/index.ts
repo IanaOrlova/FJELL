@@ -10,8 +10,10 @@ import { audience } from './sections/audience';
 import { cta } from './sections/cta';
 import { hero } from './sections/hero';
 import { numbers } from './sections/numbers';
+import { seasons } from './sections/seasons';
 import { slavsko } from './sections/slavsko';
 import { units } from './sections/units';
+import { wellness } from './sections/wellness';
 
 export const schemaTypes = [
   // Documents
@@ -25,6 +27,8 @@ export const schemaTypes = [
   slavsko,
   architecture,
   units,
+  seasons,
+  wellness,
   cta,
   // Objects
   button,
