@@ -3,9 +3,9 @@
 
 declare namespace App {
   interface Locals {
-    /** Лічильник картинок на сторінці — для alt за шаблоном «{Назва сторінки} - N» */
+    /** Image counter on the page — for alt by the pattern "{Page title} - N" */
     imageIndex?: number;
-    /** Назва сторінки для alt за замовчуванням */
+    /** Page title for the default alt */
     pageTitle?: string;
   }
 }

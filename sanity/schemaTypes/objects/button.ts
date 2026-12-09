@@ -1,6 +1,6 @@
 import { defineField, defineType } from 'sanity';
 
-/** Кнопка: текст + куди веде (якір секції, сторінка або зовнішнє посилання) */
+/** Button: text + where it leads (section anchor, page or external link) */
 export const button = defineType({
   name: 'button',
   title: 'Кнопка',

@@ -1,8 +1,8 @@
 ---
-// Картинка з Sanity: srcset через CDN (avif/webp автоматично), width/height проти CLS,
-// hotspot → object-position, lazy за замовчуванням, eager + fetchpriority для першого екрана.
-// Порожній alt → «{Назва сторінки} - N» (N — номер картинки на сторінці).
-// Якщо фото в Sanity немає — показується fallback (фото з макета через astro:assets, avif + webp).
+// Image from Sanity: srcset via the CDN (avif/webp automatically), width/height against CLS,
+// hotspot → object-position, lazy by default, eager + fetchpriority for the first screen.
+// Empty alt → "{Page title} - N" (N — image number on the page).
+// If Sanity has no photo — a fallback is shown (design photo via astro:assets, avif + webp).
 import { Picture } from 'astro:assets';
 import type { DefaultImage } from '../../data/defaultImages';
 import type { SanityImageData } from '../../lib/sanity/types';
@@ -10,11 +10,11 @@ import { imagePosition, imageSize, imageSrcset, imageUrl } from '../../lib/sanit
 
 interface Props extends Omit<astroHTML.JSX.ImgHTMLAttributes, 'src' | 'alt' | 'srcset' | 'width' | 'height'> {
   image?: SanityImageData;
-  /** Фото за замовчуванням з макета */
+  /** Default photo from the design */
   fallback?: DefaultImage;
-  /** Ширина картинки на екрані, напр. "(max-width: 479px) 100vw, 50vw" */
+  /** Image width on screen, e.g. "(max-width: 479px) 100vw, 50vw" */
   sizes: string;
-  /** Перший екран: eager + fetchpriority="high" */
+  /** First screen: eager + fetchpriority="high" */
   priority?: boolean;
 }
 
@@ -34,7 +34,7 @@ const loadingAttrs = {
   fetchpriority: priority ? ('high' as const) : undefined,
   decoding: priority ? ('sync' as const) : ('async' as const),
 };
-// Ширини srcset для фото з макета: не більші за оригінал
+// srcset widths for design photos: no larger than the original
 const fallbackWidths = fallback
   ? [480, 768, 1024, 1536, 1920, 2560].filter((w) => w < fallback.src.width).concat(fallback.src.width)
   : [];
@@ -76,7 +76,7 @@ const fallbackWidths = fallback
 
 <style is:global>
   @layer components {
-    /* <picture> не впливає на розкладку: стилі задаються самому <img> */
+    /* <picture> doesn't affect layout: styles are set on the <img> itself */
     .sanity-image_picture {
       display: contents;
     }

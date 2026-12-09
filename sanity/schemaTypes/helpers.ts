@@ -9,8 +9,8 @@ interface ImageFieldOptions {
 }
 
 /**
- * Поле картинки за правилами проєкту: hotspot + crop, необов'язковий alt,
- * попередження (не помилка) для надто великих файлів.
+ * Image field per project rules: hotspot + crop, optional alt,
+ * a warning (not an error) for files that are too large.
  */
 export function imageField({ name, title, description, group, required = false }: ImageFieldOptions) {
   return defineField({
@@ -34,7 +34,7 @@ export function imageField({ name, title, description, group, required = false }
       return base.custom((image) => {
         const ref = (image as { asset?: { _ref?: string } } | undefined)?.asset?._ref;
         if (!ref) return true;
-        // Формат _ref: image-<id>-<ширина>x<висота>-<формат>
+        // _ref format: image-<id>-<width>x<height>-<format>
         const [width] = (ref.split('-')[2] ?? '').split('x').map(Number);
         return width > 5000
           ? { message: 'Файл дуже великий — краще завантажити фото до 5000 px завширшки', level: 'warning' }

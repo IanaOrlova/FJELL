@@ -1,5 +1,5 @@
-/* Semantic: відступи, радіуси, бордери, розміри шрифтів та іконок (змінюються по брейкпоінтах)
-   ЗГЕНЕРОВАНО з design/figma-variables.json (node scripts/build-tokens.mjs). Не редагувати вручну. */
+/* Semantic: spacing, radii, borders, font and icon sizes (change per breakpoint)
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
 
 @layer tokens {
   :root {

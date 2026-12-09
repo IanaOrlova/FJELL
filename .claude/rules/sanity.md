@@ -1,25 +1,25 @@
 # Sanity CMS
 
-Studio вбудована в сайт за адресою `/admin` (`@sanity/astro` + `@astrojs/react`). Сайт статичний: публікація в Sanity → webhook → перезбірка на Netlify.
-Мета — **клієнт сам змінює тексти й картинки**, нічого не ламаючи й без запитань до розробника.
+Studio is embedded in the site at `/admin` (`@sanity/astro` + `@astrojs/react`). The site is static: publish in Sanity → webhook → rebuild on Netlify.
+Goal — **the client changes texts and images themselves**, without breaking anything and without asking the developer.
 
-## Структура
+## Structure
 ```
 sanity/
 ├─ schemaTypes/
 │  ├─ documents/   # page, post, settings (singleton), redirect…
-│  ├─ sections/    # обʼєкт-схема на кожну секцію: hero, about, faq…
+│  ├─ sections/    # one object schema per section: hero, about, faq…
 │  └─ objects/     # seo, link, button, imageWithAlt…
-└─ structure.ts    # зручне меню Studio для клієнта
-src/lib/sanity/    # клієнт, GROQ-запити, хелпери картинок
+└─ structure.ts    # a convenient Studio menu for the client
+src/lib/sanity/    # client, GROQ queries, image helpers
 ```
-- Секція = компонент `sections/About.astro` + схема `about` з тим самим імʼям.
-- Сторінка — документ із масивом секцій (page builder), щоб клієнт міг змінювати порядок блоків, якщо це погоджено.
-- `settings` — singleton: контакти, соцмережі, OG за замовчуванням, тексти футера.
+- Section = component `sections/About.astro` + schema `about` with the same name.
+- A page is a document with an array of sections (page builder), so the client can reorder blocks if agreed.
+- `settings` is a singleton: contacts, socials, default OG, footer texts.
 
-## Поля — для клієнта, не для розробника
-- **Мова підписів у Studio — мова клієнта** (для FJELL — українська).
-- **У кожного поля зрозумілий `title` і `description`** мовою клієнта: що це, де на сайті, рекомендації (довжина тексту, розмір картинки).
+## Fields — for the client, not the developer
+- **Studio labels are in the project's language** (FJELL: Ukrainian): field `title`, `description`, validation messages, group titles, previews. Code comments in schema files are in English.
+- **Every field has a clear `title` and `description`** in the client's language: what it is, where it appears on the site, recommendations (text length, image size).
   ```ts
   defineField({
     name: 'title',
@@ -29,35 +29,35 @@ src/lib/sanity/    # клієнт, GROQ-запити, хелпери карти�
     validation: (r) => r.required().max(80),
   })
   ```
-- **Обовʼязкові поля уточнюємо в користувача** й ставимо `validation`.
-- Групуємо поля (`groups` / `fieldsets`): «Контент», «Медіа», «Налаштування», «SEO».
-- Варіанти, які перемикає клієнт, — `options.list` зі зрозумілими підписами й `layout: 'radio'`.
-- Превʼю (`preview`) у документів та елементів масивів, щоб клієнт бачив, що де.
-- **Поля не порожні від початку:** після створення схеми заливаємо в Sanity поточний контент із макета (`node scripts/sanity-seed.mjs`, тексти з `src/data/defaults.ts`), щоб клієнт редагував готове, а не заповнював з нуля.
+- **Ask the user which fields are required** and add `validation`.
+- Group fields (`groups` / `fieldsets`): content, media, settings, SEO.
+- Variants the client switches — `options.list` with clear labels and `layout: 'radio'`.
+- A `preview` on documents and array items, so the client sees what is where.
+- **Fields are not empty from the start:** after creating a schema, upload the current design content to Sanity (`node scripts/sanity-seed.mjs`, texts from `src/data/defaults.ts`), so the client edits ready content instead of filling from scratch.
 
-## Картинки
-- Тип `image` з `options: { hotspot: true }` (клієнт обирає точку фокусу й кроп).
-- Поле `alt` (string) — **не обовʼязкове**: якщо порожнє, на сайті підставляється `{Назва сторінки} - N`. У description поля пояснюємо, навіщо alt.
-- Валідація-попередження (`warning`, не error) для надто важких файлів: більше 5 МБ або ширше за 5000px.
-- Виведення — лише через `<SanityImage>` (`rules/seo.md` → Картинки).
+## Images
+- Type `image` with `options: { hotspot: true }` (the client picks the focal point and crop).
+- An `alt` field (string) — **not required**: if empty, the site uses `{Page title} - N`. The field description explains why alt matters.
+- A validation warning (`warning`, not error) for heavy files: over 5 MB or wider than 5000px.
+- Output only via `<SanityImage>` (`rules/seo.md` → Images).
 
 ## SEO
-Обʼєкт `seo` у кожної сторінки й документа CMS: `metaTitle`, `metaDescription`, `ogImage`, `noindex`. Порожні поля → значення за замовчуванням із `settings` і заголовка сторінки.
+A `seo` object on every page and CMS document: `metaTitle`, `metaDescription`, `ogImage`, `noindex`. Empty fields → defaults from `settings` and the page title.
 
-## Редиректи
-Документ `redirect` (`from`, `to`, `permanent`): клієнт сам додає 301 без розробника. Під час збірки генеруємо `_redirects` для Netlify.
+## Redirects
+A `redirect` document (`from`, `to`, `permanent`): the client adds 301s without the developer. At build time we generate `_redirects` for Netlify.
 
-## Списки й пагінація
-- Пагінація через `paginate()` Astro, вигляд: `← 1 … 10 11 12 … 24 →`.
-- Якщо все вміщується на одну сторінку — пагінацію не показуємо.
-- Стрілки неактивні на першій і останній сторінці.
-- Під час переходу — до початку списку.
-- Порожній список — empty-стан із текстом.
+## Lists and pagination
+- Pagination via Astro `paginate()`, looks like: `← 1 … 10 11 12 … 24 →`.
+- If everything fits on one page — no pagination.
+- Arrows are disabled on the first and last page.
+- On navigation — scroll to the top of the list.
+- An empty list — an empty state with text.
 
-## Хлібні крихти
-Генеруються зі структури сторінок. Останній елемент не клікабельний, в один рядок із `…` у кінці.
+## Breadcrumbs
+Generated from the page structure. The last item is not clickable, one line with `…` at the end.
 
 ## GROQ
-- Запити — у `src/lib/sanity/queries.ts`, вибираємо лише потрібні поля (проєкція).
-- Картинки запитуємо разом із `asset->{ _id, url, metadata { dimensions, lqip } }`, hotspot і crop.
-- Секретів у коді немає: токени лише в `.env` (`SANITY_API_READ_TOKEN`, `SANITY_API_WRITE_TOKEN`), їх заповнює користувач.
+- Queries live in `src/lib/sanity/queries.ts`, select only the needed fields (projection).
+- Images are queried with `asset->{ _id, url, metadata { dimensions, lqip } }`, hotspot and crop.
+- No secrets in code: tokens only in `.env` (`SANITY_API_READ_TOKEN`, `SANITY_API_WRITE_TOKEN`), filled in by the user.

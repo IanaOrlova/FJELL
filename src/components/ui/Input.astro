@@ -1,6 +1,6 @@
 ---
-// Поле форми з Figma (input field): input або textarea, прихована підпис-мітка, повідомлення про помилку.
-// Атрибути валідації (data-form-required) — для src/scripts/forms.js.
+// Form field from Figma (input field): input or textarea, a hidden label, an error message.
+// Validation attributes (data-form-required) — for src/scripts/forms.js.
 interface Props {
   id: string;
   name: string;
@@ -11,9 +11,9 @@ interface Props {
   required?: boolean;
   autocomplete?: astroHTML.JSX.InputHTMLAttributes['autocomplete'];
   inputmode?: astroHTML.JSX.HTMLAttributes['inputmode'];
-  /** Помилка, якщо поле порожнє */
+  /** Error when the field is empty */
   error?: string;
-  /** Помилка, якщо поле заповнене неправильно (напр. email) */
+  /** Error when the field is filled incorrectly (e.g. email) */
   errorInvalid?: string;
   class?: string;
 }
@@ -117,7 +117,7 @@ const validation = required ? ({ 'data-form-required': '', 'aria-required': 'tru
       outline-offset: 1px;
     }
 
-    /* Клас error ставить forms.js */
+    /* The error class is set by forms.js */
     .field_input.error {
       border-color: var(--input-border-error);
       background-color: var(--input-bg-error);
@@ -129,7 +129,7 @@ const validation = required ? ({ 'data-form-required': '', 'aria-required': 'tru
       color: var(--input-text-disabled);
     }
 
-    /* Повідомлення показує forms.js */
+    /* The message is shown by forms.js */
     .field_error {
       display: none;
       color: var(--input-text-error);

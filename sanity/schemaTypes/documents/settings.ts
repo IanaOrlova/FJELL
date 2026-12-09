@@ -1,6 +1,6 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
-/** Налаштування сайту (один документ): меню, SEO за замовчуванням */
+/** Site settings (a single document): menu, default SEO */
 export const settings = defineType({
   name: 'settings',
   title: 'Налаштування сайту',

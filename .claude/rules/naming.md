@@ -1,39 +1,39 @@
-# Методологія класів
+# Class methodology
 
-## Синтаксис
-- Лише **lowercase**, без пробілів.
-- `-`: дефіс між словами однієї сутності (`mini-course`).
-- `_`: роздільник блоку й елемента (`mini-course_title`).
-- `/`: роздільник значень для брейкпоінтів **desktop / tablet / mobile** (`col--4/2/1`).
-- `--`: комбо-класи й унікальні мікси.
+## Syntax
+- **Lowercase** only, no spaces.
+- `-`: hyphen between words of one entity (`mini-course`).
+- `_`: block/element separator (`mini-course_title`).
+- `/`: separator of breakpoint values **desktop / tablet / mobile** (`col--4/2/1`).
+- `--`: combo classes and unique mixes.
 
-## Типи класів
-| Тип | Шаблон | Приклади | Де стилі |
+## Class types
+| Type | Pattern | Examples | Where styles live |
 |---|---|---|---|
-| **Блок** | `block`, `word1-word2` | `about`, `card`, `mini-course` | `@layer components` у `<style is:global>` компонента |
-| **Елемент** | `block_element` | `about_head`, `card_media`, `mini-course_title` | `@layer components` у `<style is:global>` компонента |
-| **Модифікатор** (комбо) | `name--value` | `type--big`, `rows--equal`, `gap--25/15`, `module--product-card` | поруч із базовим класом |
-| **Унікальний мікс** | `--name--value` | `--home--about`, `--section--about`, `--page--about`, `--is--last`, `--padding-btm--43/34` | лише в одному місці |
-| **Утиліта** | `property-value` | `flex-v`, `text-align-center`, `mobile-hide` | `@layer utilities` у `src/styles/global.css` (без `!important`) |
+| **Block** | `block`, `word1-word2` | `about`, `card`, `mini-course` | `@layer components` in the component's `<style is:global>` |
+| **Element** | `block_element` | `about_head`, `card_media`, `mini-course_title` | `@layer components` in the component's `<style is:global>` |
+| **Modifier** (combo) | `name--value` | `type--big`, `rows--equal`, `gap--25/15`, `module--product-card` | next to the base class |
+| **Unique mix** | `--name--value` | `--home--about`, `--section--about`, `--page--about`, `--is--last`, `--padding-btm--43/34` | in one place only |
+| **Utility** | `property-value` | `flex-v`, `text-align-center`, `mobile-hide` | `@layer utilities` in `src/styles/global.css` (no `!important`) |
 
-- **Модифікатор** існує лише в контексті базового класу й сам по собі властивостей не несе.
-- **Унікальний мікс** — гарантія, що з цим базовим класом він більше ніде в проєкті не трапиться. `--` на початку підказує: «не перевикористовувати».
-  - `--page--about`: лише для цієї сторінки;
-  - `--section--about`: лише для цієї секції;
-  - `--home--about`: секція about на головній;
-  - `--module--product-card`: усі продуктові картки;
-  - `--is--last` / `--is--first`: позиція елемента.
+- A **modifier** only exists in the context of its base class and carries no properties by itself.
+- A **unique mix** guarantees that with this base class it appears nowhere else in the project. The leading `--` says "do not reuse".
+  - `--page--about`: this page only;
+  - `--section--about`: this section only;
+  - `--home--about`: the about section on the home page;
+  - `--module--product-card`: all product cards;
+  - `--is--last` / `--is--first`: element position.
 
-## Значення по брейкпоінтах
-- Три значення через `/` = **desktop / tablet / mobile**; одне значення = для всіх.
-  - `col--4/2/1`: колонок у гриді 4 / 2 / 1; `col--4`: усюди 4.
-  - `width--200/150/100`: ширина по брейкпоінтах; `width--50%`: усюди.
-  - `width--50%/auto/auto`: обмеження лише на desktop.
-  - `text-size-20/20/18`, `gap--25/15` (два значення = desktop+tablet / mobile).
-- **Числа в іменах — px із Figma.** У CSS завжди `calc(N / 16 * 1rem * var(--fluid-scale))` або `var(--size-N)`.
+## Values per breakpoint
+- Three values separated by `/` = **desktop / tablet / mobile**; one value = all.
+  - `col--4/2/1`: grid columns 4 / 2 / 1; `col--4`: 4 everywhere.
+  - `width--200/150/100`: width per breakpoint; `width--50%`: everywhere.
+  - `width--50%/auto/auto`: limit on desktop only.
+  - `text-size-20/20/18`, `gap--25/15` (two values = desktop+tablet / mobile).
+- **Numbers in names are Figma px.** In CSS always `calc(N / 16 * 1rem * var(--fluid-scale))` or `var(--size-N)`.
 
-## Префікси брейкпоінтів
-| Префікс | Діапазон | Приклад |
+## Breakpoint prefixes
+| Prefix | Range | Example |
 |---|---|---|
 | `adapt-` | ≤ 991 (tablet + mobile) | `adapt-position--relative` |
 | `tablet-` | 480–991 | `tablet-overflow--auto` |
@@ -45,21 +45,21 @@
 @media (max-width: 479px) { .mob-width--100\% { width: 100%; } }
 ```
 
-## Колонки
-- `col--4/2/1`: **кількість колонок гриду** (desktop / tablet / mobile).
-- `w-col-N`, `tablet-w-col-N`, `mob-w-col-N`: **ширина елемента** в колонках сітки Figma (12 / 6 / 2), через `--column-size` і `--column-gap`.
-- Grid чи flex — **за макетом**: не всі макети строго лежать на сітці.
+## Columns
+- `col--4/2/1`: **number of grid columns** (desktop / tablet / mobile).
+- `w-col-N`, `tablet-w-col-N`, `mob-w-col-N`: **element width** in Figma grid columns (12 / 6 / 2), via `--column-size` and `--column-gap`.
+- Grid or flex — **per design**: not every layout sits strictly on the grid.
 
-## Утиліти (global.css)
-- **Розкладка:** `flex-v`, `flex-h`, `flex-v/h/v`, `flex-h/v/h` (напрямок по брейкпоінтах), `flex--wrap`, `grid-2col`, `grid-3col`, `grid-4col`, `align-start/center/end/stretch`, `justify-start/center/end/space-between/space-around`.
-- **Видимість:** `desktop-hide` (> 991), `tablet-hide` (480–991), `mobile-hide` (≤ 479), `desktop-only`, `mobile-only`, `display--none`, `sr-only`.
-- **Текст:** `text-size-*`, `text-weight-light/regular/medium/semibold/bold/extra-bold/black`, `text-style-uppercase/lowercase`, `text-align-left/center/right`.
-- **Колір тексту** (генерується в `tokens/utilities.css`): клас = імʼя змінної Figma — `text-default-primary`, `text-default-secondary`, `text-always-white-a80`, `text-always-clay`…
-- **Інше:** `position--relative`, `overflow--hidden`, `width--100%`, `height--100%`, `margin-top--auto`, `scrollbar--hidden`.
-- **Семантичні** (генеруються з токенів): `gap-*`, `padding-*`, `border-radius-*`, `border-width-*`, `icon-*`.
+## Utilities (global.css)
+- **Layout:** `flex-v`, `flex-h`, `flex-v/h/v`, `flex-h/v/h` (direction per breakpoint), `flex--wrap`, `grid-2col`, `grid-3col`, `grid-4col`, `align-start/center/end/stretch`, `justify-start/center/end/space-between/space-around`.
+- **Visibility:** `desktop-hide` (> 991), `tablet-hide` (480–991), `mobile-hide` (≤ 479), `desktop-only`, `mobile-only`, `display--none`, `sr-only`.
+- **Text:** `text-size-*`, `text-weight-light/regular/medium/semibold/bold/extra-bold/black`, `text-style-uppercase/lowercase`, `text-align-left/center/right`.
+- **Text color** (generated in `tokens/utilities.css`): class = Figma variable name — `text-default-primary`, `text-default-secondary`, `text-always-white-a80`, `text-always-clay`…
+- **Other:** `position--relative`, `overflow--hidden`, `width--100%`, `height--100%`, `margin-top--auto`, `scrollbar--hidden`.
+- **Semantic** (generated from tokens): `gap-*`, `padding-*`, `border-radius-*`, `border-width-*`, `icon-*`.
 
-### Перейменування класів із Webflow (`_source/style.css`)
-| Було | Стало |
+### Renamed classes from Webflow (`_source/style.css`)
+| Was | Now |
 |---|---|
 | `position-relative`, `overflow-hidden` | `position--relative`, `overflow--hidden` |
 | `width-100`, `height-100`, `width-full-desktop` | `width--100%`, `height--100%` |
@@ -67,30 +67,30 @@
 | `margin-top-auto`, `display-none`, `wrap` | `margin-top--auto`, `display--none`, `flex--wrap` |
 | `text-weight-300…900` | `text-weight-light…black` |
 | `no-scrollbar` | `scrollbar--hidden` |
-| `landscape-hide` | видалено (немає брейкпоінта landscape) |
-| `header-scrolled` | стан через `[data-scrolled]` |
-| `[data-wf--span--variant="button-text"]` | стиль тексту `button_text` |
-| `wf-design-mode`, `site-scrollbar`, `.w-*` | видалено |
+| `landscape-hide` | removed (no landscape breakpoint) |
+| `header-scrolled` | state via `[data-scrolled]` |
+| `[data-wf--span--variant="button-text"]` | text style `button_text` |
+| `wf-design-mode`, `site-scrollbar`, `.w-*` | removed |
 
-## Стилі тексту
-Класи генеруються з Text Styles Figma (`src/styles/tokens/text.css`): `title-h1…title-h5`, `body-lg`, `body-md`, `body-md-caps`, `body-sm`, `body-sm-caps`, `body-sm-secondary`, `body-2-sm`, `link`, `button_text`, `placeholder`, `caption`. Кожен збирає шрифт, розмір (семантичний токен — сам змінюється на мобільному), weight, line-height, letter-spacing і регістр.
-Тег відповідає за SEO, клас — за зовнішній вигляд: `<h2 class="title-h1">`.
+## Text styles
+Classes are generated from Figma Text Styles (`src/styles/tokens/text.css`): `title-h1…title-h5`, `body-lg`, `body-md`, `body-md-caps`, `body-sm`, `body-sm-caps`, `body-sm-secondary`, `body-2-sm`, `link`, `button_text`, `placeholder`, `caption`. Each combines font, size (a semantic token that changes on mobile by itself), weight, line-height, letter-spacing and case.
+The tag is for SEO, the class is for the look: `<h2 class="title-h1">`.
 
-## CSS: екранування
-`/`, `%` і `--` на початку — допустимі імена в HTML, але в селекторі CSS `/` і `%` екрануються:
+## CSS escaping
+`/`, `%` and a leading `--` are valid in HTML class names, but in CSS selectors `/` and `%` are escaped:
 ```css
 .col--4\/2\/1 { … }
 .width--50\% { … }
 .--home--about { … }
 ```
-Хук `post-edit` свариться на неекрановані `/` і `%` у селекторах.
+The `post-edit` hook flags unescaped `/` and `%` in selectors.
 
-## Клас елемента — лише коли потрібен
-- Клас `block_element` ставимо, **лише якщо в нього є власні стилі** в компоненті. Порожніх класів «на майбутнє» немає: тексту вистачає стилю тексту (`title-h5`), заголовку — класу стилю (`<h2 class="title-h3">`).
-- **Колір тексту:** базовий колір задаємо на секції (`.about { color: var(--text-default-primary) }`). Елемент, колір якого відрізняється від решти тексту секції, отримує окремий клас кольору, а не `color` у своїх стилях: `<p class="title-h5 text-default-secondary">`.
-- Стани кольору (hover посилань, іконки) лишаються в стилях компонента.
+## Element class — only when needed
+- Add a `block_element` class **only if it has its own styles** in the component. No empty classes "for later": text gets a text style (`title-h5`), a heading gets a style class (`<h2 class="title-h3">`).
+- **Text color:** the base color is set on the section (`.about { color: var(--text-default-primary) }`). An element whose color differs from the rest of the section's text gets a separate color class, not `color` in its own styles: `<p class="title-h5 text-default-secondary">`.
+- Color states (link hover, icons) stay in the component's styles.
 
-## Обмеження
-- **Не більше 3 класів на елементі.** Якщо потрібно більше — унікальний клас.
-- CSS задаємо на найвищому можливому рівні (`font-family` на `body`, а не на кожному заголовку).
-- Стилі, потрібні лише одній сторінці, — у цій сторінці, не в спільних компонентах.
+## Limits
+- **No more than 3 classes per element.** Need more — make a unique class.
+- Set CSS at the highest possible level (`font-family` on `body`, not on every heading).
+- Styles needed by one page only live in that page, not in shared components.

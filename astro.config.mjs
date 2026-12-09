@@ -5,7 +5,7 @@ import react from '@astrojs/react';
 import sanity from '@sanity/astro';
 import { apiVersion, dataset, projectId } from './sanity/env.ts';
 
-// TODO: замінити на прод-домен перед запуском
+// TODO: replace with the production domain before launch
 const SITE_URL = 'https://example.com';
 
 export default defineConfig({
@@ -17,16 +17,16 @@ export default defineConfig({
       projectId,
       dataset,
       apiVersion,
-      // Сайт статичний: дані беремо під час збірки напряму з API, без CDN-кешу
+      // Static site: data is fetched from the API at build time, without the CDN cache
       useCdn: false,
-      // Studio для клієнта
+      // Studio for the client
       studioBasePath: '/admin',
     }),
     react(),
     sitemap({ filter: (page) => !page.includes('/admin') }),
   ],
   build: {
-    // Маленькі стилі вбудовуються в HTML, великі — окремим файлом
+    // Small stylesheets are inlined into HTML, large ones go to a separate file
     inlineStylesheets: 'auto',
   },
 });

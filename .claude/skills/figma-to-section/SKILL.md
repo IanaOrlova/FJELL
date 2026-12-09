@@ -1,67 +1,68 @@
 ---
 name: figma-to-section
-description: Зверстати секцію або сторінку за посиланням на фрейм Figma — від плану до самоперевірки скриншотами. Використовувати, коли користувач дає посилання на фрейм Figma й просить зробити секцію, блок, компонент або сторінку.
+description: Build a section or page from a Figma frame link — from the plan to the screenshot self-check. Use when the user gives a Figma frame link and asks for a section, block, component or page.
 ---
 
-# Фрейм Figma → секція Astro + Sanity
+# Figma frame → Astro + Sanity section
 
-Працюємо строго за кроками. **Код не пишемо, доки користувач не затвердив план (крок 2).**
+Work strictly step by step. **No code until the user has approved the plan (step 2).**
 
-## 1. Вивчити фрейм
-Через Figma MCP (лише читання):
-- `get_metadata` — структура шарів, якщо фрейм великий; далі точково по потрібних вузлах.
-- `get_design_context` — розмітка, стилі, відступи, тексти.
-- `get_variable_defs` — **які змінні привʼязані** до елементів (кольори, розміри, відступи). Це головне: за ними обираємо токени.
-- `get_screenshot` — еталон для звірки на кроці 5.
+## 1. Study the frame
+Via Figma MCP (read-only):
+- `get_metadata` — layer structure if the frame is large; then targeted calls for the needed nodes.
+- `get_design_context` — markup, styles, spacing, texts.
+- `get_variable_defs` — **which variables are bound** to elements (colors, sizes, spacing). This is the key: tokens are chosen from them.
+- `get_screenshot` — the reference for comparison in step 5.
 
-Код, який повертає MCP (React + Tailwind), — **лише довідка про дизайн**. Переписуємо його за нашими правилами: Astro, власні класи, токени.
+The code MCP returns (React + Tailwind) is **only a reference for the design**. Rewrite it per our rules: Astro, our classes, tokens.
 
-Перевір, що всі змінні фрейму є в `src/styles/tokens/`. Якщо немає або імена не збігаються — **зупинись і повідом користувача** (`rules/tokens.md`).
+Check that every frame variable exists in `src/styles/tokens/`. If not, or names differ — **stop and tell the user** (`rules/tokens.md`).
 
-Якщо фрейми є для desktop / tablet / mobile — вивчи всі. Якщо мобільного макета немає — мінімальна адаптація на власний розсуд, попередь про це в плані.
+If there are frames for desktop / tablet / mobile — study all of them. If there is no mobile design — a minimal adaptation at your discretion; flag it in the plan.
 
-## 2. План (показати користувачу й чекати затвердження)
+## 2. Plan (show the user and wait for approval)
+The plan is written to the user in Russian. Structure:
 ```
-## Секція: About
-Компоненти:
-- нові: sections/About.astro, blocks/StatCard.astro
-- перевикористовуємо: ui/Button, ui/SanityImage, ui/Input, blocks/LeadForm (заголовки й текст — тегами з класом стилю)
-- змінюємо: ui/Button — новий варіант `outline`
-Глибина: StatCard — окремий компонент (повторюється 4 рази), решта — розмітка секції.
-Пропси й варіанти: About — theme (light/dark), imagePosition (left/right).
-Sanity (схема `about`): title*, text*, image*, stats[] (value*, label*), button (text, link). * — обовʼязкові (уточнити).
-Клієнт перемикає: imagePosition.
-Класи: about, about_head, about_media, stat-card…
-Картинки: 1 фото (figma-images), іконки — svg-розміткою.
-Анімації й інтерактив: …
-Питання: …
+## Section: About
+Components:
+- new: sections/About.astro, blocks/StatCard.astro
+- reused: ui/Button, ui/SanityImage, ui/Input, blocks/LeadForm (headings and text — tags with a text style class)
+- modified: ui/Button — new `outline` variant
+Depth: StatCard is a separate component (repeats 4 times), the rest is section markup.
+Props and variants: About — theme (light/dark), imagePosition (left/right).
+Sanity (schema `about`): title*, text*, image*, stats[] (value*, label*), button (text, link). * — required (confirm).
+Client switches: imagePosition.
+Classes: about, about_head, about_media, stat-card…
+Images: 1 photo (figma-images), icons as svg markup.
+Animations and interactivity: …
+Questions: …
 ```
 
-## 3. Верстка
-1. Схема Sanity → навичка `sanity-schema`.
-2. GROQ-запит → `src/lib/sanity/queries.ts`.
-3. Компонент: семантична розмітка (`rules/seo.md`), класи за методологією (`rules/naming.md`), значення — токени (`rules/tokens.md`, `rules/css.md`), адаптив desktop-first: 991 / 479. Стилі — `<style is:global>` + `@layer components { … }`, без `!important`.
-4. Картинки → навичка `figma-images` (вивантаження в Sanity й заповнення документа контентом із макета).
-5. JS — за `rules/scripts.md`.
-6. Усі стани: hover / pressed / focus / disabled (`rules/css.md`).
+## 3. Build
+1. Sanity schema → the `sanity-schema` skill.
+2. GROQ query → `src/lib/sanity/queries.ts`.
+3. Component: semantic markup (`rules/seo.md`), classes per the methodology (`rules/naming.md`), values from tokens (`rules/tokens.md`, `rules/css.md`), desktop-first adaptation: 991 / 479. Styles — `<style is:global>` + `@layer components { … }`, no `!important`. Comments in English.
+4. Images → the `figma-images` skill (upload to Sanity and fill the document with design content).
+5. JS — per `rules/scripts.md`.
+6. All states: hover / pressed / focus / disabled (`rules/css.md`).
 
-Хуки перевірять і відформатують файли, а наприкінці ходу — `astro check` і збірку. Їхні зауваження виправляємо одразу.
+Hooks check and format files, and at the end of the turn run `astro check` and the build. Fix their remarks right away.
 
-## 4. Заповнити контент
-Тексти з макета — у `src/data/defaults.ts` (що показує сайт, поки поле порожнє) і в документ Sanity (`node scripts/sanity-seed.mjs`), а не хардкодом у компоненті, щоб клієнт одразу бачив заповнену секцію.
+## 4. Fill in content
+Design texts go into `src/data/defaults.ts` (what the site shows while a field is empty) and into the Sanity document (`node scripts/sanity-seed.mjs`), not hardcoded in the component, so the client sees a filled section right away.
 
-## 5. Самоперевірка
-1. Запусти dev-сервер (якщо не запущений).
-2. Скриншоти Playwright на **1536, 768, 390**: `node scripts/screenshots.mjs` → `.cache/screenshots/`.
-3. Порівняй із `get_screenshot` фрейму: відступи, розміри шрифтів, переноси рядків, вирівнювання, кольори, картинки.
-4. Перевір: немає горизонтального скролу на 390, нічого не вилазить за контейнер на 1536 і 2560.
-5. Виправ розбіжності й повтори. Максимум 3 кола, далі — покажи користувачу, що лишилося.
+## 5. Self-check
+1. Start the dev server (if it isn't running).
+2. Playwright screenshots at **1536, 768, 390**: `node scripts/screenshots.mjs` → `.cache/screenshots/`.
+3. Compare with the frame's `get_screenshot`: spacing, font sizes, line breaks, alignment, colors, images.
+4. Check: no horizontal scroll at 390, nothing overflows the container at 1536 and 2560.
+5. Fix differences and repeat. At most 3 rounds, then show the user what's left.
 
-## 6. Здати користувачу
-Коротко:
-- що зроблено;
-- що перевірити вручну (інтерактив, ховери, форми, Studio: де поля секції);
-- відомі розбіжності з макетом і чому;
-- питання.
+## 6. Hand over to the user
+Briefly, in Russian:
+- what was done;
+- what to check by hand (interactivity, hovers, forms, Studio: where the section's fields are);
+- known differences from the design and why;
+- questions.
 
-**Коміт — лише після підтвердження користувача.**
+**Commit only after the user confirms.**

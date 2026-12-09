@@ -1,77 +1,77 @@
 # JavaScript
 
-## Загальні правила
-- **Vanilla JS**, без jQuery. Бібліотеки (Lenis, Swiper, GSAP) — лише з npm, збираються в бандл (без CDN).
-- **Не більше одного `<script>` на файл компонента.** Astro підключає його лише на тих сторінках, де є компонент, і мініфікує.
-- **Елементи шукаємо лише за `id` (унікальний елемент) або `data-*` (кілька елементів).** Ніколи за класами: класи можуть несподівано змінити під час верстки.
+## General rules
+- **Vanilla JS**, no jQuery. Libraries (Lenis, Swiper, GSAP) only from npm, bundled (no CDN).
+- **No more than one `<script>` per component file.** Astro includes it only on pages that use the component, and minifies it.
+- **Select elements only by `id` (unique element) or `data-*` (several elements).** Never by class: classes may change during layout work.
   - ✅ `document.querySelectorAll('[data-faq-item]')`
   - ❌ `document.querySelectorAll('.faq_item')`, `closest('.card')`, `getElementsByClassName`
-  - Ставити й знімати класи для стилів (`classList.add('is-open')`) можна. Шукати за ними — ні.
-- **Усі кастомні атрибути починаються з `data-`** (інакше HTML невалідний).
-- Стани — через атрибути: `data-state="open"`, `aria-expanded="true"`.
-- До екземпляра компонента звертаємося через його атрибут: `el.closest('[data-slider]')`.
-- **Коментарі обовʼязкові** для будь-яких кастомних рішень, мовою контенту з Figma.
-- У продакшені в консолі немає `console.log`, warning і помилок.
-- Скрипти, які мають відпрацювати до рендеру (лише `fluid.js`), — `<script is:inline>` у `<head>`. Решта — звичайний `<script>` (Astro робить його модулем із defer).
+  - Adding and removing classes for styling (`classList.add('is-open')`) is fine. Selecting by them is not.
+- **All custom attributes start with `data-`** (otherwise the HTML is invalid).
+- States via attributes: `data-state="open"`, `aria-expanded="true"`.
+- Reach a component instance through its attribute: `el.closest('[data-slider]')`.
+- **Comments are required** for any custom solution, in English.
+- No `console.log`, warnings or errors in the console in production.
+- Scripts that must run before paint (only `fluid.js`) — `<script is:inline>` in `<head>`. Everything else — a regular `<script>` (Astro makes it a deferred module).
 
-## fluid.js — НЕ ЗМІНЮВАТИ
-`src/scripts/fluid.js` (оригінал — `_source/base.js`, рядки 2–36) ставить `--viewport-width`. Підключається inline у `<head>` BaseLayout. Захищений хуком.
+## fluid.js — DO NOT CHANGE
+`src/scripts/fluid.js` (original — `_source/base.js`, lines 2–36) sets `--viewport-width`. Included inline in BaseLayout's `<head>`. Protected by a hook.
 
-## Форми (`forms.js` + `form-submit.js`)
-Логіку з Webflow збережено один в один, атрибути перейменовано за стандартом:
+## Forms (`forms.js` + `form-submit.js`)
+The Webflow logic is kept one-to-one, attributes are renamed to the standard:
 
-| Атрибут | Де | Навіщо |
+| Attribute | Where | Why |
 |---|---|---|
-| `data-functional-form` | `<form>` | вмикає валідацію |
-| `data-form-name="Footer form"` | `<form>` | унікальне імʼя форми (за місцем або призначенням) |
-| `data-submit-button="true"` | кнопка | відправлення; текст усередині `<span>` |
-| `data-waiting-text="Надсилаємо…"` | кнопка | текст під час відправлення |
-| `data-form-required` | поле / група радіо | обовʼязкове поле |
-| `data-form-error` | елемент помилки поруч із полем | показується при помилці |
-| `data-form-error-for="field-id"` | елемент помилки | привʼязка помилки до поля за id |
-| `data-error-empty` / `data-error-invalid` | елемент помилки | різні тексти: поле порожнє / заповнене неправильно (email) |
-| `data-form-checkbox` | візуальний чекбокс | отримує клас `error` |
-| `data-form-fail` | блок помилки відправлення | показується при невдачі |
-| `data-form-success` | блок успіху | показується після відправлення |
-| `data-state="error"` | ставить скрипт | для пошуку полів із помилкою; клас `error` — лише для стилів |
+| `data-functional-form` | `<form>` | enables validation |
+| `data-form-name="Footer form"` | `<form>` | unique form name (by place or purpose) |
+| `data-submit-button="true"` | button | submit; text inside a `<span>` |
+| `data-waiting-text="…"` | button | text while sending |
+| `data-form-required` | field / radio group | required field |
+| `data-form-error` | error element next to the field | shown on error |
+| `data-form-error-for="field-id"` | error element | binds the error to a field by id |
+| `data-error-empty` / `data-error-invalid` | error element | different texts: field empty / filled incorrectly (email) |
+| `data-form-checkbox` | visual checkbox | gets the `error` class |
+| `data-form-fail` | submit error block | shown on failure |
+| `data-form-success` | success block | shown after submit |
+| `data-state="error"` | set by the script | to find fields with errors; the `error` class is for styling only |
 
-- Валідація: спершу порожні поля, потім формат email; позначений чекбокс, вибране радіо. `aria-invalid`, `aria-describedby`, `role="alert"`, фокус на першому невалідному полі.
-- Помилка під кожним полем своя («Введіть імʼя», «Введіть телефон», «Введіть email» / «Вкажіть коректний email»), тексти — із Sanity.
-- Телефон (`type="tel"`): вводяться лише цифри й `+`.
-- Enter у полі → клік по кнопці відправлення.
-- Імена полів стандартні: `name`, `email`, `phone`, `message`, `agreement`.
-- **Відправлення** (`form-submit.js`): слухає `submit`, надсилає `fetch` POST у **Netlify Forms** (`application/x-www-form-urlencoded`, поле `form-name`). Успіх → сховати форму й показати `[data-form-success]`; помилка → показати `[data-form-fail]`. За замовчуванням заявки приходять на пошту; для клієнта можна переключити на Telegram або CRM.
+- Validation: empty fields first, then email format; checked checkbox, selected radio. `aria-invalid`, `aria-describedby`, `role="alert"`, focus on the first invalid field.
+- Each field has its own error message ("enter name", "enter phone", "enter email" / "enter a valid email"); texts come from Sanity in the project's language.
+- Phone (`type="tel"`): only digits and `+` can be typed.
+- Enter in a field → click the submit button.
+- Standard field names: `name`, `email`, `phone`, `message`, `agreement`.
+- **Submit** (`form-submit.js`): listens to `submit`, sends a `fetch` POST to **Netlify Forms** (`application/x-www-form-urlencoded`, `form-name` field). Success → hide the form and show `[data-form-success]`; error → show `[data-form-fail]`. By default submissions arrive by email; for a client this can be switched to Telegram or a CRM.
 
-## Скрол і меню (`lenis-menu.js`)
-- Lenis (`autoRaf: true`) — плавний скрол на всьому сайті; якщо не ініціалізувався, сайт працює без нього.
-- `data-lenis-stop` — клік зупиняє скрол; `data-lenis-start` — запускає.
-- `data-menu-toggle` — кнопка-гамбургер: перемикає меню й `lenis.stop()` / `start()`, стан в `aria-expanded`.
-- `data-mobile-menu` — контейнер меню (усередині скрол не блокується, якщо меню вище за екран).
-- `data-menu-link` — посилання меню: клік закриває меню.
-- `data-menu-close` — додаткові кнопки, що закривають меню.
-- Під час повороту в landscape відкрите меню закривається.
-- `data-header` — шапка: при скролі > 20px отримує `data-scrolled`.
-- Блокування скролу в модалках і меню — без стрибка контенту (`scrollbar-gutter: stable` + `lenis.stop()`).
-- У горизонтальній орієнтації меню й модалки прокручуються, щоб було видно весь контент.
+## Scroll and menu (`lenis-menu.js`)
+- Lenis (`autoRaf: true`) — smooth scroll across the site; if it fails to init, the site works without it.
+- `data-lenis-stop` — a click stops scrolling; `data-lenis-start` — starts it.
+- `data-menu-toggle` — the burger button: toggles the menu and `lenis.stop()` / `start()`, state in `aria-expanded`.
+- `data-mobile-menu` — the menu container (scroll inside isn't blocked if the menu is taller than the screen).
+- `data-menu-link` — menu links: a click closes the menu.
+- `data-menu-close` — extra buttons that close the menu.
+- Rotating to landscape closes an open menu.
+- `data-header` — the header: gets `data-scrolled` after scrolling > 20px.
+- Scroll lock in modals and the menu — without content jump (`scrollbar-gutter: stable` + `lenis.stop()`).
+- In landscape orientation menus and modals scroll so all content is reachable.
 
-## Якорі
-Посилання на якір зупиняється точно біля верху секції: `lenis.scrollTo(target, { offset: -висота_шапки })` або `scroll-margin-top`.
+## Anchors
+An anchor link stops exactly at the top of the section: `lenis.scrollTo(target, { offset: -header_height })` or `scroll-margin-top`.
 
-## Модалки
-Лише `<dialog>` (`showModal()` / `close()`), закриття по Esc, кліку на фон і хрестику, повернення фокусу.
+## Modals
+Only `<dialog>` (`showModal()` / `close()`), closes on Esc, backdrop click and the close button, returns focus.
 
-## Відео (YouTube / Vimeo)
-- Лише `<iframe>` (через `VideoEmbed`), жодних вбудованих плеєрів.
-- Iframe створюється лише: по кліку на обкладинку, при відкритті модалки або за 300px до появи у вʼюпорті (IntersectionObserver `rootMargin: '300px'`).
-- **Одна `<dialog>`-модалка на всі відео:** url підставляється в iframe при відкритті з `data-video-url`.
+## Video (YouTube / Vimeo)
+- Only `<iframe>` (via `VideoEmbed`), no embedded players.
+- The iframe is created only: on cover click, when a modal opens, or 300px before entering the viewport (IntersectionObserver `rootMargin: '300px'`).
+- **One `<dialog>` modal for all videos:** the url is put into the iframe on open from `data-video-url`.
 
-## Слайдери
-SwiperJS із npm. Стрілки отримують disabled-стан на першому й останньому слайді. CSS Swiper — у шар `vendor` (`rules/css.md` → «Шари»).
+## Sliders
+SwiperJS from npm. Arrows get a disabled state on the first and last slide. Swiper CSS goes into the `vendor` layer (`rules/css.md` → "Layers").
 
-## Сторонні скрипти (GA, GTM, пікселі, чати)
-- Наприкінці `<body>`. `async` — для незалежних від DOM, `defer` — для залежних від DOM.
-- Некритичні (чат підтримки) — через `setTimeout` 2–3 секунди після завантаження.
-- Маленькі сторонні скрипти вбудовуємо в бандл, а не вантажимо окремим запитом.
+## Third-party scripts (GA, GTM, pixels, chats)
+- At the end of `<body>`. `async` for DOM-independent, `defer` for DOM-dependent.
+- Non-critical ones (support chat) — via `setTimeout` 2–3 seconds after load.
+- Small third-party scripts are bundled rather than loaded as a separate request.
 
-## Дрібниці
-- Рік у футері: `data-current-year` + маленький inline-скрипт.
+## Small things
+- Year in the footer: `data-current-year` + a small inline script.

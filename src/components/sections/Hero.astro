@@ -1,5 +1,5 @@
 ---
-// Перший екран (Figma: section 2132:217 / tablet 1505:2232 / mobile 1537:3886)
+// First screen (Figma: section 2132:217 / tablet 1505:2232 / mobile 1537:3886)
 import Knot from '../../assets/svg/knot.svg';
 import Button from '../ui/Button.astro';
 import SanityImage from '../ui/SanityImage.astro';
@@ -77,7 +77,7 @@ const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryB
       background-color: var(--bg-section);
     }
 
-    /* Затемнення 24% поверх фото (у Figma — rgba(0,0,0,0.24), окремого токена немає) */
+    /* 24% darkening over the photo (in Figma — rgba(0,0,0,0.24), no separate token) */
     .hero_bg::after {
       content: '';
       position: absolute;
@@ -85,7 +85,7 @@ const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryB
       background-color: rgb(0 0 0 / 0.24);
     }
 
-    /* У макеті видно верх фото (шар 1536×1914, секція 720) */
+    /* The design shows the top of the photo (layer 1536×1914, section 720) */
     .hero_image {
       width: 100%;
       height: 100%;
@@ -146,7 +146,7 @@ const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryB
 
     .hero_notes {
       position: absolute;
-      /* y=554 у макеті = 404 від верху контейнера */
+      /* y=554 in the design = 404 from the container top */
       top: calc(404 / 16 * 1rem * var(--fluid-scale));
       inset-inline: 0;
       display: flex;
@@ -174,7 +174,7 @@ const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryB
       pointer-events: none;
     }
 
-    /* Tablet і mobile: фото, як у макеті, лишається шириною 1536 і притиснуте до лівого верхнього кута */
+    /* Tablet and mobile: the photo stays 1536 wide, as in the design, pinned to the top left corner */
     @media (max-width: 991px) {
       .hero_image {
         width: calc(1536 / 16 * 1rem * var(--fluid-scale));
@@ -183,14 +183,14 @@ const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryB
       }
     }
 
-    /* Tablet: абсолютний блок не враховує padding контейнера — відступаємо вручну */
+    /* Tablet: the absolute block ignores the container padding — offset by hand */
     @media (max-width: 991px) {
       .hero_notes {
         inset-inline: var(--container-padding-left-right);
       }
     }
 
-    /* Tablet: правий текст стоїть від x=461, вузол — нижче (y=560) */
+    /* Tablet: the right text starts at x=461, the knot is lower (y=560) */
     @media (min-width: 480px) and (max-width: 991px) {
       .hero_note.--is--last {
         margin-left: 0;
@@ -203,7 +203,7 @@ const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryB
       }
     }
 
-    /* Mobile: надзаголовок на всю ширину, кнопки в стовпчик, тексти по центру під кнопками */
+    /* Mobile: eyebrow full width, buttons stacked, texts centered under the buttons */
     @media (max-width: 479px) {
       .hero_eyebrow {
         justify-content: space-between;

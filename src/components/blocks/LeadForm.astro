@@ -1,16 +1,16 @@
 ---
-// Форма заявки: імʼя, телефон, email, коментар, формат, кнопка + стани «успіх» / «помилка відправки».
-// Валідація — src/scripts/forms.js, відправка в Netlify Forms — src/scripts/form-submit.js.
-// Ширину й положення задає секція класом на корені.
+// Lead form: name, phone, email, comment, format, button + "success" / "submit error" states.
+// Validation — src/scripts/forms.js, submit to Netlify Forms — src/scripts/form-submit.js.
+// Width and position are set by the section with a class on the root.
 import Button from '../ui/Button.astro';
 import Input from '../ui/Input.astro';
 import RadioGroup from '../ui/RadioGroup.astro';
 import type { LeadFormData } from '../../lib/sanity/types';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
-  /** Імʼя форми в Netlify (Forms → імʼя): за ним видно, звідки прийшла заявка */
+  /** Form name in Netlify (Forms → name): shows where the submission came from */
   formName: string;
-  /** Тексти з Sanity */
+  /** Texts from Sanity */
   data?: LeadFormData;
 }
 
@@ -33,7 +33,7 @@ const {
   failText,
 } = data;
 
-// id полів унікальні на сторінці, навіть якщо форм кілька
+// Field ids are unique on the page, even with several forms
 const id = (field: string) => `${formName}-${field}`;
 ---
 
@@ -122,7 +122,7 @@ const id = (field: string) => `${formName}-${field}`;
       width: 100%;
     }
 
-    /* Стани після відправки показує form-submit.js */
+    /* States after submit are shown by form-submit.js */
     .lead-form_success,
     .lead-form_fail {
       display: none;

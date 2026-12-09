@@ -1,5 +1,5 @@
 ---
-// Група радіокнопок з Figma (field-container + radio-group). За замовчуванням нічого не вибрано.
+// Radio group from Figma (field-container + radio-group). Nothing is selected by default.
 interface Props {
   name: string;
   label: string;
@@ -50,7 +50,7 @@ const { name, label, options, class: className } = Astro.props;
       cursor: pointer;
     }
 
-    /* Кружок 24×24: обведення 2px, вибраний — бордова крапка (radio-visual у Figma) */
+    /* 24×24 circle: 2px outline, selected — a burgundy dot (radio-visual in Figma) */
     .radio-group_input {
       appearance: none;
       flex-shrink: 0;

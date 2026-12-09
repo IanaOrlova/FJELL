@@ -1,5 +1,5 @@
-/* Стилі тексту (Text Styles з Figma). Тег — для SEO, клас — для вигляду
-   ЗГЕНЕРОВАНО з design/figma-variables.json (node scripts/build-tokens.mjs). Не редагувати вручну. */
+/* Text styles (Figma Text Styles). The tag is for SEO, the class is for the look
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
 
 @layer typography {
   /* Figma: desktop/h1 */

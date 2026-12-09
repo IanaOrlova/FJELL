@@ -1,5 +1,5 @@
-/* Ширина елемента в колонках сітки Figma: w-col-N (усюди), tablet-w-col-N (480–991), mob-w-col-N (≤479)
-   ЗГЕНЕРОВАНО з design/figma-variables.json (node scripts/build-tokens.mjs). Не редагувати вручну. */
+/* Element width in Figma grid columns: w-col-N (everywhere), tablet-w-col-N (480–991), mob-w-col-N (≤479)
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
 
 @layer utilities {
   .w-col-1 {

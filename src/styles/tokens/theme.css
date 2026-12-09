@@ -1,5 +1,5 @@
-/* Color (theme): семантичні кольори. Тема секції — атрибут data-theme="light" | "dark"; без атрибута — default
-   ЗГЕНЕРОВАНО з design/figma-variables.json (node scripts/build-tokens.mjs). Не редагувати вручну. */
+/* Color (theme): semantic colors. Section theme — attribute data-theme="light" | "dark"; no attribute — default
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
 
 @layer tokens {
   :root,

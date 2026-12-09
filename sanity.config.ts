@@ -1,4 +1,4 @@
-// Конфігурація Sanity Studio (вбудована в сайт за адресою /admin)
+// Sanity Studio config (embedded in the site at /admin)
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { dataset, projectId } from './sanity/env';
@@ -13,11 +13,11 @@ export default defineConfig({
   plugins: [structureTool({ structure })],
   schema: {
     types: schemaTypes,
-    // Одинаків не можна створити повторно через «+ Створити»
+    // Singletons can't be created again via "+ Create"
     templates: (templates) => templates.filter(({ schemaType }) => !singletonTypes.has(schemaType)),
   },
   document: {
-    // Одинаків не можна видалити чи дублювати
+    // Singletons can't be deleted or duplicated
     actions: (actions, { schemaType }) =>
       singletonTypes.has(schemaType)
         ? actions.filter(({ action }) => action && ['publish', 'discardChanges', 'restore'].includes(action))

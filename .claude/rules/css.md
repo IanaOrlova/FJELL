@@ -1,29 +1,29 @@
-# CSS: одиниці, стилі, анімації
+# CSS: units, styles, animations
 
-## Структура стилів
-- `src/styles/tokens/*.css`: токени (генеруються, вручну не правимо).
-- `src/styles/global.css`: порядок шарів, скидання, базові стилі, утиліти. Підключається один раз у базовому лейауті.
-- Блоки й елементи — у `<style is:global>` компонента. Стилі однієї сторінки — у цій сторінці.
-- **Стилі лише через клас, як у Webflow:** без scoped-стилів Astro, щоб у HTML не було службових `astro-xxxx` / `data-astro-cid-*`, а в CSS — хвостів до селекторів. Ізоляцію дає методологія: кожен селектор починається з класу свого блоку (`.hero_…`), селекторів за тегами без класу немає. `:global()` не потрібен.
+## Style structure
+- `src/styles/tokens/*.css`: tokens (generated, never edited by hand).
+- `src/styles/global.css`: layer order, reset, base styles, utilities. Imported once in the base layout.
+- Blocks and elements go in the component's `<style is:global>`. Styles for a single page live in that page.
+- **Styles only via classes, like in Webflow:** no Astro scoped styles, so the HTML has no service `astro-xxxx` / `data-astro-cid-*` and selectors have no suffixes. Isolation comes from the methodology: every selector starts with its block's class (`.hero_…`), there are no bare tag selectors. `:global()` is not needed.
 
-## Шари (`@layer`) — порядок важливості стилів
-Порядок оголошено один раз (першим у `<head>` BaseLayout і на початку `global.css`), **один на всі проєкти**:
+## Layers (`@layer`) — style priority
+The order is declared once (first in BaseLayout's `<head>` and at the top of `global.css`), **the same for every project**:
 ```css
 @layer tokens, reset, base, vendor, typography, components, utilities;
 ```
-Що правіше шар, то він сильніший, **незалежно від специфічності селектора**. Тому утиліта перебиває стиль компонента без `!important`.
+The further right a layer is, the stronger it is, **regardless of selector specificity**. That is why a utility overrides a component style without `!important`.
 
-| Шар | Що кладемо | Де |
+| Layer | What goes in | Where |
 |---|---|---|
-| `tokens` | змінні `:root`, `[data-theme]`, токени анімацій | `fluid.css`, `tokens/*` (генератор), початок `global.css` |
-| `reset` | скидання браузерних стилів | `global.css` |
-| `base` | базові стилі тегів, `.wrapper`, фокус, автозаповнення, скролбар, reduced-motion | `global.css` |
-| `vendor` | **CSS сторонніх бібліотек** (Lenis, Swiper, віджети): слабший за наші компоненти | `global.css` або `@import '…' layer(vendor);` |
-| `typography` | стилі тексту з Figma (`.title-h2`, `.body-md`) | `tokens/text.css` (генератор) |
-| `components` | `.container` і стилі всіх компонентів | `fluid.css`, `<style is:global>` компонентів |
-| `utilities` | утиліти (`flex-v`, `gap-*`, `w-col-*`, `text-default-secondary`, `desktop-hide`…) | `global.css`, `tokens/utilities.css`, `tokens/width.css` |
+| `tokens` | `:root` and `[data-theme]` variables, animation tokens | `fluid.css`, `tokens/*` (generator), top of `global.css` |
+| `reset` | browser style reset | `global.css` |
+| `base` | base tag styles, `.wrapper`, focus, autofill, scrollbar, reduced-motion | `global.css` |
+| `vendor` | **third-party library CSS** (Lenis, Swiper, widgets): weaker than our components | `global.css` or `@import '…' layer(vendor);` |
+| `typography` | Figma text styles (`.title-h2`, `.body-md`) | `tokens/text.css` (generator) |
+| `components` | `.container` and all component styles | `fluid.css`, components' `<style is:global>` |
+| `utilities` | utilities (`flex-v`, `gap-*`, `w-col-*`, `text-default-secondary`, `desktop-hide`…) | `global.css`, `tokens/utilities.css`, `tokens/width.css` |
 
-- **Стилі компонента — повністю всередині `@layer components`:**
+- **Component styles go entirely inside `@layer components`:**
   ```astro
   <style is:global>
     @layer components {
@@ -32,58 +32,58 @@
     }
   </style>
   ```
-  CSS поза шаром сильніший за всі шари, зокрема за утиліти. Хук `post-edit` це перевіряє.
-- **`!important` не використовуємо.** Усередині шарів він працює навпаки (сильніший нижній шар), тому лишилося тільки два винятки в `base`: `prefers-reduced-motion` і `:-webkit-autofill` (перебиваємо стилі самого браузера). Хук свариться на будь-який інший.
-- Нову бібліотеку з власним CSS підключаємо в шар `vendor`, а не просто імпортом.
-- `@font-face` (Fontsource) — поза шарами: їм нема з чим конфліктувати.
+  CSS outside a layer beats every layer, utilities included. The `post-edit` hook checks this.
+- **No `!important`.** Inside layers it works in reverse (the lower layer wins), so only two exceptions remain in `base`: `prefers-reduced-motion` and `:-webkit-autofill` (we override the browser's own styles). The hook flags any other.
+- A new library with its own CSS is imported into the `vendor` layer, not as a plain import.
+- `@font-face` (Fontsource) stays outside layers: nothing to conflict with.
 
-## Одиниці
-| Що | Одиниця |
+## Units
+| What | Unit |
 |---|---|
-| Будь-які розміри (шрифти, відступи, радіуси, ширини) | токени → `var(--size-N)` → `calc(N / 16 * 1rem * var(--fluid-scale))` |
-| Залежить від висоти екрана (секція на весь екран) | `svh` / `dvh`, **не `vh`**: на мобільних `vh` не враховує адресний рядок |
-| Залежить від ширини екрана | `vw` |
-| Залежить від розміру шрифту (letter-spacing) | `em` |
-| line-height | без одиниць |
-| Менше 4px (бордери, outline) | `px` |
-| Медіазапити | `px`: 991 / 479 |
+| Any size (fonts, spacing, radii, widths) | tokens → `var(--size-N)` → `calc(N / 16 * 1rem * var(--fluid-scale))` |
+| Depends on screen height (full-screen section) | `svh` / `dvh`, **not `vh`**: on mobile `vh` ignores the address bar |
+| Depends on screen width | `vw` |
+| Depends on font size (letter-spacing) | `em` |
+| line-height | unitless |
+| Under 4px (borders, outline) | `px` |
+| Media queries | `px`: 991 / 479 |
 
-Голі `px` ≥ 4 заборонені (хук `post-edit` попереджає).
+Bare `px` ≥ 4 are forbidden (the `post-edit` hook warns).
 
-## Медіазапити
+## Media queries
 ```css
 /* tablet + mobile */  @media (max-width: 991px) {}
-/* лише tablet */      @media (min-width: 480px) and (max-width: 991px) {}
+/* tablet only */      @media (min-width: 480px) and (max-width: 991px) {}
 /* mobile */           @media (max-width: 479px) {}
 ```
-Desktop-first, як у Webflow. Інших брейкпоінтів без критичної потреби не додаємо.
+Desktop-first, like Webflow. No other breakpoints without a critical need.
 
-## Базові стилі (перенесені з `_source/style.css`)
-- Заголовки, `p`, `blockquote`, `label` успадковують шрифт і не мають відступів. Вигляд задає клас стилю тексту.
-- `a` успадковує колір; посилання всередині тексту (`:is(h1…h6, p) a`) підкреслені.
+## Base styles (ported from `_source/style.css`)
+- Headings, `p`, `blockquote`, `label` inherit the font and have no margins. The look comes from a text style class.
+- `a` inherits color; links inside text (`:is(h1…h6, p) a`) are underlined.
 - `svg { display: block; width: 100%; height: 100%; }`.
 - `a, button, input { touch-action: manipulation; }`.
-- `body`: згладжування шрифтів, `overscroll-behavior: none`, `font-family: var(--font-primary)`.
-- Автозаповнення інпутів (`:-webkit-autofill`) — **у кольорах токенів** input, не хардкод.
-- Скролбар — за дизайном, кольори з токенів.
-- Rich text (`[data-rich-text]`): у першого елемента немає верхнього відступу, в останнього — нижнього.
-- **Фокус:** не `*:focus { outline: none }`, а `:focus:not(:focus-visible) { outline: none; }` + видимий стиль для `:focus-visible`.
-- Картинки не перетягуються: `img { -webkit-user-drag: none; user-select: none; }`, плюс `draggable="false"` у компоненті.
-- Обгортка сторінки: `.wrapper { overflow: clip; }` (не `hidden`, щоб працював `position: sticky`).
+- `body`: font smoothing, `overscroll-behavior: none`, `font-family: var(--font-primary)`.
+- Input autofill (`:-webkit-autofill`) — **in input token colors**, not hardcoded.
+- Scrollbar — per design, colors from tokens.
+- Rich text (`[data-rich-text]`): the first element has no top margin, the last has no bottom margin.
+- **Focus:** not `*:focus { outline: none }`, but `:focus:not(:focus-visible) { outline: none; }` + a visible `:focus-visible` style.
+- Images are not draggable: `img { -webkit-user-drag: none; user-select: none; }`, plus `draggable="false"` in the component.
+- Page wrapper: `.wrapper { overflow: clip; }` (not `hidden`, so `position: sticky` works).
 - `button_text`: `text-box-trim: trim-both; text-box-edge: cap alphabetic; line-height: 1;`.
 
-## Обовʼязкові стани
-- Кнопки: hover + pressed (`:active`) + disabled + focus-visible.
-- Посилання, клікабельні іконки, хрестики: hover.
-- Картки та інші клікабельні блоки: hover-ефект.
-- Інпути: focus, error, disabled, placeholder.
-- Форми: success, error (`[data-form-fail]`), loading у кнопки.
-- Списки з CMS: empty-стан.
-- Стрілки слайдера: disabled на першому й останньому слайді.
+## Required states
+- Buttons: hover + pressed (`:active`) + disabled + focus-visible.
+- Links, clickable icons, close buttons: hover.
+- Cards and other clickable blocks: hover effect.
+- Inputs: focus, error, disabled, placeholder.
+- Forms: success, error (`[data-form-fail]`), loading on the button.
+- CMS lists: empty state.
+- Slider arrows: disabled on the first and last slide.
 
-## Анімації
-- **Надаємо перевагу CSS.** JS / GSAP — лише якщо сценарій неможливо або незручно зробити на CSS (GSAP ставимо з npm).
-- Токени в `global.css`, **одні на весь проєкт**:
+## Animations
+- **Prefer CSS.** JS / GSAP only when a scenario is impossible or awkward in CSS (GSAP from npm).
+- Tokens in `global.css`, **one set for the whole project**:
   ```css
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -91,11 +91,11 @@ Desktop-first, як у Webflow. Інших брейкпоінтів без кр�
   --duration-base: 0.4s;
   --duration-slow: 0.8s;
   ```
-  Використовуємо нелінійні out-ізинги. Конкретні значення погоджуємо з дизайном.
-- Hover — лише на пристроях із мишею, щоб не «залипав» після тапу:
+  Use non-linear out easings. Agree on exact values with the design.
+- Hover only on devices with a mouse, so it doesn't "stick" after a tap:
   ```css
   @media (hover: hover) { .card:hover { … } }
   ```
-- `will-change: transform` — лише в елементів, у яких справді анімується transform.
-- На мобільному спрощуємо (без паралаксу).
-- `@media (prefers-reduced-motion: reduce)` — вимикаємо важкі анімації.
+- `will-change: transform` only on elements whose transform actually animates.
+- Simplify on mobile (no parallax).
+- `@media (prefers-reduced-motion: reduce)` — turn off heavy animations.

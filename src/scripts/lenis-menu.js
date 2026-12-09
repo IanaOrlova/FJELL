@@ -1,13 +1,13 @@
-// Плавний скрол (Lenis), мобільне меню та стан шапки при скролі.
-// Логіка перенесена з Webflow (_source/base.js), селектори — лише data-атрибути (.claude/rules/scripts.md).
+// Smooth scroll (Lenis), mobile menu and header state on scroll.
+// The logic is ported from Webflow (_source/base.js), selectors are data attributes only (.claude/rules/scripts.md).
 //
-// Атрибути:
-//   data-header          — шапка; при скролі > 20px отримує data-scrolled
-//   data-menu-toggle     — кнопка-гамбургер (відкриває/закриває меню, зупиняє/запускає скрол)
-//   data-mobile-menu     — контейнер мобільного меню
-//   data-menu-link       — посилання в меню (клік закриває меню)
-//   data-menu-close      — додаткові кнопки, що закривають меню
-//   data-lenis-stop / data-lenis-start — клік зупиняє / запускає скрол
+// Attributes:
+//   data-header          — header; gets data-scrolled after scrolling > 20px
+//   data-menu-toggle     — burger button (opens/closes the menu, stops/starts scrolling)
+//   data-mobile-menu     — mobile menu container
+//   data-menu-link       — menu links (a click closes the menu)
+//   data-menu-close      — extra buttons that close the menu
+//   data-lenis-stop / data-lenis-start — a click stops / starts scrolling
 import Lenis from 'lenis';
 
 /** @type {Lenis | null} */
@@ -26,7 +26,7 @@ function initLenis() {
   try {
     lenis = new Lenis({
       autoRaf: true,
-      // Усередині меню, вищого за екран, скрол не перехоплюємо
+      // Inside a menu taller than the screen, scrolling isn't intercepted
       prevent: (node) => {
         if (!(node instanceof HTMLElement)) return false;
         const shouldPrevent = mobileMenu && mobileMenu.scrollHeight > window.innerHeight;
@@ -34,7 +34,7 @@ function initLenis() {
       },
     });
   } catch {
-    // Без Lenis сайт працює зі звичайним скролом
+    // Without Lenis the site works with normal scrolling
     lenis = null;
   }
 }
@@ -48,7 +48,7 @@ function initMenu() {
 
   const isOpen = () => toggleBtn.getAttribute('aria-expanded') === 'true';
 
-  // Відкриття/закриття меню
+  // Opening/closing the menu
   toggleBtn.addEventListener('click', () => {
     const open = !isOpen();
     toggleBtn.setAttribute('aria-expanded', String(open));
@@ -61,13 +61,13 @@ function initMenu() {
     if (isOpen()) toggleBtn.click();
   };
 
-  // Клік по посиланню в меню закриває його
+  // A click on a menu link closes it
   document
     .querySelectorAll('[data-mobile-menu] [data-menu-link]')
     .forEach((link) => link.addEventListener('click', close));
-  // Додаткові кнопки закриття
+  // Extra close buttons
   document.querySelectorAll('[data-menu-close]').forEach((btn) => btn.addEventListener('click', close));
-  // При повороті телефону в landscape меню закривається
+  // Rotating the phone to landscape closes the menu
   window.matchMedia('(orientation: landscape)').addEventListener('change', (e) => {
     if (e.matches) close();
   });

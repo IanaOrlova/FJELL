@@ -1,6 +1,6 @@
 import { defineField, defineType } from 'sanity';
 
-/** Пункт меню в шапці */
+/** Header menu item */
 export const navItem = defineType({
   name: 'navItem',
   title: 'Пункт меню',

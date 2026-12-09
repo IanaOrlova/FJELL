@@ -1,21 +1,21 @@
-/* Глобальні стилі: порядок шарів, скидання, базові стилі, утиліти.
-   Перенесено з Webflow (_source/style.css) за методологією .claude/rules/naming.md і css.md.
+/* Global styles: layer order, reset, base styles, utilities.
+   Ported from Webflow (_source/style.css) following .claude/rules/naming.md and css.md.
 
-   Каскадні шари (@layer): що нижче у списку — те сильніше, незалежно від специфічності селектора.
-   Тому утиліти перебивають стилі компонентів без !important. Порядок — один на всі проєкти:
-     tokens      змінні (:root, [data-theme])
-     reset       скидання браузерних стилів
-     base        базові стилі тегів, фокус, скролбар
-     vendor      CSS сторонніх бібліотек (Lenis, Swiper…) — слабший за наші компоненти
-     typography  стилі тексту з Figma (.title-h1…, .body-*)
-     components  .container і <style is:global> компонентів (обгорнуті в @layer components)
-     utilities   утиліти (.flex-v, .gap-*, .text-default-secondary…) */
+   Cascade layers (@layer): the lower in the list, the stronger, regardless of selector specificity.
+   That is why utilities override component styles without !important. The order is the same for every project:
+     tokens      variables (:root, [data-theme])
+     reset       browser style reset
+     base        base tag styles, focus, scrollbar
+     vendor      third-party library CSS (Lenis, Swiper…) — weaker than our components
+     typography  Figma text styles (.title-h1…, .body-*)
+     components  .container and components' <style is:global> (wrapped in @layer components)
+     utilities   utilities (.flex-v, .gap-*, .text-default-secondary…) */
 @layer tokens, reset, base, vendor, typography, components, utilities;
 
 @import './fluid.css';
 @import './tokens/index.css';
 
-/* Анімації — одні на весь проєкт */
+/* Animations — one set for the whole project */
 @layer tokens {
   :root {
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -27,7 +27,7 @@
 }
 
 /* =========================================================
-   Скидання
+   Reset
    ========================================================= */
 @layer reset {
   *,
@@ -105,15 +105,15 @@
 }
 
 /* =========================================================
-   Базові стилі
+   Base styles
    ========================================================= */
 @layer base {
-  /* Обгортка сторінки: clip, а не hidden — щоб працював position: sticky */
+  /* Page wrapper: clip, not hidden — so position: sticky works */
   .wrapper {
     overflow: clip;
   }
 
-  /* Посилання всередині текстових елементів підкреслені */
+  /* Links inside text elements are underlined */
   :is(h1, h2, h3, h4, h5, h6, p) a {
     text-decoration: underline;
   }
@@ -124,7 +124,7 @@
     height: 100%;
   }
 
-  /* Картинки не перетягуються */
+  /* Images are not draggable */
   img {
     display: block;
     max-width: 100%;
@@ -133,7 +133,7 @@
     user-select: none;
   }
 
-  /* Фокус: прибираємо обводку для миші, лишаємо видиму для клавіатури */
+  /* Focus: no outline for the mouse, a visible one for the keyboard */
   :focus:not(:focus-visible) {
     outline: none;
   }
@@ -143,8 +143,8 @@
     outline-offset: 2px;
   }
 
-  /* Автозаповнення інпутів — у кольорах токенів input.
-     !important тут — виняток: перебиваємо стилі самого браузера для автозаповнення */
+  /* Input autofill — in the input token colors.
+     !important here is an exception: we override the browser's own autofill styles */
   input:-webkit-autofill,
   textarea:-webkit-autofill,
   select:-webkit-autofill {
@@ -153,7 +153,7 @@
     -webkit-text-fill-color: var(--input-text-default, currentColor) !important;
   }
 
-  /* Rich text: без відступу зверху в першого елемента і знизу в останнього */
+  /* Rich text: no top margin on the first element and no bottom margin on the last */
   [data-rich-text] > :first-child {
     margin-top: 0;
   }
@@ -162,12 +162,12 @@
     margin-bottom: 0;
   }
 
-  /* Блокування скролу без стрибка контенту */
+  /* Scroll lock without content jump */
   html {
     scrollbar-gutter: stable;
   }
 
-  /* Скролбар — кольори з токенів (за дизайном) */
+  /* Scrollbar — colors from tokens (per design) */
   ::-webkit-scrollbar {
     width: 3px;
     height: 3px;
@@ -183,8 +183,8 @@
     border-radius: calc(20 / 16 * 1rem);
   }
 
-  /* Зменшення руху. !important тут — виняток: усередині шарів !important з нижчого шару
-     сильніший за всі вищі, тож вимикає анімації будь-якого компонента */
+  /* Reduced motion. !important here is an exception: inside layers, !important from a lower layer
+     beats all higher ones, so it turns off any component's animations */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -198,10 +198,10 @@
 }
 
 /* =========================================================
-   Сторонні бібліотеки
+   Third-party libraries
    ========================================================= */
 @layer vendor {
-  /* Lenis: рекомендовані стилі */
+  /* Lenis: recommended styles */
   html.lenis,
   html.lenis body {
     height: auto;
@@ -219,10 +219,10 @@
 }
 
 /* =========================================================
-   Утиліти
+   Utilities
    ========================================================= */
 @layer utilities {
-  /* --- Доступність --- */
+  /* --- Accessibility --- */
   .sr-only {
     position: absolute;
     width: 1px;
@@ -236,7 +236,7 @@
     clip-path: inset(100%);
   }
 
-  /* --- Розкладка --- */
+  /* --- Layout --- */
   .flex-v {
     display: flex;
     flex-direction: column;
@@ -314,7 +314,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  /* Напрямок flex по брейкпоінтах: desktop / tablet / mobile */
+  /* Flex direction per breakpoint: desktop / tablet / mobile */
   .flex-v\/h\/v {
     display: flex;
     flex-direction: column;
@@ -335,7 +335,7 @@
     }
   }
 
-  /* --- Інше --- */
+  /* --- Other --- */
   .position--relative {
     position: relative;
   }
@@ -369,7 +369,7 @@
     display: none;
   }
 
-  /* --- Текст --- */
+  /* --- Text --- */
   .text-align-left {
     text-align: left;
   }
@@ -418,7 +418,7 @@
     font-weight: 900;
   }
 
-  /* --- Видимість по брейкпоінтах --- */
+  /* --- Visibility per breakpoint --- */
   @media (min-width: 992px) {
     .desktop-hide {
       display: none;

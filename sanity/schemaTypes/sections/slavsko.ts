@@ -3,7 +3,7 @@ import { imageField } from '../helpers';
 
 const pointDescription = 'Положення точки й іконка на карті фіксовані, змінюються лише тексти.';
 
-/** Секція «Славсько» з картою локацій */
+/** Slavsko section with the location map */
 export const slavsko = defineType({
   name: 'slavsko',
   title: 'Локація (Славсько)',

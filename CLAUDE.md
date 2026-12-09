@@ -1,46 +1,51 @@
-# Проєкт: сайт на Astro + Sanity
+# Project: Astro + Sanity website
 
-Стек: **Astro** (статична збірка, SSG) + **Sanity** (CMS, Studio вбудована в сайт за адресою `/admin`) + **Netlify** (хостинг, форми). Дизайн беремо з **Figma** через Figma MCP.
-CSS власний, **без Tailwind**: fluid-система й методологія класів перенесені з Webflow.
+Stack: **Astro** (static build, SSG) + **Sanity** (CMS, Studio embedded at `/admin`) + **Netlify** (hosting, forms). Design comes from **Figma** via Figma MCP.
+Custom CSS, **no Tailwind**: the fluid system and class methodology are ported from Webflow.
 
-З користувачем спілкуємося російською. Коментарі в коді, правила й навички пишемо українською (мовою контенту макета Figma). Повідомлення git-комітів — англійською.
+## Languages
+- **Project files are in English:** rules, skills, `CLAUDE.md`, hooks, code comments, config and script comments, git commit messages.
+- **Replies to the user are in Russian.**
+- **Sanity Studio labels** (field `title`, `description`, validation messages, group and preview titles) are in **the project's language** — the language of the Figma content (FJELL: Ukrainian).
+- **Site content** (texts in `src/data/defaults.ts`, form messages, alt texts) is in the project's language.
 
-## Робочий процес (кожне завдання)
-1. Користувач дає завдання й посилання на фрейм Figma.
-2. **Спочатку план, потім код.** План: які компоненти, глибина компонентизації, що налаштовується пропсами, які поля редагує клієнт у Sanity. Чекаємо затвердження.
-3. Верстка за правилами з `.claude/rules/`. Картинки — навичка `figma-images`.
-4. Хуки самі форматують і перевіряють файли, а наприкінці ходу запускають `astro check` і збірку. Помилки хуків виправляємо одразу, а не обходимо.
-5. Самоперевірка: скриншоти Playwright на 1536 / 768 / 390, звірка з фреймом, виправлення розбіжностей.
-6. Пишемо користувачу короткий список того, що перевірити вручну. Чекаємо підтвердження.
-7. Git-коміт лише після підтвердження: коротке повідомлення **англійською**, що зроблено.
-8. Перед здачею клієнту: субагент `reviewer`, потім навичка `release-check`.
+## Workflow (every task)
+1. The user gives a task and a link to a Figma frame.
+2. **Plan first, then code.** The plan covers: which components, how deep to componentize, what is configured via props, which fields the client edits in Sanity. Wait for approval.
+3. Build by the rules in `.claude/rules/`. Images — the `figma-images` skill.
+4. Hooks format and check files on their own, and at the end of the turn run `astro check` and the build. Fix hook errors right away, don't work around them.
+5. Self-check: Playwright screenshots at 1536 / 768 / 390, compare with the frame, fix differences.
+6. Send the user a short list of what to check by hand. Wait for confirmation.
+7. Git commit only after confirmation: a short message **in English** describing what was done.
+8. Before handing over to the client: the `reviewer` subagent, then the `release-check` skill.
 
-## Головні правила (подробиці — у `.claude/rules/`)
-- **Джерело істини — Figma.** Імена токенів збігаються зі змінними Figma на 100%. Якщо токена немає або імена розходяться, зупинитися й повідомити, власних токенів не вигадувати.
-- **Розміри:** лише `rem × var(--fluid-scale)` через токени. `px` — лише для розмірів менших за 4px і в медіазапитах. → `rules/tokens.md`, `rules/css.md`
-- **Класи** за методологією `блок_елемент`, `модифікатор--значення`, `--унікальний--мікс`, значення брейкпоінтів через `/` (desktop / tablet / mobile). → `rules/naming.md`
-- **CSS-шари:** `@layer tokens, reset, base, vendor, typography, components, utilities`, без `!important`. → `rules/css.md`
-- **Брейкпоінти:** desktop > 991, tablet 480–991, mobile ≤ 479.
-- **JS:** vanilla, елементи шукаємо лише за `id` / `data-*`, ніколи за класами. → `rules/scripts.md`
-- **Компоненти:** `ui/` → `blocks/` → `sections/`; атрибути прокидаються на корінь; варіанти через `variant`. → `rules/components.md`
-- **Sanity:** у кожного поля зрозумілий `title` і `description` для клієнта. → `rules/sanity.md`
-- **SEO, доступність, картинки, шрифти** → `rules/seo.md`
+## Key rules (details in `.claude/rules/`)
+- **Figma is the source of truth.** Token names match Figma variables 100%. If a token is missing or names differ, stop and report — never invent tokens.
+- **Sizes:** only `rem × var(--fluid-scale)` via tokens. `px` only for sizes under 4px and in media queries. → `rules/tokens.md`, `rules/css.md`
+- **Classes** follow the methodology `block_element`, `modifier--value`, `--unique--mix`, breakpoint values separated by `/` (desktop / tablet / mobile). → `rules/naming.md`
+- **CSS layers:** `@layer tokens, reset, base, vendor, typography, components, utilities`, no `!important`. → `rules/css.md`
+- **Breakpoints:** desktop > 991, tablet 480–991, mobile ≤ 479.
+- **JS:** vanilla, select elements only by `id` / `data-*`, never by class. → `rules/scripts.md`
+- **Components:** `ui/` → `blocks/` → `sections/`; attributes are forwarded to the root; variants via `variant`. → `rules/components.md`
+- **Sanity:** every field has a clear `title` and `description` for the client. → `rules/sanity.md`
+- **SEO, accessibility, images, fonts** → `rules/seo.md`
 
-## Що не можна чіпати
-- `src/scripts/fluid.js`: скрипт `--viewport-width`, код не змінювати (захищений хуком).
-- `src/styles/tokens/*`: генеруються навичкою `figma-tokens`, вручну не правимо.
-- `_source/`: оригінали з Webflow (еталон).
-- `.env*`: секрети. Токени й ключі в код не пишемо.
+## Do not touch
+- `src/scripts/fluid.js`: the `--viewport-width` script, code must not change (protected by a hook).
+- `src/styles/tokens/*`: generated by the `figma-tokens` skill, never edited by hand.
+- `_source/`: Webflow originals (reference).
+- `.env*`: secrets. Tokens and keys never go into code. Only the user edits `.env`.
 
-## Навички
-- `figma-to-section`: фрейм Figma → готова секція (план → верстка → схема Sanity → самоперевірка).
-- `figma-tokens`: змінні Figma → `src/styles/tokens/`.
-- `figma-images`: картинки фрейму → Sanity (x2, не більше за оригінал і не більше 2560, без радіусів і оверлеїв).
-- `sanity-schema`: як описувати схеми й поля для клієнта.
-- `release-check`: фінальна перевірка перед здачею.
+## Skills
+- `figma-to-section`: Figma frame → finished section (plan → build → Sanity schema → self-check).
+- `figma-tokens`: Figma variables → `src/styles/tokens/`.
+- `figma-images`: frame images → Sanity (x2, no larger than the original and no larger than 2560, no radii or overlays).
+- `sanity-schema`: how to describe schemas and fields for the client.
+- `release-check`: final check before handover.
 
-## Команди
-- `npm run dev`: dev-сервер (сайт + Studio на `/admin`).
-- `npm run build`: збірка. `npx astro check`: перевірка типів і шаблонів.
-- `node scripts/build-tokens.mjs`: токени з `design/figma-variables.json`.
-- `node scripts/sanity-seed.mjs`: заливка контенту з макета в Sanity (токен у `.env`).
+## Commands
+- `npm run dev`: dev server (site + Studio at `/admin`).
+- `npm run build`: build. `npx astro check`: type and template check.
+- `node scripts/build-tokens.mjs`: tokens from `design/figma-variables.json`.
+- `node scripts/sanity-seed.mjs`: upload content from the design to Sanity (token in `.env`).
+- `node scripts/screenshots.mjs`: Playwright screenshots 1536 / 768 / 390 → `.cache/screenshots/`.

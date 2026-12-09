@@ -1,16 +1,16 @@
 ---
 name: sanity-schema
-description: Створити або змінити схему Sanity (секцію, документ, обʼєкт) так, щоб клієнту було зрозуміло й зручно заповнювати. Використовувати під час додавання секції, нового типу контенту або полів у Sanity.
+description: Create or change a Sanity schema (section, document, object) so the client finds it clear and convenient to fill in. Use when adding a section, a new content type or fields in Sanity.
 ---
 
-# Схема Sanity для клієнта
+# Sanity schema for the client
 
-Спершу прочитай `.claude/rules/sanity.md`.
+Read `.claude/rules/sanity.md` first.
 
-## Кроки
-1. **Список полів із макета:** кожен текст, картинка, кнопка, повторюваний елемент. Хардкодом у компоненті лишається лише те, що клієнт точно не змінює (погодити в плані).
-2. **Обовʼязковість:** спитай користувача, які поля обовʼязкові (якщо не вирішено в плані).
-3. **Написати схему** в `sanity/schemaTypes/sections/<name>.ts` (секція), `documents/` або `objects/`. Підписи — мовою клієнта (для FJELL — українською):
+## Steps
+1. **List the fields from the design:** every text, image, button, repeating element. Only what the client will certainly never change stays hardcoded in the component (agree in the plan).
+2. **Required fields:** ask the user which fields are required (unless settled in the plan).
+3. **Write the schema** in `sanity/schemaTypes/sections/<name>.ts` (section), `documents/` or `objects/`. Code comments in English; Studio labels (`title`, `description`, validation messages, groups, previews) in the project's language (FJELL: Ukrainian):
    ```ts
    import { defineType, defineField } from 'sanity';
    import { imageField } from '../helpers';
@@ -33,7 +33,7 @@ description: Створити або змінити схему Sanity (секц�
          group: 'content',
          validation: (r) => r.required().max(80),
        }),
-       // Картинка: hotspot, поле alt і попередження про важкий файл — уже в помічнику
+       // Image: hotspot, alt field and the heavy-file warning are built into the helper
        imageField({
          name: 'image',
          title: 'Фото',
@@ -53,17 +53,17 @@ description: Створити або змінити схему Sanity (секц�
      preview: { select: { title: 'title', media: 'image' }, prepare: ({ title, media }) => ({ title: title || 'Про нас', subtitle: 'Секція', media }) },
    });
    ```
-4. **Зареєструвати** тип у `sanity/schemaTypes/index.ts` і, якщо це секція, додати в масив секцій сторінки.
-5. **Запит** у `src/lib/sanity/queries.ts` — лише потрібні поля; картинки з `asset->{ _id, url, metadata { dimensions, lqip } }`, `hotspot`, `crop`.
-6. **Типи** пропсів компонента відповідають проєкції запиту. Опціональні поля обробляємо: секція не падає, якщо клієнт щось не заповнив (значення за замовчуванням — `src/data/defaults.ts`).
-7. **Заповнити:** тексти й картинки з макета залити в Sanity (`node scripts/sanity-seed.mjs`), щоб клієнт бачив заповнені поля.
+4. **Register** the type in `sanity/schemaTypes/index.ts` and, if it's a section, add it to the page's sections.
+5. **Query** in `src/lib/sanity/queries.ts` — only the needed fields; images with `asset->{ _id, url, metadata { dimensions, lqip } }`, `hotspot`, `crop`.
+6. **Types** of the component props match the query projection. Handle optional fields: the section doesn't break if the client leaves something empty (defaults in `src/data/defaults.ts`).
+7. **Fill in:** upload the design texts and images to Sanity (`node scripts/sanity-seed.mjs`), so the client sees filled fields.
 
-## Чек-лист
-- [ ] У кожного поля `title` і `description` — зрозумілою клієнту мовою, з підказкою щодо довжини й розміру.
-- [ ] Обовʼязкові поля з `validation`; обмеження довжини там, де це важливо для верстки.
-- [ ] Картинки з `hotspot: true`, полем `alt`, попередженням про важкі файли (`imageField` з `sanity/schemaTypes/helpers.ts`).
-- [ ] Поля згруповані, у масивів і документів є `preview`.
-- [ ] Варіанти — `options.list` + `layout: 'radio'` з людськими підписами.
-- [ ] Посилання — обʼєкт `link` (внутрішня сторінка або зовнішній url), а не гола строка.
-- [ ] Документ із SEO містить обʼєкт `seo`.
-- [ ] Поля заповнені контентом із макета.
+## Checklist
+- [ ] Every field has a `title` and `description` in language clear to the client, with length and size hints.
+- [ ] Required fields have `validation`; length limits where it matters for the layout.
+- [ ] Images with `hotspot: true`, an `alt` field, a heavy-file warning (`imageField` from `sanity/schemaTypes/helpers.ts`).
+- [ ] Fields are grouped; arrays and documents have a `preview`.
+- [ ] Variants — `options.list` + `layout: 'radio'` with human labels.
+- [ ] Links — a `link` object (internal page or external url), not a bare string.
+- [ ] A document with SEO contains a `seo` object.
+- [ ] Fields are filled with design content.

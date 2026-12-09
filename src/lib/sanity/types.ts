@@ -1,5 +1,5 @@
-// Типи даних із Sanity — відповідають проєкціям у queries.ts.
-// Усі поля необов'язкові: секція не падає, якщо клієнт щось не заповнив.
+// Sanity data types — match the projections in queries.ts.
+// All fields are optional: a section doesn't break if the client left something empty.
 
 export interface SanityImageData {
   alt?: string;
@@ -56,7 +56,7 @@ export interface SlavskoData {
   pointBorzhava?: MapPointData;
 }
 
-/** Тексти форми заявки (blocks/LeadForm) */
+/** Lead form texts (blocks/LeadForm) */
 export interface LeadFormData {
   namePlaceholder?: string;
   phonePlaceholder?: string;

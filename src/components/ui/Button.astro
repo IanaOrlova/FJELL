@@ -1,6 +1,6 @@
 ---
-// Кнопка з Figma: button/primary (бордова) і button/secondary (з обведенням).
-// З href — посилання <a>, без href — <button>. Атрибути (data-*, aria-*) прокидаються на корінь.
+// Button from Figma: button/primary (burgundy) and button/secondary (outlined).
+// With href — an <a> link, without href — a <button>. Attributes (data-*, aria-*) are forwarded to the root.
 interface Props extends astroHTML.JSX.HTMLAttributes {
   text: string;
   variant?: 'primary' | 'secondary';
@@ -36,7 +36,7 @@ const isExternal = href ? /^https?:\/\//.test(href) : false;
       align-items: center;
       justify-content: center;
       gap: var(--gap-sm);
-      /* Висота з Figma: 60 / 60 / 51 (button_text обрізаний по cap-height, тож висоту задаємо явно) */
+      /* Height from Figma: 60 / 60 / 51 (button_text is trimmed to cap-height, so the height is set explicitly) */
       min-height: var(--size-60);
       padding-inline: var(--gap-3xl);
       border: max(1px, var(--border-width-sm)) solid transparent;
@@ -76,7 +76,7 @@ const isExternal = href ? /^https?:\/\//.test(href) : false;
       transform: scale(0.98);
     }
 
-    /* Відправка форми: forms.js ставить aria-disabled і текст очікування */
+    /* Form submit: forms.js sets aria-disabled and the waiting text */
     .button[aria-disabled='true'] {
       cursor: progress;
     }

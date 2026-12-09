@@ -1,7 +1,7 @@
 import { defineField, defineType } from 'sanity';
 import { imageField } from '../helpers';
 
-/** Перший екран головної сторінки */
+/** Home page first screen */
 export const hero = defineType({
   name: 'hero',
   title: 'Перший екран',

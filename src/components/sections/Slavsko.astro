@@ -1,10 +1,10 @@
 ---
-// Секція «Славсько — нова хвиля карпатської нерухомості»
+// Section "Slavsko — a new wave of Carpathian real estate"
 // (Figma: 2218:937 / tablet 1505:2353 / mobile 1537:4009).
-// Карта локацій (Figma: група 2218:1074, 368×1069 — однакова на всіх брейкпоінтах):
-// графіка (маршрути, логотип) — src/assets/svg/slavsko-map.svg (збирає scripts/build-svg-assets.mjs),
-// точки й підписи — HTML, тексти з Sanity.
-// Анімація при появі: логотип → маршрути «малюються» → точки з підписами з'являються по черзі.
+// Location map (Figma: group 2218:1074, 368×1069 — the same on all breakpoints):
+// graphics (routes, logo) — src/assets/svg/slavsko-map.svg (built by scripts/build-svg-assets.mjs),
+// points and labels — HTML, texts from Sanity.
+// Reveal animation: logo → routes "draw" → points with labels appear one by one.
 import { Image } from 'astro:assets';
 import fog from '../../assets/images/fog.png';
 import MapGraphic from '../../assets/svg/slavsko-map.svg';
@@ -24,7 +24,7 @@ interface Props extends astroHTML.JSX.HTMLAttributes {
 const { data = {}, class: className, ...rest } = Astro.props;
 const { titleLine1, titleLine2, lead, text, features = [], background, imageMain, imageSecondary } = data;
 
-// Положення з макета (px від лівого верхнього кута карти): підпис (x, y) і крапка (dx, dy) відносно підпису
+// Positions from the design (px from the map's top left corner): label (x, y) and dot (dx, dy) relative to the label
 const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: number; dx: number; dy: number }[] = [
   { point: data.pointSkole, Icon: IconForest, x: 61, y: 0, dx: -25, dy: 62 },
   { point: data.pointTustan, Icon: IconCastle, x: 229, y: 140, dx: -25, dy: 62 },
@@ -102,8 +102,8 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
 </section>
 
 <script>
-  // Запуск анімації карти, коли вона з'являється в кадрі (один раз).
-  // Без JS або з prefers-reduced-motion карта показується одразу повністю.
+  // Start the map animation when it enters the viewport (once).
+  // Without JS or with prefers-reduced-motion the map is shown complete right away.
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   document.querySelectorAll<HTMLElement>('[data-slavsko-map]').forEach((map) => {
@@ -140,7 +140,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       background-color: var(--icon-default-primary);
     }
 
-    /* Затемнення 40% поверх фото (у Figma — rgba(0,0,0,0.4), окремого токена немає) */
+    /* 40% darkening over the photo (in Figma — rgba(0,0,0,0.4), no separate token) */
     .slavsko_bg::after {
       content: '';
       position: absolute;
@@ -155,7 +155,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       object-position: center bottom;
     }
 
-    /* Desktop: колонки контейнера 1420 за макетом: 679 | 31 | 210 | 132 | 368 */
+    /* Desktop: container columns 1420 per the design: 679 | 31 | 210 | 132 | 368 */
     .slavsko_inner {
       display: grid;
       grid-template-columns:
@@ -171,7 +171,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       flex-direction: column;
     }
 
-    /* Desktop і tablet: два рядки, другий зі зсувом, без переносів */
+    /* Desktop and tablet: two lines, the second one offset, no wrapping */
     .slavsko_title-line {
       display: block;
       white-space: nowrap;
@@ -189,7 +189,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       margin-top: var(--gap-3xl);
     }
 
-    /* Фото: велике + мале з накладанням + текстура туману (opacity 24%) */
+    /* Photos: large + small overlapping + fog texture (opacity 24%) */
     .slavsko_media {
       position: relative;
       width: calc(637 / 16 * 1rem * var(--fluid-scale));
@@ -240,12 +240,12 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       list-style: disc;
     }
 
-    /* ---------- Карта ---------- */
+    /* ---------- Map ---------- */
     .slavsko_map {
       grid-column: 5;
       grid-row: 1;
       margin-top: var(--size-6);
-      /* Одиниця карти — 1px макета у fluid-масштабі */
+      /* Map unit — 1 design px at fluid scale */
       --map-unit: calc(1 / 16 * 1rem * var(--fluid-scale));
       position: relative;
       width: calc(368 * var(--map-unit));
@@ -297,7 +297,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       gap: var(--gap-sm);
     }
 
-    /* ---------- Анімація (лише коли скрипт поставив data-animate) ---------- */
+    /* ---------- Animation (only when the script has set data-animate) ---------- */
     .slavsko_map[data-animate] [data-map-logo] {
       opacity: 0;
       transform: scale(0.92);
@@ -308,7 +308,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
         transform var(--duration-slow) var(--ease-out);
     }
 
-    /* Маршрут — path з pathLength="1": зсув штриха від 1 до 0 «малює» лінію */
+    /* A route is a path with pathLength="1": shifting the dash from 1 to 0 "draws" the line */
     .slavsko_map[data-animate] [data-map-route] {
       stroke-dasharray: 1 1;
       stroke-dashoffset: 1;
@@ -339,7 +339,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       transform: none;
     }
 
-    /* Tablet і mobile: фон, як у макеті, шириною 1536 від лівого краю */
+    /* Tablet and mobile: background 1536 wide from the left edge, as in the design */
     @media (max-width: 991px) {
       .slavsko_bg-image {
         width: calc(1536 / 16 * 1rem * var(--fluid-scale));
@@ -347,7 +347,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       }
     }
 
-    /* Tablet: текст і фото на всю ширину, під ними карта зліва (x=80) і список справа (x=471) */
+    /* Tablet: text and photos full width, below them the map on the left (x=80) and the list on the right (x=471) */
     @media (max-width: 991px) {
       .slavsko_inner {
         grid-template-columns:
@@ -399,7 +399,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       }
     }
 
-    /* Mobile: заголовок суцільним текстом, одне фото, карта, під нею список */
+    /* Mobile: heading as continuous text, one photo, the map, the list below it */
     @media (max-width: 479px) {
       .slavsko_inner {
         display: flex;

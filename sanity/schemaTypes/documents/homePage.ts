@@ -1,6 +1,6 @@
 import { defineField, defineType } from 'sanity';
 
-/** Головна сторінка (один документ). Порядок секцій фіксований макетом */
+/** Home page (a single document). The section order is fixed by the design */
 export const homePage = defineType({
   name: 'homePage',
   title: 'Головна сторінка',

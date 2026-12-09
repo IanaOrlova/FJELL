@@ -1,6 +1,6 @@
 ---
-// Секція з формою заявки (Figma: section CTA 2218:1373 / tablet 1505:2849 / mobile 1537:4503).
-// Сама форма — blocks/LeadForm.astro.
+// Section with the lead form (Figma: section CTA 2218:1373 / tablet 1505:2849 / mobile 1537:4503).
+// The form itself — blocks/LeadForm.astro.
 import KnotOutline from '../../assets/svg/knot-outline.svg';
 import LeadForm from '../blocks/LeadForm.astro';
 import SanityImage from '../ui/SanityImage.astro';
@@ -29,7 +29,7 @@ const { title, text, image, ...form } = data;
       {text && <p class="title-h5 text-default-secondary">{text}</p>}
     </div>
 
-    {/* Імʼя форми в Netlify: «cta» */}
+    {/* Form name in Netlify: "cta" */}
     <LeadForm formName="cta" data={form} class="cta_form" />
   </div>
 </section>
@@ -81,7 +81,7 @@ const { title, text, image, ...form } = data;
       display: flex;
       flex-direction: column;
       gap: var(--size-20);
-      /* Ширина з макета: на широких екранах текст не розтягується на всю половину */
+      /* Width from the design: on wide screens the text doesn't stretch across the whole half */
       max-width: calc(708 / 16 * 1rem * var(--fluid-scale));
     }
 
@@ -90,7 +90,7 @@ const { title, text, image, ...form } = data;
       max-width: 100%;
     }
 
-    /* Tablet і mobile: фото зверху (квадрат), форма під ним */
+    /* Tablet and mobile: photo on top (square), form below it */
     @media (max-width: 991px) {
       .cta {
         flex-direction: column;

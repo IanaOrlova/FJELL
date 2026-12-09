@@ -1,5 +1,5 @@
-/* Sizes: примітиви розмірів, px з Figma → rem × fluid-scale
-   ЗГЕНЕРОВАНО з design/figma-variables.json (node scripts/build-tokens.mjs). Не редагувати вручну. */
+/* Sizes: size primitives, Figma px → rem × fluid-scale
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
 
 @layer tokens {
   :root {

@@ -1,7 +1,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { imageField } from '../helpers';
 
-/** Секція з формою заявки */
+/** Section with the lead form */
 export const cta = defineType({
   name: 'cta',
   title: 'Форма заявки',

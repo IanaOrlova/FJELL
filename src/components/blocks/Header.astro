@@ -1,6 +1,6 @@
 ---
-// Шапка (navbar з Figma): логотип, меню-якорі на desktop, бургер і повноекранне меню на tablet / mobile.
-// Поведінка меню — src/scripts/lenis-menu.js (data-header, data-menu-toggle, data-mobile-menu, data-menu-link).
+// Header (navbar from Figma): logo, anchor menu on desktop, burger and full-screen menu on tablet / mobile.
+// Menu behavior — src/scripts/lenis-menu.js (data-header, data-menu-toggle, data-mobile-menu, data-menu-link).
 import Logo from '../../assets/svg/logo.svg';
 import Button from '../ui/Button.astro';
 import type { ButtonData, NavItemData } from '../../lib/sanity/types';
@@ -84,12 +84,12 @@ const items = nav.filter((item) => item.label && item.href);
 
     .header_bar {
       padding-block: var(--gap-xl);
-      /* bg/section з прозорістю 10% — як у navbar Figma */
+      /* bg/section at 10% opacity — as in the Figma navbar */
       background-color: color-mix(in srgb, var(--bg-section) 10%, transparent);
       transition: background-color var(--duration-base) var(--ease-out);
     }
 
-    /* Після скролу шапка стає щільнішою, щоб читалася поверх будь-якого фону */
+    /* After scrolling the header gets denser so it reads over any background */
     .header[data-scrolled] .header_bar,
     html[data-menu-open] .header_bar {
       background-color: color-mix(in srgb, var(--bg-section) 85%, transparent);
@@ -129,7 +129,7 @@ const items = nav.filter((item) => item.label && item.href);
       }
     }
 
-    /* Бургер (burger у Figma): світлий квадрат 40×40 з трьома лініями, у відкритому стані — хрестик */
+    /* Burger (burger in Figma): a light 40×40 square with three lines, a cross when open */
     .header_burger {
       position: relative;
       display: flex;
@@ -166,7 +166,7 @@ const items = nav.filter((item) => item.label && item.href);
       transform: translateY(calc(-7 / 16 * 1rem * var(--fluid-scale))) rotate(-45deg);
     }
 
-    /* Меню (menu у Figma): на весь екран під шапкою */
+    /* Menu (menu in Figma): full screen under the header */
     .header_menu {
       position: fixed;
       inset: calc(80 / 16 * 1rem * var(--fluid-scale)) 0 0;

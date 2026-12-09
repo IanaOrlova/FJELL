@@ -1,8 +1,8 @@
-// Початкове наповнення Sanity контентом за замовчуванням (src/data/defaults.ts — тексти з макета Figma)
-// і фото з src/assets/images/defaults (вже підготовлені за правилами figma-images).
-// Запуск: node scripts/sanity-seed.mjs          — створює документи, лише якщо їх ще немає
-//         node scripts/sanity-seed.mjs --force  — перезаписує (правки клієнта буде втрачено!)
-// Токен: SANITY_API_WRITE_TOKEN у .env (у код і вивід не потрапляє).
+// Initial Sanity content from the defaults (src/data/defaults.ts — texts from the Figma design)
+// and photos from src/assets/images/defaults (already prepared per the figma-images rules).
+// Run: node scripts/sanity-seed.mjs          — creates documents only if they don't exist yet
+//      node scripts/sanity-seed.mjs --force  — overwrites (the client's edits will be lost!)
+// Token: SANITY_API_WRITE_TOKEN in .env (never goes into code or output).
 import { createClient } from '@sanity/client';
 import { apiVersion, dataset, projectId } from '../sanity/env.ts';
 import { defaultAlts, defaultCta, defaultHero, defaultSettings, defaultSlavsko } from '../src/data/defaults.ts';
@@ -11,13 +11,13 @@ import { uploadImage } from './lib/sanity-images.mjs';
 try {
   process.loadEnvFile('.env');
 } catch {
-  // .env може не бути — тоді беремо змінні середовища
+  // .env may be missing — then use environment variables
 }
 
 const token = process.env.SANITY_API_WRITE_TOKEN;
 if (!token) {
   console.error(
-    'Немає SANITY_API_WRITE_TOKEN у .env. Створіть токен з правами Editor: sanity.io/manage → API → Tokens.',
+    'No SANITY_API_WRITE_TOKEN in .env. Create a token with Editor rights: sanity.io/manage → API → Tokens.',
   );
   process.exit(1);
 }
@@ -33,7 +33,7 @@ const button = (data) => ({ _type: 'button', ...data });
 const point = (data) => ({ _type: 'mapPoint', ...data });
 
 async function seedSettings() {
-  if (!force && (await exists('settings'))) return console.log('settings: вже існує, пропускаю');
+  if (!force && (await exists('settings'))) return console.log('settings: already exists, skipping');
   await client.createOrReplace({
     _id: 'settings',
     _type: 'settings',
@@ -41,12 +41,12 @@ async function seedSettings() {
     nav: defaultSettings.nav.map((item) => ({ _type: 'navItem', _key: key(), ...item })),
     menuButton: button(defaultSettings.menuButton),
   });
-  console.log('settings: готово');
+  console.log('settings: done');
 }
 
 async function seedHome() {
-  if (!force && (await exists('homePage'))) return console.log('homePage: вже існує, пропускаю');
-  console.log('Завантажую фото:');
+  if (!force && (await exists('homePage'))) return console.log('homePage: already exists, skipping');
+  console.log('Uploading photos:');
   const upload = (file, layerWidth, alt, hotspot) =>
     uploadImage(client, { file: `${images}/${file}.jpg`, layerWidth, filename: file, alt, hotspot });
 
@@ -80,7 +80,7 @@ async function seedHome() {
     },
     seo: { _type: 'seo', metaTitle: 'FJELL Mountain Resort — гірський резорт у Славсько' },
   });
-  console.log('homePage: готово');
+  console.log('homePage: done');
 }
 
 await seedSettings();

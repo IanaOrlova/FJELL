@@ -1,44 +1,44 @@
-# Компоненти Astro
+# Astro components
 
-## Структура
+## Structure
 ```
 src/
 ├─ components/
-│  ├─ ui/        # універсальний мінімум, переходить із проєкту в проєкт
-│  ├─ blocks/    # компоненти конкретного проєкту: Card, FaqItem, ProductCard…
-│  └─ sections/  # секції сторінок: Hero, About, Faq… (кожна повʼязана зі схемою Sanity)
-├─ layouts/      # BaseLayout (head, fluid.js, шрифти, SEO), PageLayout
+│  ├─ ui/        # universal minimum, carried from project to project
+│  ├─ blocks/    # project-specific components: Card, FaqItem, ProductCard…
+│  └─ sections/  # page sections: Hero, About, Faq… (each tied to a Sanity schema)
+├─ layouts/      # BaseLayout (head, fluid.js, fonts, SEO), PageLayout
 ├─ pages/
 ├─ scripts/      # fluid.js, forms.js, form-submit.js, lenis-menu.js
 └─ styles/       # tokens/, global.css
 ```
 
-**Універсальний мінімум `ui/`:** Button, Link, Icon, SanityImage, Input (+ textarea) / Checkbox / RadioGroup, Modal, VideoEmbed, Slider, Pagination, Breadcrumbs.
+**Universal `ui/` minimum:** Button, Link, Icon, SanityImage, Input (+ textarea) / Checkbox / RadioGroup, Modal, VideoEmbed, Slider, Pagination, Breadcrumbs.
 
-- **Заголовки й текст — звичайні теги з класом стилю**, без компонентів-обгорток: `<h1 class="title-h2">`, `<p class="body-md">`. Тег — для SEO, клас — для вигляду.
-- **Контейнер** — клас `.container`, без компонента.
-- **Форма повністю** (поля, кнопка, success / fail, атрибути Netlify) — блок у `blocks/` (`LeadForm`). Секція лише ставить її й задає ширину класом. Поля всередині — компоненти `ui/` (`Input`, `RadioGroup`), щоб збирати з них і інші форми.
+- **Headings and text are plain tags with a text style class**, no wrapper components: `<h1 class="title-h2">`, `<p class="body-md">`. The tag is for SEO, the class is for the look.
+- **Container** is the `.container` class, no component.
+- **A whole form** (fields, button, success / fail, Netlify attributes) is a block in `blocks/` (`LeadForm`). The section only places it and sets its width with a class. The fields inside are `ui/` components (`Input`, `RadioGroup`), so other forms can be built from them.
 
-## Структура секції: секція → контейнер → контент
-Увесь контент секції лежить у `.container` (`src/styles/fluid.css`):
+## Section structure: section → container → content
+All section content lives in `.container` (`src/styles/fluid.css`):
 ```astro
 <section class="about">
-  <div class="about_bg">…</div>            <!-- фон на всю ширину — поза контейнером -->
-  <div class="about_inner container">…</div>  <!-- увесь контент — всередині -->
+  <div class="about_bg">…</div>            <!-- full-width background — outside the container -->
+  <div class="about_inner container">…</div>  <!-- all content — inside -->
 </section>
 ```
-- **Desktop:** ширина = 12 колонок Figma (`--container-width-12col`, зараз 1420), по центру.
-- **Tablet / mobile:** 100% ширини + бічні відступи `--container-padding-left-right` з Figma (зараз 40 / 20).
-- Секція сама бічних відступів не задає: лише вертикальні (`--section-padding-*`) і фон.
-- Поза контейнером — лише те, що за макетом іде до краю екрана: фонові фото, фото «в край» (як у CTA з картинкою на пів екрана). Текст і елементи поруч із таким фото все одно вирівнюються по краю контейнера.
+- **Desktop:** width = 12 Figma columns (`--container-width-12col`, currently 1420), centered.
+- **Tablet / mobile:** 100% width + side padding `--container-padding-left-right` from Figma (currently 40 / 20).
+- The section sets no side padding itself: only vertical (`--section-padding-*`) and the background.
+- Outside the container — only what the design takes to the screen edge: background photos, edge-to-edge photos (like the CTA half-screen image). Text and elements next to such a photo still align to the container edge.
 
-## Імена
-- Файл — PascalCase: `MiniCourse.astro`.
-- Кореневий клас — блок за методологією: `mini-course`; елементи — `mini-course_title`.
-- Секція: `sections/About.astro` ↔ схема Sanity `about` ↔ клас `about`.
+## Names
+- File — PascalCase: `MiniCourse.astro`.
+- Root class — a block per the methodology: `mini-course`; elements — `mini-course_title`.
+- Section: `sections/About.astro` ↔ Sanity schema `about` ↔ class `about`.
 
-## Пропси й атрибути
-- Кожен компонент приймає **будь-які атрибути** й прокидає їх на кореневий елемент (аналог custom element у Webflow):
+## Props and attributes
+- Every component accepts **any attributes** and forwards them to the root element (like a custom element in Webflow):
   ```astro
   ---
   interface Props extends astroHTML.JSX.HTMLAttributes {
@@ -50,30 +50,30 @@ src/
     <slot />
   </div>
   ```
-- **Варіанти** — пропс `variant` (та інші явні пропси) → модифікатор `type--big`. Усі варіанти й модифікації беремо з компонентів Figma.
-- Пропси типізуємо через `interface Props`.
+- **Variants** — the `variant` prop (and other explicit props) → modifier `type--big`. All variants and modifications come from Figma components.
+- Props are typed with `interface Props`.
 
-## Slot чи пропси
-- **`<slot>`**, коли:
-  - дочірніх елементів невідома кількість (faq items, картки в списку);
-  - усередині довільна розмітка.
-- **Пропси**, коли структура фіксована (заголовок, текст, картинка).
-- Дочірній компонент із великою кількістю налаштувань (Button) усередині батьківського: батьківський приймає **обʼєкт**, а не десяток пропсів:
+## Slot or props
+- **`<slot>`** when:
+  - the number of children is unknown (faq items, cards in a list);
+  - the content is arbitrary markup.
+- **Props** when the structure is fixed (title, text, image).
+- A child with many settings (Button) inside a parent: the parent takes **an object**, not a dozen props:
   ```astro
-  <Hero title="…" button={{ text: 'Записатися', href: '/form', variant: 'primary' }} />
+  <Hero title="…" button={{ text: 'Sign up', href: '/form', variant: 'primary' }} />
   ```
-- Якщо макет батьківського компонента не передбачає компонентів усередині — звичайні елементи.
+- If the parent's design has no components inside — plain elements.
 
-## Перед розробкою (обовʼязкова частина плану завдання)
-1. Список компонентів: нові / перевикористані / змінені.
-2. Глибина компонентизації: що окремий компонент, а що розмітка всередині.
-3. Що налаштовується пропсами, які варіанти.
-4. Що редагує клієнт у Sanity, які варіанти він перемикає сам (наприклад, «картинка зліва / справа»).
+## Before development (required part of the task plan)
+1. Component list: new / reused / modified.
+2. Componentization depth: what is a separate component and what is markup inside.
+3. What is configured via props, which variants.
+4. What the client edits in Sanity, which variants they switch themselves (e.g. "image left / right").
 
-## Чек-лист компонента
-- Зрозуміле імʼя, логічна папка.
-- Атрибути прокидаються на корінь (`...rest`).
-- Усі стани з `rules/css.md` (hover, pressed, focus, disabled).
-- Стилі — `<style is:global>` з `@layer components { … }` усередині, без `!important` (`rules/css.md` → «Шари»).
-- Скрипт компонента — один `<script>` у цьому ж файлі (див. `rules/scripts.md`).
-- Семантичний тег кореня (`section`, `article`, `nav`, `header`, `footer`, `ul/li`…).
+## Component checklist
+- Clear name, sensible folder.
+- Attributes forwarded to the root (`...rest`).
+- All states from `rules/css.md` (hover, pressed, focus, disabled).
+- Styles — `<style is:global>` with `@layer components { … }` inside, no `!important` (`rules/css.md` → "Layers").
+- Component script — a single `<script>` in the same file (see `rules/scripts.md`).
+- Semantic root tag (`section`, `article`, `nav`, `header`, `footer`, `ul/li`…).

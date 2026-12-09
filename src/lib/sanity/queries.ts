@@ -1,8 +1,8 @@
-// GROQ-запити: беремо лише потрібні поля
+// GROQ queries: select only the needed fields
 import { sanityClient } from 'sanity:client';
 import type { HomePageData, SettingsData } from './types';
 
-/** Проєкція картинки: asset з розмірами та lqip, hotspot і crop */
+/** Image projection: asset with dimensions and lqip, hotspot and crop */
 const image = /* groq */ `{
   alt,
   hotspot,

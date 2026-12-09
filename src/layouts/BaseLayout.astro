@@ -1,12 +1,12 @@
 ---
-// Базовий лейаут: head (SEO, OG, шрифти), fluid-скрипт до першого рендеру, шапка, глобальні стилі, Lenis і меню.
+// Base layout: head (SEO, OG, fonts), fluid script before first paint, header, global styles, Lenis and menu.
 import '@fontsource/geist/400.css';
 import '@fontsource/geist/500.css';
 import '@fontsource/geist/600.css';
 import '@fontsource/roboto-mono/400.css';
 import '../styles/global.css';
 import fluidScript from '../scripts/fluid.js?raw';
-// Шрифт заголовка першого екрана — завантажуємо заздалегідь
+// Font of the first-screen heading — preloaded
 import geistMediumCyrillic from '@fontsource/geist/files/geist-cyrillic-500-normal.woff2?url';
 import Header from '../components/blocks/Header.astro';
 import { imageUrl } from '../lib/sanity/image';
@@ -15,7 +15,7 @@ import { defaultSettings, withDefaults } from '../data/defaults';
 import type { SeoData } from '../lib/sanity/types';
 
 interface Props {
-  /** Назва сторінки — для <title> і alt картинок за замовчуванням */
+  /** Page title — for <title> and default image alt */
   title: string;
   seo?: SeoData;
 }
@@ -38,11 +38,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {/* Порядок каскадних шарів — першим у документі, щоб не залежати від порядку збірки CSS (див. global.css) */}
+    {/* Cascade layer order — first in the document, so it doesn't depend on the CSS bundle order (see global.css) */}
     <style is:inline>
       @layer tokens, reset, base, vendor, typography, components, utilities;
     </style>
-    <!-- Fluid-масштабування до першого рендеру: код не змінювати (src/scripts/fluid.js) -->
+    <!-- Fluid scaling before first paint: do not change the code (src/scripts/fluid.js) -->
     <script is:inline set:html={fluidScript} />
     <link rel="preload" href={geistMediumCyrillic} as="font" type="font/woff2" crossorigin />
     <title>{metaTitle}</title>
@@ -69,7 +69,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </div>
 
     <script>
-      // Глобальні скрипти: плавний скрол, меню, шапка, форми
+      // Global scripts: smooth scroll, menu, header, forms
       import { initLenisMenu } from '../scripts/lenis-menu.js';
       import { initForms } from '../scripts/forms.js';
       import { initFormSubmit } from '../scripts/form-submit.js';

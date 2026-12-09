@@ -1,6 +1,6 @@
-// Контент за замовчуванням — тексти з макета Figma.
-// Показується на сайті, якщо відповідне поле в Sanity порожнє; ним же наповнює Sanity scripts/sanity-seed.mjs.
-// Фото за замовчуванням — src/data/defaultImages.ts.
+// Default content — texts from the Figma design.
+// Shown on the site if the matching Sanity field is empty; scripts/sanity-seed.mjs fills Sanity with it too.
+// Default photos — src/data/defaultImages.ts.
 import type { CtaData, HeroData, SettingsData, SlavskoData } from '../lib/sanity/types';
 
 export const defaultSettings = {
@@ -69,7 +69,7 @@ export const defaultCta = {
   failText: 'Не вдалося надіслати заявку. Перевірте з’єднання з інтернетом і спробуйте ще раз.',
 } satisfies CtaData;
 
-/** Alt фото за замовчуванням (ними ж наповнюється Sanity) */
+/** Alt for default photos (also seeded into Sanity) */
 export const defaultAlts = {
   hero: 'Туманний хвойний ліс у Карпатах',
   slavskoBackground: 'Карпатський ліс у тумані, вид згори',
@@ -79,8 +79,8 @@ export const defaultAlts = {
 };
 
 /**
- * Підставляє значення за замовчуванням туди, де в Sanity порожньо:
- * порожній рядок або масив → значення з макета; вкладені об'єкти — так само, поле за полем.
+ * Fills in defaults where Sanity is empty:
+ * an empty string or array → the design value; nested objects — the same, field by field.
  */
 export function withDefaults<T extends object>(data: T | undefined, defaults: Partial<T>): T {
   const result: Record<string, unknown> = { ...defaults, ...(data ?? {}) };

@@ -1,12 +1,12 @@
-// Підготовка та завантаження картинок у Sanity за правилами навички figma-images:
-// ширина = ширина шару × 2, але не більше за оригінал і не більше 2560; фото — JPG, з прозорістю — PNG.
+// Prepares and uploads images to Sanity following the figma-images skill rules:
+// width = layer width × 2, but no larger than the original and no larger than 2560; photos — JPG, with transparency — PNG.
 import sharp from 'sharp';
 
 const MAX_WIDTH = 2560;
 
 /**
- * @param {string} file — шлях до вихідного файлу
- * @param {number} layerWidth — ширина шару в макеті (px)
+ * @param {string} file — path to the source file
+ * @param {number} layerWidth — layer width in the design (px)
  * @param {{ keepAlpha?: boolean }} [options]
  */
 export async function prepareImage(file, layerWidth, { keepAlpha = false } = {}) {
@@ -21,7 +21,7 @@ export async function prepareImage(file, layerWidth, { keepAlpha = false } = {})
 }
 
 /**
- * Завантажує файл у Sanity і повертає значення для поля типу image.
+ * Uploads a file to Sanity and returns the value for an image field.
  * @param {import('@sanity/client').SanityClient} client
  * @param {{ file: string, layerWidth: number, filename: string, alt?: string, hotspot?: { x: number, y: number } }} spec
  */
@@ -31,8 +31,8 @@ export async function uploadImage(client, { file, layerWidth, filename, alt, hot
     filename: `${filename}.${prepared.ext}`,
   });
   console.log(
-    `  ${filename}: шар ${layerWidth}px → ${prepared.width}px (оригінал ${prepared.sourceWidth}px)` +
-      (prepared.sourceWidth < layerWidth * 2 ? ' ⚠ оригінал менший за x2' : ''),
+    `  ${filename}: layer ${layerWidth}px → ${prepared.width}px (original ${prepared.sourceWidth}px)` +
+      (prepared.sourceWidth < layerWidth * 2 ? ' ⚠ original is smaller than x2' : ''),
   );
   return {
     _type: 'image',

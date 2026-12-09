@@ -9,19 +9,19 @@ import { hero } from './sections/hero';
 import { slavsko } from './sections/slavsko';
 
 export const schemaTypes = [
-  // Документи
+  // Documents
   homePage,
   settings,
-  // Секції
+  // Sections
   hero,
   slavsko,
   cta,
-  // Об'єкти
+  // Objects
   button,
   navItem,
   mapPoint,
   seo,
 ];
 
-/** Документи-одинаки: існують в одному екземплярі, їх не можна створити ще раз чи видалити */
+/** Singleton documents: exist in a single instance, can't be created again or deleted */
 export const singletonTypes = new Set(['homePage', 'settings']);

@@ -1,8 +1,8 @@
-// Відправка форм у Netlify Forms. Слухає подію submit, яку forms.js генерує після успішної валідації.
-// Форма в розмітці: <form name="contact" data-netlify="true" data-functional-form data-form-name="Contact form">
+// Submits forms to Netlify Forms. Listens to the submit event that forms.js dispatches after successful validation.
+// Form markup: <form name="contact" data-netlify="true" data-functional-form data-form-name="Contact form">
 //   + <input type="hidden" name="form-name" value="contact" />
-// Успіх → форма ховається, показується [data-form-success]; помилка → показується [data-form-fail].
-// Заявки за замовчуванням приходять на пошту (налаштовується в Netlify → Forms → Notifications).
+// Success → the form is hidden, [data-form-success] is shown; error → [data-form-fail] is shown.
+// Submissions arrive by email by default (set in Netlify → Forms → Notifications).
 
 async function sendForm(form) {
   const body = new URLSearchParams(new FormData(form));
@@ -25,7 +25,7 @@ export function initFormSubmit() {
       try {
         await sendForm(form);
         form.reset();
-        // forms.js скине кнопку, коли побачить, що форму сховано
+        // forms.js resets the button once it sees the form is hidden
         form.style.display = 'none';
         if (success) success.style.display = 'block';
       } catch {

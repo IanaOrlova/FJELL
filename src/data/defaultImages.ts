@@ -1,5 +1,5 @@
-// Фото за замовчуванням (з макета Figma): показуються, якщо в Sanity фото не завантажене.
-// Оптимізує astro:assets (avif + webp, srcset). Підготовлені за правилами figma-images: x2 від шару, не більше оригіналу.
+// Default photos (from the Figma design): shown if no photo is uploaded in Sanity.
+// Optimized by astro:assets (avif + webp, srcset). Prepared per the figma-images rules: x2 of the layer, no larger than the original.
 import cta from '../assets/images/defaults/cta.jpg';
 import hero from '../assets/images/defaults/hero.jpg';
 import slavskoBackground from '../assets/images/defaults/slavsko-bg.jpg';

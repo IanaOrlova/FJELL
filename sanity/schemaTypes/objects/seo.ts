@@ -1,6 +1,6 @@
 import { defineField, defineType } from 'sanity';
 
-/** SEO сторінки. Порожні поля беруться з «Налаштувань сайту» */
+/** Page SEO. Empty fields fall back to Site settings */
 export const seo = defineType({
   name: 'seo',
   title: 'SEO',

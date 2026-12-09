@@ -1,8 +1,8 @@
-/* Службові класи семантичних токенів: властивість-розмір
-   ЗГЕНЕРОВАНО з design/figma-variables.json (node scripts/build-tokens.mjs). Не редагувати вручну. */
+/* Semantic token utilities: property-size
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
 
 @layer utilities {
-  /* Відступ між елементами */
+  /* Gap between elements */
   .gap-tiny {
     gap: var(--gap-tiny);
   }
@@ -31,7 +31,7 @@
     gap: var(--gap-4xl);
   }
 
-  /* Вертикальні відступи секції */
+  /* Section vertical padding */
   .padding-sm {
     padding-block: var(--section-padding-sm);
   }
@@ -42,7 +42,7 @@
     padding-block: var(--section-padding-lg);
   }
 
-  /* Радіуси */
+  /* Radii */
   .border-radius-xs {
     border-radius: var(--border-radius-xs);
   }
@@ -62,7 +62,7 @@
     border-radius: var(--border-radius-full);
   }
 
-  /* Товщина бордера */
+  /* Border width */
   .border-width-sm {
     border-width: var(--border-width-sm);
   }
@@ -73,7 +73,7 @@
     border-width: var(--border-width-lg);
   }
 
-  /* Розмір іконки */
+  /* Icon size */
   .icon-tiny {
     width: var(--icon-height-tiny);
     height: var(--icon-height-tiny);
@@ -91,7 +91,7 @@
     height: var(--icon-height-lg);
   }
 
-  /* Колір тексту */
+  /* Text color */
   .text-default-primary {
     color: var(--text-default-primary);
   }

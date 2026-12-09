@@ -1,55 +1,56 @@
 ---
 name: release-check
-description: Фінальна перевірка сайту перед здачею клієнту або релізом — увесь чек-лист, скриншоти на 8 ширинах, валідація HTML, посилання, Lighthouse, невикористані стилі. Використовувати, коли користувач каже «перевір перед здачею», «release check», «готово до релізу», або після ревʼю субагентом reviewer.
+description: Final site check before handing over to the client or releasing — the full checklist, screenshots at 8 widths, HTML validation, links, Lighthouse, unused styles. Use when the user says "check before handover", "release check", "ready to release", or after a review by the reviewer subagent.
 ---
 
-# Перевірка перед здачею
+# Pre-handover check
 
-Нічого не виправляй по ходу: спершу збери повний звіт, потім погодь із користувачем, що виправляти.
+Don't fix anything along the way: first collect the full report, then agree with the user on what to fix.
 
-## 1. Збірка
-- `npx astro check` і `npm run build` — без помилок і попереджень.
-- `npm run preview` — далі перевіряємо зібраний сайт, а не dev.
+## 1. Build
+- `npx astro check` and `npm run build` — no errors or warnings.
+- `npm run preview` — from here on check the built site, not dev.
 
-## 2. Автоматичні перевірки
-| Перевірка | Як |
+## 2. Automated checks
+| Check | How |
 |---|---|
-| Валідність HTML | `npx html-validate "dist/**/*.html"` |
-| Помилки CSS | `npx stylelint "dist/**/*.css"` (базові правила) або W3C CSS validator для ключових сторінок |
-| CSS-шари | у `dist/index.html` оголошення `@layer tokens, reset, base, vendor, typography, components, utilities` стоїть першим у `<head>`; `!important` лише в reduced-motion і autofill |
-| Посилання | обхід `dist/`: у кожного `<a>` є `href`, внутрішні ведуть на наявні сторінки, якорі — на наявні `id`; у зовнішніх стоїть `rel="nofollow noreferrer noopener"` |
-| Картинки | у всіх `<img>` є `alt`, `width`, `height`; `fetchpriority="high"` лише в hero |
-| Консоль | Playwright відкриває кожну сторінку: у консолі немає error, warning, log |
-| Lighthouse | `npx lighthouse <url> --preset=desktop` і mobile для головної та 1–2 типових сторінок: Performance, Accessibility, Best Practices, SEO |
-| Невикористане | класи з `global.css`, яких немає в `dist/**/*.html`; компоненти й скрипти, які ніде не імпортуються |
-| SEO-файли | `sitemap-index.xml` є й містить усі сторінки; `robots.txt` закриває `/admin`; `_redirects` зібраний із Sanity; `noindex` на превʼю |
-| Мета | у кожної сторінки унікальні `<title>` і `description`, є `og:image`, `lang`, favicon |
+| HTML validity | `npx html-validate "dist/**/*.html"` |
+| CSS errors | `npx stylelint "dist/**/*.css"` (basic rules) or the W3C CSS validator for key pages |
+| CSS layers | in `dist/index.html` the `@layer tokens, reset, base, vendor, typography, components, utilities` declaration comes first in `<head>`; `!important` only in reduced-motion and autofill |
+| Links | walk `dist/`: every `<a>` has an `href`, internal ones lead to existing pages, anchors to existing `id`s; external ones have `rel="nofollow noreferrer noopener"` |
+| Images | every `<img>` has `alt`, `width`, `height`; `fetchpriority="high"` only in the hero |
+| Console | Playwright opens every page: no error, warning or log in the console |
+| Lighthouse | `npx lighthouse <url> --preset=desktop` and mobile for the home page and 1–2 typical pages: Performance, Accessibility, Best Practices, SEO |
+| Unused | classes from `global.css` missing in `dist/**/*.html`; components and scripts imported nowhere |
+| SEO files | `sitemap-index.xml` exists and lists all pages; `robots.txt` disallows `/admin`; `_redirects` built from Sanity; `noindex` on previews |
+| Meta | every page has a unique `<title>` and `description`, `og:image`, `lang`, favicon |
+| Languages | code comments in English; Studio labels and site content in the project's language |
 
-## 3. Скриншоти
-Playwright, повна сторінка, ширини **2560 / 1920 / 1536 / 1440 / 1366 / 1024 / 834 / 390** → `.cache/release-screens/<page>/<width>.png`.
-Переглянь їх сам: горизонтальний скрол, елементи, що вилазять, накладання, обрізаний текст, порожні місця на 2560 (контейнер по центру), дивні переноси.
+## 3. Screenshots
+Playwright, full page, widths **2560 / 1920 / 1536 / 1440 / 1366 / 1024 / 834 / 390** → `.cache/release-screens/<page>/<width>.png`.
+Review them yourself: horizontal scroll, overflowing elements, overlaps, clipped text, empty space at 2560 (container centered), odd line breaks.
 
-## 4. Ручний чек-лист (перевір у коді й у браузері)
-- [ ] Мобільне меню: відкривається, скрол блокується без стрибка, закривається по посиланню й під час повороту.
-- [ ] Модалки на `<dialog>`: Esc, клік по фону, повернення фокусу; у landscape контент прокручується.
-- [ ] Форми: валідація (спершу «порожнє», потім формат email, своя помилка під кожним полем), телефон (лише цифри й +), loading, success, fail, лист приходить (Netlify Forms).
-- [ ] Якорі зупиняються біля верху секції з урахуванням шапки.
-- [ ] Слайдери: disabled-стрілки на краях.
-- [ ] Відео вантажаться лише по кліку, при відкритті модалки або біля вʼюпорту.
-- [ ] Стани: hover / pressed / focus-visible у всіх інтерактивних елементів; empty у CMS-списків.
-- [ ] Пагінація й хлібні крихти — за `rules/sanity.md`.
-- [ ] 404 зверстана, favicon і OG image на місці.
-- [ ] Рік у футері актуальний.
-- [ ] Sanity Studio: усі поля зрозумілі (`title` + `description`), обовʼязкові позначені, превʼю працюють, поля заповнені контентом.
+## 4. Manual checklist (check in code and in the browser)
+- [ ] Mobile menu: opens, scroll locks without a jump, closes on a link and on rotation.
+- [ ] `<dialog>` modals: Esc, backdrop click, focus return; content scrolls in landscape.
+- [ ] Forms: validation ("empty" first, then email format, a separate error under each field), phone (digits and + only), loading, success, fail, the email arrives (Netlify Forms).
+- [ ] Anchors stop at the top of the section, accounting for the header.
+- [ ] Sliders: disabled arrows at the ends.
+- [ ] Videos load only on click, on modal open or near the viewport.
+- [ ] States: hover / pressed / focus-visible on all interactive elements; empty states in CMS lists.
+- [ ] Pagination and breadcrumbs — per `rules/sanity.md`.
+- [ ] 404 is built, favicon and OG image are in place.
+- [ ] The footer year is current.
+- [ ] Sanity Studio: all fields are clear (`title` + `description`), required ones are marked, previews work, fields are filled with content.
 
-## 5. Звіт
-Звіт російською (мовою спілкування з користувачем):
+## 5. Report
+Write the report in Russian (the language used with the user):
 ```
 ## Release check — <дата>
-🔴 Блокує здачу: …
-🟡 Бажано виправити: …
-⚪ Дрібниці: …
+🔴 Блокирует сдачу: …
+🟡 Желательно исправить: …
+⚪ Мелочи: …
 Lighthouse (mobile / desktop): Perf 94/99, A11y 100/100, BP 100/100, SEO 100/100
-Скриншоти: .cache/release-screens/
-Після публікації (робить користувач): додати sitemap у Google Search Console.
+Скриншоты: .cache/release-screens/
+После публикации (делает пользователь): добавить sitemap в Google Search Console.
 ```

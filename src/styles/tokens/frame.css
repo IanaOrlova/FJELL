@@ -1,5 +1,5 @@
-/* Figma adaptive: ширини контейнера по колонках (12 / 6 / 2). --reference, --max, --min — у src/styles/fluid.css
-   ЗГЕНЕРОВАНО з design/figma-variables.json (node scripts/build-tokens.mjs). Не редагувати вручну. */
+/* Figma adaptive: container widths by columns (12 / 6 / 2). --reference, --max, --min live in src/styles/fluid.css
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
 
 @layer tokens {
   :root {

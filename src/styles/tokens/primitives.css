@@ -1,9 +1,9 @@
-/* Primitives: базові кольори (у верстці напряму не використовуємо — лише через theme.css), шрифти, ефекти
-   ЗГЕНЕРОВАНО з design/figma-variables.json (node scripts/build-tokens.mjs). Не редагувати вручну. */
+/* Primitives: base colors (never used directly in layout — only via theme.css), fonts, effects
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
 
 @layer tokens {
   :root {
-    /* Кольори */
+    /* Colors */
     --base-white: #ffffff;
     --base-white-20a: #ffffff33;
     --base-white-80a: #ffffffcc;
@@ -60,11 +60,11 @@
     --positive-800: #166534;
     --positive-900: #14532d;
 
-    /* Шрифти */
+    /* Fonts */
     --font-primary: 'Geist', system-ui, sans-serif;
     --font-secondary: 'Roboto Mono', ui-monospace, monospace;
 
-    /* Ефекти */
+    /* Effects */
     --img-shadow: 0 0 calc(20 / 16 * 1rem * var(--fluid-scale)) 0 #00000033;
   }
 }

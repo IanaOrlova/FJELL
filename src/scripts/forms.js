@@ -1,19 +1,19 @@
-// Валідація форм. Логіка перенесена з Webflow (_source/base.js) без змін,
-// змінено лише селектори: усе шукаємо за data-атрибутами (див. .claude/rules/scripts.md).
+// Form validation. The logic is ported from Webflow (_source/base.js) unchanged,
+// only the selectors changed: everything is found by data attributes (see .claude/rules/scripts.md).
 //
-// Розмітка:
+// Markup:
 //   <form data-functional-form data-form-name="Footer form">
 //     <input id="email" type="email" name="email" data-form-required />
 //     <div data-form-error data-form-error-for="email"
-//          data-error-empty="Введіть email" data-error-invalid="Вкажіть коректний email">Введіть email</div>
-//     <button data-submit-button="true" data-waiting-text="Надсилання…"><span>Надіслати</span></button>
+//          data-error-empty="Enter email" data-error-invalid="Enter a valid email">Enter email</div>
+//     <button data-submit-button="true" data-waiting-text="Sending…"><span>Send</span></button>
 //   </form>
-//   <div data-form-fail>…</div>  (поруч із формою, в тому ж батьківському елементі)
+//   <div data-form-fail>…</div>  (next to the form, in the same parent element)
 
 let errorIdCounter = 0;
 
 export function initializeForm(form) {
-  // Ховаємо всі повідомлення про помилки та знімаємо стан помилки
+  // Hide all error messages and clear the error state
   form.querySelectorAll('[data-form-error]').forEach((el) => (el.style.display = 'none'));
   form.querySelectorAll('[data-state="error"]').forEach((el) => {
     el.classList.remove('error');
@@ -22,7 +22,7 @@ export function initializeForm(form) {
 
   let hasFormErrors = false;
 
-  // Елемент помилки поля: спочатку за прив'язкою data-form-error-for, інакше — сусід у тому ж батьківському елементі
+  // Field error element: first by the data-form-error-for binding, otherwise a sibling in the same parent
   const resolveErrorEl = function (field) {
     const fieldId = field.getAttribute('id');
     if (fieldId) {
@@ -32,8 +32,8 @@ export function initializeForm(form) {
     return field.parentNode.querySelector('[data-form-error]');
   };
 
-  // kind: 'empty' — поле порожнє, 'invalid' — заповнене з помилкою (email).
-  // Якщо в елемента помилки є data-error-empty / data-error-invalid, підставляємо відповідний текст.
+  // kind: 'empty' — the field is empty, 'invalid' — filled incorrectly (email).
+  // If the error element has data-error-empty / data-error-invalid, use the matching text.
   const fieldError = function (visualEl, controls, errorEl, kind) {
     if (errorEl) {
       const message = kind && errorEl.getAttribute('data-error-' + kind);
@@ -42,7 +42,7 @@ export function initializeForm(form) {
       errorEl.setAttribute('role', 'alert');
       if (!errorEl.id) errorEl.id = 'form-error-' + ++errorIdCounter;
     }
-    // Клас error — лише для стилів, data-state — для пошуку скриптом
+    // The error class is for styling only, data-state is for the script to find fields
     visualEl.classList.add('error');
     visualEl.setAttribute('data-state', 'error');
     (controls || []).forEach((control) => {
@@ -52,7 +52,7 @@ export function initializeForm(form) {
     hasFormErrors = true;
   };
 
-  // Телефон: лише цифри та +
+  // Phone: digits and + only
   form.querySelectorAll('input[type="tel"]').forEach((phoneInput) => {
     phoneInput.addEventListener('input', (e) => {
       e.target.value = e.target.value.replace(/[^0-9+]/g, '');
@@ -81,7 +81,7 @@ export function initializeForm(form) {
     if (buttonTextEl) buttonTextEl.textContent = loadingText;
   };
 
-  // Кнопка повертається до звичайного стану, коли форму сховано (успіх) або показано помилку відправки
+  // The button returns to normal when the form is hidden (success) or the submit error is shown
   const observer = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
       if (mutation.attributeName === 'style') {
@@ -117,10 +117,10 @@ export function initializeForm(form) {
         const isChecked = Array.from(radioGroup).some((radio) => radio.checked);
         if (!isChecked) fieldError(field, radioGroup, errorEl);
       } else if (field.value.trim().length === 0) {
-        // Спочатку перевіряємо, чи поле взагалі заповнене
+        // First check whether the field is filled at all
         fieldError(field, [field], errorEl, 'empty');
       } else if (field.getAttribute('type') === 'email' && !isValidEmail(field.value)) {
-        // І лише потім — коректність email
+        // Only then — whether the email is valid
         fieldError(field, [field], errorEl, 'invalid');
       }
     });
@@ -181,7 +181,7 @@ export function initializeForm(form) {
   });
 }
 
-/** Ініціалізує всі форми на сторінці */
+/** Initializes all forms on the page */
 export function initForms() {
   document.querySelectorAll('form[data-functional-form]').forEach((form) => {
     initializeForm(form);

@@ -1,6 +1,6 @@
 import { defineField, defineType } from 'sanity';
 
-/** Точка на карті секції «Славсько». Положення та іконка точки фіксовані в макеті */
+/** A point on the Slavsko section map. The point's position and icon are fixed in the design */
 export const mapPoint = defineType({
   name: 'mapPoint',
   title: 'Точка на карті',

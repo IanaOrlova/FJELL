@@ -1,14 +1,14 @@
-// Посилання на картинки через CDN Sanity (формат, ширина, crop і hotspot)
+// Image URLs via the Sanity CDN (format, width, crop and hotspot)
 import { createImageUrlBuilder } from '@sanity/image-url';
 import { sanityClient } from 'sanity:client';
 import type { SanityImageData } from './types';
 
 const builder = createImageUrlBuilder(sanityClient);
 
-/** Ширини для srcset; більше за 2560 не віддаємо */
+/** srcset widths; nothing larger than 2560 */
 const WIDTHS = [320, 480, 640, 768, 1024, 1280, 1536, 1920, 2560];
 
-/** Розміри картинки з урахуванням crop, який клієнт задав у Studio */
+/** Image size taking into account the crop the client set in Studio */
 export function imageSize(image: SanityImageData) {
   const dims = image.asset?.metadata?.dimensions;
   if (!dims) return { width: undefined, height: undefined };
@@ -20,8 +20,8 @@ export function imageSize(image: SanityImageData) {
 }
 
 /**
- * srcset: ширини не більші за оригінал. auto=format — CDN сам віддає avif, webp або jpg
- * залежно від того, що підтримує браузер (заміна <picture> з кількома source).
+ * srcset: widths no larger than the original. auto=format — the CDN serves avif, webp or jpg
+ * depending on browser support (replaces <picture> with several sources).
  */
 export function imageSrcset(image: SanityImageData) {
   const { width = 2560 } = imageSize(image);
@@ -30,12 +30,12 @@ export function imageSrcset(image: SanityImageData) {
   return widths.map((w) => `${builder.image(image).width(w).auto('format').quality(80).url()} ${w}w`).join(', ');
 }
 
-/** Звичайне посилання (src, og:image) */
+/** A plain URL (src, og:image) */
 export function imageUrl(image: SanityImageData, width = 1600) {
   return builder.image(image).width(width).format('jpg').quality(80).url();
 }
 
-/** object-position з hotspot, щоб точка фокуса лишалася в кадрі при object-fit: cover */
+/** object-position from the hotspot, so the focal point stays in frame with object-fit: cover */
 export function imagePosition(image: SanityImageData) {
   if (!image.hotspot) return undefined;
   const crop = image.crop ?? { top: 0, bottom: 0, left: 0, right: 0 };

@@ -1,24 +1,24 @@
-# Зависимости и сборка
+# Dependencies and build
 node_modules/
 dist/
 .astro/
 .netlify/
 
-# Секреты — только .env.example в репозитории
+# Secrets — only .env.example is in the repository
 .env
 .env.*
 !.env.example
 
-# Кэш и временные файлы
+# Cache and temporary files
 .cache/
 .claude/.build-gate-stamp
 .claude/settings.local.json
 
-# Системное
+# System
 .DS_Store
 Thumbs.db
 *.log
 
-# Тяжёлі вихідники з Figma (лишаються локально): PNG-оригінали та скриншоти макета
+# Heavy Figma sources (kept locally): original PNGs and design screenshots
 design/assets/**/*.png
 design/frames/

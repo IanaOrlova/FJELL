@@ -1,7 +1,7 @@
-// Скриншоти для самоперевірки: 1536 / 768 / 390, уся сторінка.
-// Запуск: npm run build && npx astro preview (в іншому терміналі), потім
+// Self-check screenshots: 1536 / 768 / 390, full page.
+// Run: npm run build && npx astro preview (in another terminal), then
 //         node scripts/screenshots.mjs [url] [--motion]
-// Без --motion анімації вимкнені (prefers-reduced-motion), щоб карта була в кінцевому стані.
+// Without --motion animations are off (prefers-reduced-motion), so the map is in its final state.
 import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
@@ -21,7 +21,7 @@ for (const [name, width] of Object.entries(widths)) {
   });
   const page = await context.newPage();
   await page.goto(url, { waitUntil: 'networkidle' });
-  // Прокручуємо сторінку, щоб підвантажились lazy-картинки
+  // Scroll the page so lazy images load
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 600) {
       window.scrollTo(0, y);

@@ -1,6 +1,6 @@
 import type { StructureResolver } from 'sanity/structure';
 
-/** Меню Studio для клієнта: лише головна сторінка й налаштування */
+/** Studio menu for the client: only the home page and settings */
 export const structure: StructureResolver = (S) =>
   S.list()
     .title('Контент')
