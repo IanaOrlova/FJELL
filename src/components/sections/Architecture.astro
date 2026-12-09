@@ -55,22 +55,25 @@ const slideItems =
 
   {slideItems.length > 0 && (
     <div class="architecture_slider" data-grow-slider aria-roledescription="carousel" aria-label="Фото архітектури">
-      {slideItems.map((slide, i) => (
-        <div
-          class="architecture_slide"
-          data-slide
-          data-state={i === 0 ? 'active' : undefined}
-          aria-hidden={i === 0 ? undefined : 'true'}
-          aria-roledescription="slide"
-        >
-          <SanityImage
-            image={slide.image}
-            fallback={slide.fallback}
-            sizes="(max-width: 991px) 100vw, 50vw"
-            class="architecture_slide-image"
-          />
-        </div>
-      ))}
+      {/* Slides are a list; the arrows stay outside it (a <ul> holds only <li>) */}
+      <ul>
+        {slideItems.map((slide, i) => (
+          <li
+            class="architecture_slide"
+            data-slide
+            data-state={i === 0 ? 'active' : undefined}
+            aria-hidden={i === 0 ? undefined : 'true'}
+            aria-roledescription="slide"
+          >
+            <SanityImage
+              image={slide.image}
+              fallback={slide.fallback}
+              sizes="(max-width: 991px) 100vw, 50vw"
+              class="architecture_slide-image"
+            />
+          </li>
+        ))}
+      </ul>
       {slideItems.length > 1 && (
         <>
           <button type="button" class="architecture_arrow --is--prev" data-slider-prev aria-label="Попереднє фото">
