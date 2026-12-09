@@ -32,6 +32,11 @@ Astro.locals.imageIndex = 0;
 
 const metaTitle = seo.metaTitle || (settings.siteTitle ? `${title} — ${settings.siteTitle}` : title);
 const description = seo.metaDescription || settings.metaDescription || '';
+// Test stage: the whole site is hidden from search results, links are still followed.
+// Set to false when the site goes live.
+const SITE_NOINDEX = true;
+const noindex = SITE_NOINDEX || seo.noindex;
+
 const siteName = settings.siteTitle || title;
 // Share image: the page's own → the site default → the home page hero photo
 const ogSource = [seo.ogImage, settings.ogImage, settings.heroImage].find((image) => image?.asset);
@@ -75,7 +80,7 @@ const jsonLd = {
     <title>{metaTitle}</title>
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
-    {seo.noindex && <meta name="robots" content="noindex, nofollow" />}
+    {noindex && <meta name="robots" content="noindex, follow" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
