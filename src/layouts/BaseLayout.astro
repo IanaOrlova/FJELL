@@ -9,6 +9,7 @@ import fluidScript from '../scripts/fluid.js?raw';
 // Font of the first-screen heading — preloaded
 import geistMediumCyrillic from '@fontsource/geist/files/geist-cyrillic-500-normal.woff2?url';
 import Header from '../components/blocks/Header.astro';
+import Footer from '../components/blocks/Footer.astro';
 import { imageUrl } from '../lib/sanity/image';
 import { getSettings } from '../lib/sanity/queries';
 import { defaultSettings, withDefaults } from '../data/defaults';
@@ -66,6 +67,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <main>
         <slot />
       </main>
+      <Footer settings={settings} />
     </div>
 
     <script>

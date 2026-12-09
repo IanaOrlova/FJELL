@@ -15,6 +15,23 @@ export const defaultSettings = {
     { label: 'Хід будівництва', href: '#construction' },
   ],
   menuButton: { text: 'Залишити заявку', href: '#request' },
+  address: 'Львівська область, селище Славсько, провулок Устияновича, 32',
+  phone: '+38 000 00 00',
+  email: 'hello@fjell.com',
+  footerNav: [
+    { label: 'Про проєкт', href: '#about' },
+    { label: 'Цифри', href: '#numbers' },
+    { label: 'Для кого', href: '#audience' },
+    { label: 'Локація', href: '#location' },
+    { label: 'Юніти', href: '#units' },
+    { label: 'Для інвесторів', href: '#investors' },
+    { label: 'Девелопер', href: '#developer' },
+    { label: 'Хід будівництва', href: '#construction' },
+  ],
+  // Placeholders until the client sends real profiles (agreed with the user)
+  facebook: 'https://facebook.com',
+  instagram: 'https://instagram.com',
+  youtube: 'https://youtube.com',
   siteTitle: 'FJELL Mountain Resort',
   metaDescription:
     'FJELL Mountain Resort — бутиковий апарт-комплекс і котеджі у Славсько для відпочинку, відновлення та інвестицій у Карпатах.',

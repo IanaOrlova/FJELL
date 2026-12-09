@@ -49,14 +49,31 @@ const exists = async (id) => Boolean(await client.getDocument(id));
 const button = (data) => ({ _type: 'button', ...data });
 const point = (data) => ({ _type: 'mapPoint', ...data });
 
+const navItems = (list) => list.map((item) => ({ _type: 'navItem', _key: key(), ...item }));
+
+// Fields added to settings after the first seed: filled only where still empty
+const settingsExtras = () => ({
+  address: defaultSettings.address,
+  phone: defaultSettings.phone,
+  email: defaultSettings.email,
+  footerNav: navItems(defaultSettings.footerNav),
+  facebook: defaultSettings.facebook,
+  instagram: defaultSettings.instagram,
+  youtube: defaultSettings.youtube,
+});
+
 async function seedSettings() {
-  if (!force && (await exists('settings'))) return console.log('settings: already exists, skipping');
+  if (!force && (await exists('settings'))) {
+    await client.patch('settings').setIfMissing(settingsExtras()).commit();
+    return console.log('settings: exists, missing fields filled');
+  }
   await client.createOrReplace({
     _id: 'settings',
     _type: 'settings',
     ...defaultSettings,
     nav: defaultSettings.nav.map((item) => ({ _type: 'navItem', _key: key(), ...item })),
     menuButton: button(defaultSettings.menuButton),
+    ...settingsExtras(),
   });
   console.log('settings: done');
 }

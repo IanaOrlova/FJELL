@@ -31,6 +31,13 @@ const homePageQuery = /* groq */ `*[_id == "homePage"][0]{
 const settingsQuery = /* groq */ `*[_id == "settings"][0]{
   nav[]{ label, href },
   menuButton,
+  address,
+  phone,
+  email,
+  footerNav[]{ label, href },
+  facebook,
+  instagram,
+  youtube,
   siteTitle,
   metaDescription,
   ogImage${image}

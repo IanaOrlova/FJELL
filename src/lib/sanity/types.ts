@@ -254,6 +254,13 @@ export interface HomePageData {
 export interface SettingsData {
   nav?: NavItemData[];
   menuButton?: ButtonData;
+  address?: string;
+  phone?: string;
+  email?: string;
+  footerNav?: NavItemData[];
+  facebook?: string;
+  instagram?: string;
+  youtube?: string;
   siteTitle?: string;
   metaDescription?: string;
   ogImage?: SanityImageData;

@@ -1,12 +1,13 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
-/** Site settings (a single document): menu, default SEO */
+/** Site settings (a single document): menu, footer and contacts, default SEO */
 export const settings = defineType({
   name: 'settings',
   title: 'Налаштування сайту',
   type: 'document',
   groups: [
     { name: 'menu', title: 'Меню', default: true },
+    { name: 'footer', title: 'Контакти та футер' },
     { name: 'seo', title: 'SEO за замовчуванням' },
   ],
   fields: [
@@ -26,6 +27,61 @@ export const settings = defineType({
       description: 'Кнопка внизу відкритого меню на планшеті й телефоні.',
       type: 'button',
       group: 'menu',
+    }),
+    defineField({
+      name: 'address',
+      title: 'Адреса',
+      description: 'Під логотипом у футері. До 80 символів.',
+      type: 'text',
+      rows: 2,
+      group: 'footer',
+      validation: (rule) => rule.max(100),
+    }),
+    defineField({
+      name: 'phone',
+      title: 'Телефон',
+      description: 'У футері, натискання відкриває дзвінок. Формат «+38 000 000 00 00».',
+      type: 'string',
+      group: 'footer',
+      validation: (rule) => rule.max(25),
+    }),
+    defineField({
+      name: 'email',
+      title: 'Email',
+      description: 'У футері, натискання відкриває поштову програму.',
+      type: 'string',
+      group: 'footer',
+      validation: (rule) => rule.email().error('Перевірте адресу email'),
+    }),
+    defineField({
+      name: 'footerNav',
+      title: 'Меню у футері',
+      description: 'Посилання у футері (два стовпчики). Окремо від меню в шапці. Перетягуйте, щоб змінити порядок. Рекомендуємо парну кількість — до 10.',
+      type: 'array',
+      of: [defineArrayMember({ type: 'navItem' })],
+      group: 'footer',
+      validation: (rule) => rule.max(12),
+    }),
+    defineField({
+      name: 'facebook',
+      title: 'Facebook',
+      description: 'Повне посилання на сторінку. Якщо порожнє — іконка не показується.',
+      type: 'url',
+      group: 'footer',
+    }),
+    defineField({
+      name: 'instagram',
+      title: 'Instagram',
+      description: 'Повне посилання на профіль. Якщо порожнє — іконка не показується.',
+      type: 'url',
+      group: 'footer',
+    }),
+    defineField({
+      name: 'youtube',
+      title: 'YouTube',
+      description: 'Повне посилання на канал. Якщо порожнє — іконка не показується.',
+      type: 'url',
+      group: 'footer',
     }),
     defineField({
       name: 'siteTitle',
