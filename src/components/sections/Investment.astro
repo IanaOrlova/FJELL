@@ -62,8 +62,9 @@ const hasManagementTitle = managementLines.some(Boolean);
       sizes="(max-width: 479px) 207vw, (max-width: 991px) 105vw, 53vw"
       class="investment_fog"
       aria-hidden="true"
+      data-parallax
     />
-    <StaticImage src={fog} alt="" sizes="53vw" class="investment_fog --is--second" aria-hidden="true" />
+    <StaticImage src={fog} alt="" sizes="53vw" class="investment_fog --is--second" aria-hidden="true" data-parallax />
 
     {/* 1. Investors */}
     <div class="investment_row" id="investors">
@@ -186,6 +187,9 @@ const hasManagementTitle = managementLines.some(Boolean);
       object-fit: cover;
       opacity: 0.32;
       pointer-events: none;
+      /* Scroll parallax, desktop only (global.css → [data-parallax]) */
+      --parallax-x: var(--size-60);
+      --parallax-y: var(--size-20);
     }
 
     .investment_fog.--is--second {
@@ -195,6 +199,8 @@ const hasManagementTitle = managementLines.some(Boolean);
       height: calc(310 / 16 * 1rem * var(--fluid-scale));
       opacity: 0.3;
       transform: scaleX(-1);
+      /* Drifts the opposite way to the first fog */
+      --parallax-x: calc(-60 / 16 * 1rem * var(--fluid-scale));
     }
 
     .investment_row {

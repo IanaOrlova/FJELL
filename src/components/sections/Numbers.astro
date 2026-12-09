@@ -18,7 +18,7 @@ const stats = (data.stats ?? []).filter((stat) => stat.value || stat.label);
 
 <section class:list={['numbers', className]} aria-labelledby={title ? 'numbers-title' : undefined} {...rest}>
   <div class="numbers_inner container">
-    <StaticImage src={fog} alt="" sizes="(max-width: 479px) 231vw, (max-width: 991px) 118vw, 59vw" class="numbers_fog" aria-hidden="true" />
+    <StaticImage src={fog} alt="" sizes="(max-width: 479px) 231vw, (max-width: 991px) 118vw, 59vw" class="numbers_fog" aria-hidden="true" data-parallax />
 
     {(title || text) && (
       <div class="numbers_head">
@@ -47,6 +47,7 @@ const stats = (data.stats ?? []).filter((stat) => stat.value || stat.label);
       fallback={defaultImages.numbers}
       sizes="(max-width: 479px) 48vw, (max-width: 991px) 38vw, 20vw"
       class="numbers_photo"
+      data-parallax
     />
   </div>
 </section>
@@ -80,6 +81,9 @@ const stats = (data.stats ?? []).filter((stat) => stat.value || stat.label);
       opacity: 0.2;
       transform: scaleX(-1);
       pointer-events: none;
+      /* Scroll parallax, desktop only (global.css → [data-parallax]) */
+      --parallax-x: var(--size-60);
+      --parallax-y: var(--size-20);
     }
 
     .numbers_head {
@@ -113,6 +117,17 @@ const stats = (data.stats ?? []).filter((stat) => stat.value || stat.label);
       height: calc(328 / 16 * 1rem * var(--fluid-scale));
       object-fit: cover;
       box-shadow: var(--img-shadow);
+      --parallax-y: var(--size-30);
+    }
+
+    /* The photo sits on the wrapper bottom (overflow: clip): with parallax on, lift it by the drift
+       so it never slides under the edge and gets cut */
+    @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        .numbers_photo {
+          bottom: var(--parallax-y);
+        }
+      }
     }
 
     /* Tablet and mobile: title on top, figures below it, the photo at the right screen edge */
