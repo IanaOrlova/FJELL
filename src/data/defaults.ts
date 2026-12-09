@@ -1,7 +1,7 @@
 // Default content — texts from the Figma design.
 // Shown on the site if the matching Sanity field is empty; scripts/sanity-seed.mjs fills Sanity with it too.
 // Default photos — src/data/defaultImages.ts.
-import type { AboutData, ArchitectureData, AudienceData, CtaData, HeroData, NumbersData, SeasonsData, SettingsData, SlavskoData, UnitsData, WellnessData } from '../lib/sanity/types';
+import type { AboutData, ArchitectureData, AudienceData, CtaData, HeroData, NumbersData, SeasonsData, SettingsData, SlavskoData, TerritoryData, UnitsData, WellnessData } from '../lib/sanity/types';
 
 export const defaultSettings = {
   nav: [
@@ -162,6 +162,16 @@ export const defaultWellness = {
   text: 'Wellness у FJELL — це не окрема послуга, а логіка всього комплексу. Тут важливі світло, матеріали, звук, запахи, вода, тепло й відчуття приватності. Все має працювати на стан спокою та відновлення.',
   features: ['SPA-зона', 'Басейни', 'Камін', 'Wellness-процедури', 'Маршрути для прогулянок', 'Тиша і приватність'],
 } satisfies WellnessData;
+
+export const defaultTerritory = {
+  titleLine1: 'Продумана',
+  titleLine2: 'територія',
+  titleLine3: 'для різних',
+  titleLine4: 'сценаріїв',
+  titleLine5: 'перебування',
+  lead: 'FJELL поєднує проживання, відновлення, гастрономію, активність і сімейний відпочинок в межах одного комплексу.',
+  text: 'Власна інфраструктура робить FJELL не просто місцем для ночівлі, а повноцінною destination-локацією. Гість може приїхати на кілька днів і отримати все необхідне для відпочинку без потреби шукати сервіси за межами комплексу.',
+} satisfies TerritoryData;
 
 export const defaultCta = {
   title: 'Дізнайтесь більше про інвестицію у FJELL',

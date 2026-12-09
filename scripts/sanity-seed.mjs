@@ -16,6 +16,7 @@ import {
   defaultSeasons,
   defaultSettings,
   defaultSlavsko,
+  defaultTerritory,
   defaultUnits,
   defaultWellness,
 } from '../src/data/defaults.ts';
@@ -130,6 +131,7 @@ const sections = {
     }
     return { _type: 'seasons', ...defaultSeasons, cards };
   },
+  territory: async () => ({ _type: 'territory', ...defaultTerritory }),
   wellness: async () => ({
     _type: 'wellness',
     ...defaultWellness,
@@ -185,6 +187,7 @@ async function seedHome() {
     units: await sections.units(),
     seasons: await sections.seasons(),
     wellness: await sections.wellness(),
+    territory: await sections.territory(),
     cta: {
       _type: 'cta',
       ...defaultCta,

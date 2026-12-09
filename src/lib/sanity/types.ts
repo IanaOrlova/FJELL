@@ -149,6 +149,16 @@ export interface WellnessData {
   background?: SanityImageData;
 }
 
+export interface TerritoryData {
+  titleLine1?: string;
+  titleLine2?: string;
+  titleLine3?: string;
+  titleLine4?: string;
+  titleLine5?: string;
+  lead?: string;
+  text?: string;
+}
+
 /** Lead form texts (blocks/LeadForm) */
 export interface LeadFormData {
   namePlaceholder?: string;
@@ -191,6 +201,7 @@ export interface HomePageData {
   units?: UnitsData;
   seasons?: SeasonsData;
   wellness?: WellnessData;
+  territory?: TerritoryData;
   cta?: CtaData;
   seo?: SeoData;
 }

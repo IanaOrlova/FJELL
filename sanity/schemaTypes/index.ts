@@ -12,6 +12,7 @@ import { hero } from './sections/hero';
 import { numbers } from './sections/numbers';
 import { seasons } from './sections/seasons';
 import { slavsko } from './sections/slavsko';
+import { territory } from './sections/territory';
 import { units } from './sections/units';
 import { wellness } from './sections/wellness';
 
@@ -29,6 +30,7 @@ export const schemaTypes = [
   units,
   seasons,
   wellness,
+  territory,
   cta,
   // Objects
   button,

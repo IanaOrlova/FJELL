@@ -20,6 +20,7 @@ const homePageQuery = /* groq */ `*[_id == "homePage"][0]{
   units{ ..., cards[]{ ..., image${image} } },
   seasons{ ..., cards[]{ ..., image${image} } },
   wellness{ ..., background${image} },
+  territory,
   cta{ ..., image${image} },
   seo{ ..., ogImage${image} }
 }`;

@@ -1,0 +1,384 @@
+---
+// "A thought-out territory for different scenarios" section (Figma: section 2132:2330 / tablet 2213:1684 / mobile 2216:1252).
+// Desktop: the master plan fills the section, texts over it. Tablet / mobile: texts on top, the plan below
+// at its desktop size (1536 × 1100 Figma px) — scrolled sideways by swipe, with an animated swipe hint.
+// Only the texts come from Sanity; the plan, its labels and the hint live in code (labels are tied to the image).
+import SwipeIcon from '../../assets/svg/swipe.svg';
+import mapImage from '../../assets/images/territory-map.jpg';
+import StaticImage from '../ui/StaticImage.astro';
+import type { TerritoryData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: TerritoryData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const { lead, text } = data;
+const lines = [data.titleLine1, data.titleLine2, data.titleLine3, data.titleLine4, data.titleLine5];
+const hasTitle = lines.some(Boolean);
+
+// Labels on the plan: top-left corner in Figma px of the 1536 × 1100 plan (the same on every breakpoint)
+const labels = [
+  { x: 540, y: 106, lines: ['Заїзд'] },
+  { x: 707, y: 82, lines: ['Відділ', 'продажу'] },
+  { x: 469, y: 264, lines: ['Тип 1', '74 м²'] },
+  { x: 751, y: 188, lines: ['Тип 2', '65,7 м²'] },
+  { x: 805, y: 289, lines: ['Тип 3', '87 м²'] },
+  { x: 527, y: 392, lines: ['Тип 4', '62,1 м²'] },
+  { x: 354, y: 651, lines: ['Тип 5', 'дуплекси', '47 м²'] },
+  { x: 877, y: 436, lines: ['Дитяча', 'зона'] },
+  { x: 805, y: 613, lines: ['Басейн'] },
+  { x: 586, y: 634, lines: ['Апарт-готель', 'ресторан', 'СПА'] },
+  { x: 1059, y: 540, lines: ['Апарт - готель'] },
+  { x: 1168, y: 700, lines: ['Зона', 'гамаків'] },
+  { x: 1120, y: 786, lines: ['Вогнище'] },
+  { x: 365, y: 865, lines: ['Стежка', 'відчуттів'] },
+  { x: 361, y: 947, lines: ['Дзеркальні', 'скульптури'] },
+];
+// Parking markers ("P" in a circle)
+const parkings = [
+  { x: 628, y: 159 },
+  { x: 768, y: 913 },
+];
+const pos = (x: number, y: number) => `--x: ${x}; --y: ${y};`;
+---
+
+<section class:list={['territory', className]} aria-labelledby={hasTitle ? 'territory-title' : undefined} {...rest}>
+  <div class="territory_inner container">
+    {hasTitle && (
+      <h2 class="title-h2" id="territory-title">
+        {lines.map((line, i) => line && <span class:list={['territory_title-line', `--line--${i + 1}`]}>{line}</span>)}
+      </h2>
+    )}
+    {(lead || text) && (
+      <div class="territory_texts">
+        {lead && <p class="title-h5">{lead}</p>}
+        {text && <p class="body-md">{text}</p>}
+      </div>
+    )}
+  </div>
+
+  <div class="territory_plan">
+    {/* Dark theme: the background beyond the plan image on very wide screens */}
+    <div class="territory_viewport scrollbar--hidden" data-territory-viewport data-theme="dark">
+      <div class="territory_map">
+        <StaticImage
+          src={mapImage}
+          alt="Генеральний план комплексу FJELL: котеджі, апарт-готель, басейн, паркінги та зони відпочинку"
+          sizes="(max-width: 479px) 394vw, (max-width: 991px) 200vw, 128vw"
+          class="territory_map-image"
+        />
+        <ul class="territory_labels body-sm-caps text-always-white" role="list">
+          {labels.map((label) => (
+            <li class="territory_label" style={pos(label.x, label.y)}>
+              {label.lines.map((line) => (
+                <span class="territory_label-line">{line}</span>
+              ))}
+            </li>
+          ))}
+        </ul>
+        {parkings.map((p) => (
+          <span class="territory_parking body-md" style={pos(p.x, p.y)} aria-label="Паркінг">
+            P
+          </span>
+        ))}
+        <span class="territory_entry" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    {/* Swipe hint (tablet / mobile): hidden after the first swipe */}
+    <div class="territory_swipe" data-territory-swipe aria-hidden="true">
+      <SwipeIcon />
+    </div>
+  </div>
+</section>
+
+<script>
+  // Master plan on tablet / mobile: a horizontal scroll container.
+  // 1. Start position as in the design — shifted left of center (311 / 319 Figma px of the 1536 plan).
+  // 2. The swipe hint fades out after the user's first swipe (the start position set here doesn't count).
+  const START = { tablet: 311 / 1536, mobile: 319 / 1536 };
+
+  document.querySelectorAll<HTMLElement>('[data-territory-viewport]').forEach((viewport) => {
+    const hint = viewport.parentElement?.querySelector<HTMLElement>('[data-territory-swipe]');
+    const scrollable = () => viewport.scrollWidth > viewport.clientWidth + 1;
+
+    // Desktop: the plan fits the section, nothing to scroll
+    if (window.matchMedia('(max-width: 991px)').matches && scrollable()) {
+      const ratio = window.matchMedia('(max-width: 479px)').matches ? START.mobile : START.tablet;
+      viewport.scrollLeft = viewport.scrollWidth * ratio;
+    }
+
+    // Only scrolls started by the user hide the hint
+    let userScroll = false;
+    const markUser = () => (userScroll = true);
+    viewport.addEventListener('pointerdown', markUser, { passive: true });
+    viewport.addEventListener('touchstart', markUser, { passive: true });
+    viewport.addEventListener('wheel', markUser, { passive: true });
+
+    const onScroll = () => {
+      if (!userScroll || !hint) return;
+      hint.dataset.state = 'hidden';
+      viewport.removeEventListener('scroll', onScroll);
+    };
+    viewport.addEventListener('scroll', onScroll, { passive: true });
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    /* Desktop: the plan sets the section height (full screen width), texts lie over it in the same grid cell */
+    .territory {
+      display: grid;
+      background-color: var(--bg-section);
+      color: var(--text-always-white);
+    }
+
+    .territory_inner,
+    .territory_plan {
+      grid-area: 1 / 1;
+    }
+
+    /* Texts stay in the container (as in every section); the plan under them stretches to the screen width */
+    .territory_inner {
+      position: relative;
+      z-index: 1;
+      align-self: start;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding-top: var(--size-100);
+      pointer-events: none;
+    }
+
+    .territory_inner > * {
+      pointer-events: auto;
+    }
+
+    .territory_title-line {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .territory_title-line.--line--2 {
+      padding-left: calc(50 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .territory_title-line.--line--3,
+    .territory_title-line.--line--5 {
+      padding-left: calc(25 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .territory_texts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+      width: var(--container-width-4col);
+      margin-top: calc(-9 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .territory_plan {
+      position: relative;
+      min-width: 0;
+    }
+
+    .territory_viewport {
+      overflow: hidden;
+      background-color: var(--bg-section);
+    }
+
+    /* The plan box keeps the Figma size 1536 × 1100 (like all layout, it stops growing past 1536),
+       so labels (in % of the box) and the title in the container never collide */
+    .territory_map {
+      position: relative;
+      width: calc(1536 / 16 * 1rem * var(--fluid-scale));
+      height: calc(1100 / 16 * 1rem * var(--fluid-scale));
+      margin-inline: auto;
+    }
+
+    /* Desktop: the full master plan render is wider than the Figma frame (≈ 1956 Figma px at this height):
+       centered on the box, it continues the plan to the screen edges on wide screens with real content.
+       Past its width, the edges fade into the dark background */
+    .territory_map-image {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: calc(1956 / 16 * 1rem * var(--fluid-scale));
+      max-width: none;
+      height: 100%;
+      object-fit: cover;
+      transform: translateX(-50%);
+      mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+    }
+
+    .territory_label,
+    .territory_parking {
+      position: absolute;
+      top: calc(var(--y) / 1100 * 100%);
+      left: calc(var(--x) / 1536 * 100%);
+    }
+
+    .territory_label-line {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .territory_parking {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: calc(34 / 16 * 1rem * var(--fluid-scale));
+      height: calc(34 / 16 * 1rem * var(--fluid-scale));
+      border: max(1px, var(--border-width-sm)) solid var(--bg-card-white);
+      border-radius: var(--border-radius-full);
+      color: var(--bg-card-white);
+    }
+
+    /* Entry arrow next to "Заїзд": a small white triangle (Figma polygon) */
+    .territory_entry {
+      position: absolute;
+      top: calc(129 / 1100 * 100%);
+      left: calc(611 / 1536 * 100%);
+      width: calc(14 / 16 * 1rem * var(--fluid-scale));
+      height: calc(12 / 16 * 1rem * var(--fluid-scale));
+      background-color: var(--icon-default-alw-white);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+
+    .territory_swipe {
+      display: none;
+    }
+
+    /* Tablet and mobile: texts on top, the plan below, scrolled sideways */
+    @media (max-width: 991px) {
+      .territory {
+        display: block;
+        padding-top: var(--section-padding-lg);
+        color: var(--text-default-primary);
+      }
+
+      .territory_inner {
+        flex-direction: column;
+        gap: var(--size-40);
+        padding-top: 0;
+      }
+
+      .territory_title-line.--line--2 {
+        padding-left: calc(320 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .territory_title-line.--line--3 {
+        padding-left: var(--size-80);
+      }
+
+      .territory_title-line.--line--5 {
+        padding-left: calc(140 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .territory_texts {
+        width: 100%;
+        margin-top: 0;
+      }
+
+      .territory_plan {
+        position: relative;
+        margin-top: var(--size-40);
+      }
+
+      .territory_viewport {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+      }
+
+      /* Tablet / mobile: the plan is scrolled sideways; the image is cut to the box as in the design */
+      .territory_map {
+        margin-inline: 0;
+      }
+
+      .territory_map-image {
+        left: 0;
+        width: 100%;
+        transform: none;
+        mask-image: none;
+      }
+
+      .territory_swipe {
+        position: absolute;
+        top: var(--size-60);
+        left: var(--container-padding-left-right);
+        display: flex;
+        align-items: center;
+        width: var(--size-52);
+        height: var(--size-52);
+        color: var(--icon-default-alw-white);
+        pointer-events: none;
+        transition: opacity var(--duration-base) var(--ease-out);
+      }
+
+      .territory_swipe[data-state='hidden'] {
+        opacity: 0;
+      }
+
+      .territory_swipe svg {
+        height: auto;
+        overflow: visible;
+      }
+
+      /* The hand swipes right and comes back; the arrow pulses with it */
+      .territory_swipe-hand {
+        animation: territory-swipe-hand 1.6s var(--ease-in-out) infinite;
+      }
+
+      .territory_swipe-arrow {
+        animation: territory-swipe-arrow 1.6s var(--ease-in-out) infinite;
+      }
+
+      @keyframes territory-swipe-hand {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        50% {
+          transform: translateX(var(--size-6));
+        }
+      }
+
+      @keyframes territory-swipe-arrow {
+        0%,
+        100% {
+          opacity: 0.4;
+          transform: translateX(0);
+        }
+        50% {
+          opacity: 1;
+          transform: translateX(var(--size-4));
+        }
+      }
+    }
+
+    @media (max-width: 479px) {
+      .territory_inner {
+        gap: var(--size-20);
+      }
+
+      .territory_title-line.--line--2 {
+        padding-left: calc(180 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .territory_title-line.--line--5 {
+        padding-left: var(--size-80);
+      }
+
+      .territory_swipe {
+        top: var(--size-40);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .territory_swipe-hand,
+      .territory_swipe-arrow {
+        animation: none;
+      }
+    }
+  }
+</style>

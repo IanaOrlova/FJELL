@@ -10,6 +10,7 @@ import Hero from '../components/sections/Hero.astro';
 import Numbers from '../components/sections/Numbers.astro';
 import Seasons from '../components/sections/Seasons.astro';
 import Slavsko from '../components/sections/Slavsko.astro';
+import Territory from '../components/sections/Territory.astro';
 import Units from '../components/sections/Units.astro';
 import Wellness from '../components/sections/Wellness.astro';
 import SanityImage from '../components/ui/SanityImage.astro';
@@ -23,6 +24,7 @@ import {
   defaultNumbers,
   defaultSeasons,
   defaultSlavsko,
+  defaultTerritory,
   defaultUnits,
   defaultWellness,
   withDefaults,
@@ -49,6 +51,7 @@ const hero = withDefaults(page.hero, defaultHero);
   <Units data={withDefaults(page.units, defaultUnits)} id="units" />
   <Seasons data={withDefaults(page.seasons, defaultSeasons)} id="seasons" />
   <Wellness data={withDefaults(page.wellness, defaultWellness)} id="wellness" />
+  <Territory data={withDefaults(page.territory, defaultTerritory)} id="territory" />
   <Cta data={withDefaults(page.cta, defaultCta)} id="request" />
 </BaseLayout>
 
