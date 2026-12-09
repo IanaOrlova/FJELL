@@ -1,8 +1,8 @@
 ---
 // "FJELL in numbers" section (Figma: section 2132:255 / tablet 2213:503 / mobile 2216:884).
 // No background of its own: the photo comes from the shared intro wrapper on the page (hero + about + numbers).
-import { Image } from 'astro:assets';
 import fog from '../../assets/images/fog.png';
+import StaticImage from '../ui/StaticImage.astro';
 import SanityImage from '../ui/SanityImage.astro';
 import { defaultImages } from '../../data/defaultImages';
 import type { NumbersData } from '../../lib/sanity/types';
@@ -18,7 +18,7 @@ const stats = (data.stats ?? []).filter((stat) => stat.value || stat.label);
 
 <section class:list={['numbers', className]} aria-labelledby={title ? 'numbers-title' : undefined} {...rest}>
   <div class="numbers_inner container">
-    <Image src={fog} alt="" width={1800} class="numbers_fog" aria-hidden="true" />
+    <StaticImage src={fog} alt="" sizes="(max-width: 479px) 231vw, (max-width: 991px) 118vw, 59vw" class="numbers_fog" aria-hidden="true" />
 
     {(title || text) && (
       <div class="numbers_head">

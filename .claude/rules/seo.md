@@ -26,13 +26,22 @@ Above `<h1>`, not duplicated on the page, the last item (current page) is not a 
 - External links: `target="_blank" rel="nofollow noreferrer noopener"` — the component adds it.
 - An action is a `<button>`, navigation is an `<a>`.
 
-## Images (`<SanityImage>`)
-- Format: avif with a webp fallback (`<picture>`), srcset via the Sanity CDN, width up to **2560**, hotspot and crop respected.
+## Images
+Two components, by where the image comes from:
+
+| Source | Component | Output | Why |
+|---|---|---|---|
+| **Sanity** (the client changes it) | `<SanityImage>` | `<img srcset>` via the Sanity CDN with `auto=format` | the CDN picks avif / webp / jpg itself by the browser's `Accept` header, one URL — `<picture>` is not needed |
+| **A project file** (decor, design photos as fallbacks) | `<StaticImage>` | `<picture>`: avif + webp `<source>`, the original format in `<img>` | static files can't negotiate the format, so the browser picks from the list — the lightest one it supports |
+
+- Never `<Image>` from `astro:assets` in layout: it outputs one format (webp), without avif. `<Picture>` is used only inside `StaticImage`.
+- `sizes` = the real rendered width per breakpoint. An image wider than the screen (`object-fit: cover` on a tall section, decor in Figma px) gets more than `100vw` (rendered width ÷ viewport), otherwise it loads too small and looks blurry.
+- Width up to **2560**, never larger than the original; for Sanity — hotspot and crop respected.
 - `width` and `height` from Sanity metadata; if a wrapper sets the proportions — `aspect-ratio` on it (against CLS).
 - `loading="lazy"` for everything **except hero and marquees**: those get `loading="eager" fetchpriority="high"`.
 - Alt and title: from Sanity; if empty — the pattern `{Page title} - N` (N — image number on the page).
 - `draggable="false"`.
-- Static project images (decor) — `<Image>` / `<Picture>` from `astro:assets`.
+- Decor: `alt=""` + `aria-hidden="true"`.
 - **SVG as markup**, not as an image: `import Logo from '../icons/logo.svg'` → `<Logo />`.
 
 ## Fonts

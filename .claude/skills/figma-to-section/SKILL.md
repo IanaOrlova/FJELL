@@ -26,7 +26,7 @@ The plan is written to the user in Russian. Structure:
 ## Section: About
 Components:
 - new: sections/About.astro, blocks/StatCard.astro
-- reused: ui/Button, ui/SanityImage, ui/Input, blocks/LeadForm (headings and text — tags with a text style class)
+- reused: ui/Button, ui/SanityImage, ui/StaticImage, ui/Input, blocks/LeadForm (headings and text — tags with a text style class)
 - modified: ui/Button — new `outline` variant
 Depth: StatCard is a separate component (repeats 4 times), the rest is section markup.
 Props and variants: About — theme (light/dark), imagePosition (left/right).

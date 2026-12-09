@@ -1,8 +1,8 @@
 ---
 // "A new-format mountain resort" section (Figma: section 2132:243 / tablet 2213:490 / mobile 2216:871).
 // No background of its own: the photo comes from the shared intro wrapper on the page (hero + about + numbers).
-import { Image } from 'astro:assets';
 import fog from '../../assets/images/fog.png';
+import StaticImage from '../ui/StaticImage.astro';
 import SanityImage from '../ui/SanityImage.astro';
 import { defaultImages } from '../../data/defaultImages';
 import type { AboutData } from '../../lib/sanity/types';
@@ -23,7 +23,7 @@ const hasTitle = Boolean(titleLine1 || titleLine2);
 
 <section class:list={['about', className]} aria-labelledby={hasTitle ? 'about-title' : undefined} {...rest}>
   <div class="about_inner container">
-    <Image src={fog} alt="" width={1800} class="about_fog" aria-hidden="true" />
+    <StaticImage src={fog} alt="" sizes="(max-width: 479px) 231vw, (max-width: 991px) 118vw, 59vw" class="about_fog" aria-hidden="true" />
 
     <SanityImage
       image={imageSmall}

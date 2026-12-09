@@ -2,8 +2,8 @@
 // Image from Sanity: srcset via the CDN (avif/webp automatically), width/height against CLS,
 // hotspot → object-position, lazy by default, eager + fetchpriority for the first screen.
 // Empty alt → "{Page title} - N" (N — image number on the page).
-// If Sanity has no photo — a fallback is shown (design photo via astro:assets, avif + webp).
-import { Picture } from 'astro:assets';
+// If Sanity has no photo — a fallback is shown (design photo via <StaticImage>: <picture> with avif + webp).
+import StaticImage from './StaticImage.astro';
 import type { DefaultImage } from '../../data/defaultImages';
 import type { SanityImageData } from '../../lib/sanity/types';
 import { imagePosition, imageSize, imageSrcset, imageUrl } from '../../lib/sanity/image';
@@ -34,10 +34,6 @@ const loadingAttrs = {
   fetchpriority: priority ? ('high' as const) : undefined,
   decoding: priority ? ('sync' as const) : ('async' as const),
 };
-// srcset widths for design photos: no larger than the original
-const fallbackWidths = fallback
-  ? [480, 768, 1024, 1536, 1920, 2560].filter((w) => w < fallback.src.width).concat(fallback.src.width)
-  : [];
 ---
 
 {hasImage && image ? (
@@ -57,28 +53,15 @@ const fallbackWidths = fallback
   />
 ) : (
   fallback && (
-    <Picture
+    <StaticImage
       src={fallback.src}
-      formats={['avif', 'webp']}
-      widths={fallbackWidths}
       sizes={sizes}
       alt={alt}
       title={alt}
-      draggable="false"
+      priority={priority}
       class={className}
       style={style}
-      pictureAttributes={{ class: 'sanity-image_picture' }}
-      {...loadingAttrs}
       {...rest}
     />
   )
 )}
-
-<style is:global>
-  @layer components {
-    /* <picture> doesn't affect layout: styles are set on the <img> itself */
-    .sanity-image_picture {
-      display: contents;
-    }
-  }
-</style>

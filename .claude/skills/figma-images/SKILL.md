@@ -10,7 +10,7 @@ description: Export images from a Figma frame to Sanity — clean originals with
 - **Crop as in the design:** apply the fill transform (`scaleMode`, `imageTransform`). Cut exactly the way the designer framed it.
 - **Size:** width = layer size × 2, but **no larger than the source width** and **no larger than 2560**. Example: layer 1440 → x2 = 2880 → 2560; the designer used a 1600 source → take 1600.
 - **Format:** JPG for photos, PNG if there is transparency. Optimization (avif / webp, srcset) is done by the Sanity CDN on delivery.
-- **Don't export:** icons and vectors — they go into code as svg markup; decorative elements the client never changes — into `src/assets/` via `astro:assets`.
+- **Don't export:** icons and vectors — they go into code as svg markup; decorative elements the client never changes — into `src/assets/`, output via `<StaticImage>` (`<picture>` avif + webp).
 
 ## Steps
 1. Using `get_metadata` / `get_design_context`, find layers with an image fill in the frame; list them: node, name, layer size, where it goes in the Sanity schema.

@@ -5,8 +5,8 @@
 // graphics (routes, logo) — src/assets/svg/slavsko-map.svg (built by scripts/build-svg-assets.mjs),
 // points and labels — HTML, texts from Sanity.
 // Reveal animation: logo → routes "draw" → points with labels appear one by one.
-import { Image } from 'astro:assets';
 import fog from '../../assets/images/fog.png';
+import StaticImage from '../ui/StaticImage.astro';
 import MapGraphic from '../../assets/svg/slavsko-map.svg';
 import IconCastle from '../../assets/svg/icon-castle.svg';
 import IconForest from '../../assets/svg/icon-forest.svg';
@@ -69,7 +69,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
           sizes="(max-width: 991px) 34vw, 20vw"
           class="slavsko_photo --is--last mobile-hide"
         />
-        <Image src={fog} alt="" width={1610} class="slavsko_fog" aria-hidden="true" />
+        <StaticImage src={fog} alt="" sizes="(max-width: 479px) 207vw, (max-width: 991px) 105vw, 53vw" class="slavsko_fog" aria-hidden="true" />
       </div>
     </div>
 

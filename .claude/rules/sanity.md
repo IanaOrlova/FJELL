@@ -42,7 +42,7 @@ src/lib/sanity/    # client, GROQ queries, image helpers
 - Type `image` with `options: { hotspot: true }` (the client picks the focal point and crop).
 - An `alt` field (string) — **not required**: if empty, the site uses `{Page title} - N`. The field description explains why alt matters.
 - A validation warning (`warning`, not error) for heavy files: over 5 MB or wider than 5000px.
-- Output only via `<SanityImage>` (`rules/seo.md` → Images).
+- Output only via `<SanityImage>`; images from project files — via `<StaticImage>` (`rules/seo.md` → Images).
 
 ## SEO
 A `seo` object on every page and CMS document: `metaTitle`, `metaDescription`, `ogImage`, `noindex`. Empty fields → defaults from `settings` and the page title.

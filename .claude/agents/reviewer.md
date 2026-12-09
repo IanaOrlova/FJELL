@@ -19,7 +19,7 @@ You review the layout of an Astro + Sanity website. You didn't write this code a
    - **Components:** attributes forwarded to the root, variants via props, slot vs props per the rule.
    - **Semantics and accessibility:** one h1, heading order, alt, `aria-label` on icon buttons, `:focus-visible`, `<dialog>` for modals, `<label>` on fields.
    - **States:** hover / pressed / focus / disabled, hover inside `@media (hover: hover)`, form states, empty states in CMS lists.
-   - **Images:** via `SanityImage`, eager + fetchpriority only in the hero, width / height.
+   - **Images:** Sanity — via `SanityImage`, project files — via `StaticImage` (no `<Image>` from `astro:assets`), `sizes` matches the rendered width, eager + fetchpriority only in the hero, width / height.
    - **Sanity:** `title` and `description` on every field (in the project's language), validation on required ones, hotspot on images.
    - **SEO:** title, description and OG on pages, external links with `rel`, important content not hidden.
    - **Languages:** code comments and project docs in English; Studio labels and site content in the project's language.

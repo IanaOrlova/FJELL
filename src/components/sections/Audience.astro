@@ -3,8 +3,8 @@
 // (Figma: section 2132:279 / tablet 2213:527 / mobile 2216:909).
 // Desktop: 6 cards in a collage, each in its own slot (order in Sanity = slot).
 // Tablet and mobile: the cards are one row scrolled by swipe.
-import { Image } from 'astro:assets';
 import fog from '../../assets/images/fog.png';
+import StaticImage from '../ui/StaticImage.astro';
 import Knot from '../../assets/svg/knot.svg';
 import PhotoCard from '../blocks/PhotoCard.astro';
 import SanityImage from '../ui/SanityImage.astro';
@@ -33,7 +33,7 @@ const hasTitle = lines.some(Boolean);
   </div>
 
   <div class="audience_inner container">
-    <Image src={fog} alt="" width={1800} class="audience_fog" aria-hidden="true" />
+    <StaticImage src={fog} alt="" sizes="(max-width: 479px) 174vw, (max-width: 991px) 118vw, 59vw" class="audience_fog" aria-hidden="true" />
     <Knot class="audience_knot" aria-hidden="true" />
 
     <div class="audience_content">
