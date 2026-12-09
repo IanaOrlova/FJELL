@@ -1,26 +1,32 @@
-// Submits forms to Netlify Forms. Listens to the submit event that forms.js dispatches after successful validation.
-// Form markup: <form name="contact" data-netlify="true" data-functional-form data-form-name="Contact form">
-//   + <input type="hidden" name="form-name" value="contact" />
+// Submits forms to the site's own endpoint — a Cloudflare Pages Function (functions/api/lead.ts) that emails them.
+// Listens to the submit event that forms.js dispatches after successful validation.
+// Form markup: <form name="cta" action="/api/lead" method="POST" data-functional-form data-form-name="cta">
+//   + hidden inputs: form-name (which form), [data-form-started] (filled here: when the form was shown)
+//     and the honeypot "website" (hidden from people; bots fill it and the endpoint drops the submission).
 // Success → the form is hidden, [data-form-success] is shown; error → [data-form-fail] is shown.
-// Submissions arrive by email by default (set in Netlify → Forms → Notifications).
 
 async function sendForm(form) {
-  const body = new URLSearchParams(new FormData(form));
-  const response = await fetch('/', {
+  const response = await fetch(form.action, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: body.toString(),
+    body: new URLSearchParams(new FormData(form)),
   });
   if (!response.ok) throw new Error('Form submit failed: ' + response.status);
 }
 
 export function initFormSubmit() {
   document.querySelectorAll('form[data-functional-form]').forEach((form) => {
+    // Fill time check: the endpoint drops forms sent faster than a person can type
+    const started = form.querySelector('[data-form-started]');
+    if (started) started.value = String(Date.now());
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const parent = form.parentNode;
       const success = parent.querySelector('[data-form-success]');
       const fail = parent.querySelector('[data-form-fail]');
+      // Hide a previous error on every attempt: forms.js resets the button when the error becomes visible,
+      // so it has to go from hidden to visible each time (otherwise a second failure locks the button)
+      if (fail) fail.style.display = 'none';
 
       try {
         await sendForm(form);

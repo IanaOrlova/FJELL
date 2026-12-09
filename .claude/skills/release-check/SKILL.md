@@ -33,7 +33,7 @@ Review them yourself: horizontal scroll, overflowing elements, overlaps, clipped
 ## 4. Manual checklist (check in code and in the browser)
 - [ ] Mobile menu: opens, scroll locks without a jump, closes on a link and on rotation.
 - [ ] `<dialog>` modals: Esc, backdrop click, focus return; content scrolls in landscape.
-- [ ] Forms: validation ("empty" first, then email format, a separate error under each field), phone (digits and + only), loading, success, fail, the email arrives (Netlify Forms).
+- [ ] Forms: validation ("empty" first, then email format, a separate error under each field), phone (digits and + only), loading, success, fail, the email arrives (`/api/lead` → Resend; Cloudflare variables are set).
 - [ ] Anchors stop at the top of the section, accounting for the header.
 - [ ] Sliders: disabled arrows at the ends.
 - [ ] Videos load only on click, on modal open or near the viewport.

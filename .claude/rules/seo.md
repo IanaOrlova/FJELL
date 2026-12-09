@@ -14,7 +14,7 @@ Fixing it later takes long. Every section is a `<section>` with a heading; navig
 ## Indexing
 - `@astrojs/sitemap` → `sitemap.xml`.
 - `robots.txt`: `/admin` disallowed, sitemap listed.
-- Netlify previews, branches and subdomains → `X-Robots-Tag: noindex` (via `netlify.toml` per deploy context). Only the production domain is indexed.
+- Cloudflare preview and branch deploys (`<hash>.<project>.pages.dev`) and `/admin` → `X-Robots-Tag: noindex` (in `public/_headers`). Only the production domain is indexed.
 - Content important for indexing is **not hidden** in modals, "read more" or `display: none` on load.
 - No extra breakpoints, locales or e-commerce without a critical need.
 

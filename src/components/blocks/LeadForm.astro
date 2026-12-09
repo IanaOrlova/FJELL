@@ -1,6 +1,6 @@
 ---
 // Lead form: name, phone, email, comment, format, button + "success" / "submit error" states.
-// Validation — src/scripts/forms.js, submit to Netlify Forms — src/scripts/form-submit.js.
+// Validation — src/scripts/forms.js, submit — src/scripts/form-submit.js → functions/api/lead.ts (email via Resend).
 // Width and position are set by the section with a class on the root.
 import Button from '../ui/Button.astro';
 import Input from '../ui/Input.astro';
@@ -8,7 +8,7 @@ import RadioGroup from '../ui/RadioGroup.astro';
 import type { LeadFormData } from '../../lib/sanity/types';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
-  /** Form name in Netlify (Forms → name): shows where the submission came from */
+  /** Form name: goes to the email subject (functions/api/lead.ts) and shows where the submission came from */
   formName: string;
   /** Texts from Sanity */
   data?: LeadFormData;
@@ -41,13 +41,19 @@ const id = (field: string) => `${formName}-${field}`;
   <form
     name={formName}
     method="POST"
-    data-netlify="true"
+    action="/api/lead"
     data-functional-form
     data-form-name={formName}
     class="lead-form_form"
     novalidate
   >
     <input type="hidden" name="form-name" value={formName} />
+    {/* Spam protection (functions/api/lead.ts): when the form was shown — set by form-submit.js */}
+    <input type="hidden" name="started" value="" data-form-started />
+    {/* Honeypot: hidden from people and screen readers; bots fill it in and the submission is dropped */}
+    <div class="lead-form_trap" aria-hidden="true">
+      <input type="text" name="website" tabindex="-1" autocomplete="off" />
+    </div>
     <div class="lead-form_fields">
       <Input
         id={id('name')}
@@ -99,11 +105,10 @@ const id = (field: string) => `${formName}-${field}`;
     {successText && <p class="body-md">{successText}</p>}
   </div>
 
-  {failText && (
-    <p class="lead-form_fail body-sm" data-form-fail role="alert">
-      {failText}
-    </p>
-  )}
+  {/* Always rendered: forms.js returns the button to normal when this block appears */}
+  <p class="lead-form_fail body-sm" data-form-fail role="alert">
+    {failText || "Не вдалося надіслати заявку. Спробуйте ще раз."}
+  </p>
 </div>
 
 <style is:global>
@@ -130,6 +135,15 @@ const id = (field: string) => `${formName}-${field}`;
 
     .lead-form_success > * + * {
       margin-top: var(--gap-md);
+    }
+
+    /* Visually hidden without moving off-screen (an offset would add horizontal scroll in the modal) */
+    .lead-form_trap {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
 
     .lead-form_fail {

@@ -17,7 +17,7 @@ src/
 
 - **Headings and text are plain tags with a text style class**, no wrapper components: `<h1 class="title-h2">`, `<p class="body-md">`. The tag is for SEO, the class is for the look.
 - **Container** is the `.container` class, no component.
-- **A whole form** (fields, button, success / fail, Netlify attributes) is a block in `blocks/` (`LeadForm`). The section only places it and sets its width with a class. The fields inside are `ui/` components (`Input`, `RadioGroup`), so other forms can be built from them.
+- **A whole form** (fields, button, success / fail, spam-protection fields) is a block in `blocks/` (`LeadForm`). The section only places it and sets its width with a class. The fields inside are `ui/` components (`Input`, `RadioGroup`), so other forms can be built from them.
 
 ## Section structure: section → container → content
 All section content lives in `.container` (`src/styles/fluid.css`):

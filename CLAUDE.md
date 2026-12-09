@@ -1,6 +1,6 @@
 # Project: Astro + Sanity website
 
-Stack: **Astro** (static build, SSG) + **Sanity** (CMS, Studio embedded at `/admin`) + **Netlify** (hosting, forms). Design comes from **Figma** via Figma MCP.
+Stack: **Astro** (static build, SSG) + **Sanity** (CMS, Studio embedded at `/admin`) + **Cloudflare Pages** (hosting from GitHub, the form endpoint as a Pages Function, email via Resend). Design comes from **Figma** via Figma MCP.
 Custom CSS, **no Tailwind**: the fluid system and class methodology are ported from Webflow.
 
 ## Languages

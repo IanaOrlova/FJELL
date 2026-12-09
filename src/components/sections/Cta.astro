@@ -31,7 +31,7 @@ const { title, text, image, ...form } = data;
       {text && <p class="title-h5 text-default-secondary">{text}</p>}
     </div>
 
-    {/* Form name in Netlify: "cta" */}
+    {/* Form name (email subject): "cta" */}
     <LeadForm formName="cta" data={form} class="cta_form" />
   </div>
 </section>

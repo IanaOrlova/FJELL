@@ -40,7 +40,11 @@ The Webflow logic is kept one-to-one, attributes are renamed to the standard:
 - Phone (`type="tel"`): only digits and `+` can be typed.
 - Enter in a field → click the submit button.
 - Standard field names: `name`, `email`, `phone`, `message`, `agreement`.
-- **Submit** (`form-submit.js`): listens to `submit`, sends a `fetch` POST to **Netlify Forms** (`application/x-www-form-urlencoded`, `form-name` field). Success → hide the form and show `[data-form-success]`; error → show `[data-form-fail]`. By default submissions arrive by email; for a client this can be switched to Telegram or a CRM.
+- **Submit** (`form-submit.js`): listens to `submit`, sends a `fetch` POST to the form `action` = `/api/lead` — our **Cloudflare Pages Function** (`functions/api/lead.ts`). Success → hide the form and show `[data-form-success]`; error → show `[data-form-fail]` (always rendered, with a fallback text, and hidden before every attempt — otherwise the button can stay in the loading state).
+- **The endpoint** (`functions/api/lead.ts`) checks the required fields again and sends the submission by email via **Resend** (`RESEND_API_KEY`, `LEAD_EMAIL_TO`, `LEAD_EMAIL_FROM` — in Cloudflare → Variables and Secrets; locally in `.dev.vars`, example in `.dev.vars.example`). Without a verified domain Resend only delivers to the account email from `onboarding@resend.dev`; for a client verify their domain in Resend. Other channels (Telegram, CRM) are added in the same function.
+- **Spam protection without a captcha:** a honeypot field `website` (hidden, `aria-hidden`, `tabindex="-1"`), the fill time `started` (set by `form-submit.js`, faster than 3 s → dropped) and a per-IP rate limit. A bot gets `{ ok: true }` so it doesn't retry.
+- The form name (`form-name`: `cta`, `request-popup`…) goes to the email subject: it shows where the submission came from.
+- Local check of the endpoint: `npm run preview:cf` (build + `wrangler pages dev`).
 
 ## Scroll and menu (`lenis-menu.js`)
 - Lenis (`autoRaf: true`) — smooth scroll across the site; if it fails to init, the site works without it.

@@ -1,6 +1,6 @@
 # Sanity CMS
 
-Studio is embedded in the site at `/admin` (`@sanity/astro` + `@astrojs/react`). The site is static: publish in Sanity → webhook → rebuild on Netlify.
+Studio is embedded in the site at `/admin` (`@sanity/astro` + `@astrojs/react`). The site is static: publish in Sanity → webhook (a Cloudflare Pages deploy hook) → rebuild on Cloudflare.
 Goal — **the client changes texts and images themselves**, without breaking anything and without asking the developer.
 
 ## Structure
@@ -48,7 +48,7 @@ src/lib/sanity/    # client, GROQ queries, image helpers
 A `seo` object on every page and CMS document: `metaTitle`, `metaDescription`, `ogImage`, `noindex`. Empty fields → defaults from `settings` and the page title.
 
 ## Redirects
-A `redirect` document (`from`, `to`, `permanent`): the client adds 301s without the developer. At build time we generate `_redirects` for Netlify.
+A `redirect` document (`from`, `to`, `permanent`): the client adds 301s without the developer. At build time we generate `public/_redirects` for Cloudflare Pages (same format; keep the `/admin/*` rewrite for Studio).
 
 ## Lists and pagination
 - Pagination via Astro `paginate()`, looks like: `← 1 … 10 11 12 … 24 →`.

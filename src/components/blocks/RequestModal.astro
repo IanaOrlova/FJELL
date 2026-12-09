@@ -26,7 +26,7 @@ const { title, text, form } = Astro.props;
       {text && <p class="body-lg text-default-secondary">{text}</p>}
     </div>
 
-    {/* Form name in Netlify: "request-popup" */}
+    {/* Form name (email subject): "request-popup" */}
     <LeadForm formName="request-popup" data={form} class="request-modal_form" />
   </div>
 </Modal>
