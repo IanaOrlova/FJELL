@@ -69,6 +69,7 @@ const items = nav.filter((item) => item.label && item.href);
         variant="secondary"
         class="header_menu-button"
         data-menu-link
+        data-modal-open={menuButton.href === '#request' ? 'request-popup' : undefined}
       />
     )}
   </div>

@@ -50,7 +50,12 @@ const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryB
         <div class="hero_buttons">
           {primaryButton?.text && <Button text={primaryButton.text} href={primaryButton.href} variant="primary" />}
           {secondaryButton?.text && (
-            <Button text={secondaryButton.text} href={secondaryButton.href} variant="secondary" />
+            <Button
+              text={secondaryButton.text}
+              href={secondaryButton.href}
+              variant="secondary"
+              data-modal-open={secondaryButton.href === '#request' ? 'request-popup' : undefined}
+            />
           )}
         </div>
       </div>

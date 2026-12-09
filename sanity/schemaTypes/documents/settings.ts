@@ -8,6 +8,7 @@ export const settings = defineType({
   groups: [
     { name: 'menu', title: 'Меню', default: true },
     { name: 'footer', title: 'Контакти та футер' },
+    { name: 'popup', title: 'Попап заявки' },
     { name: 'seo', title: 'SEO за замовчуванням' },
   ],
   fields: [
@@ -82,6 +83,32 @@ export const settings = defineType({
       description: 'Повне посилання на канал. Якщо порожнє — іконка не показується.',
       type: 'url',
       group: 'footer',
+    }),
+    defineField({
+      name: 'requestPopup',
+      title: 'Попап «Залишити заявку»',
+      description:
+        'Вікно з формою, що відкривається кнопками «Залишити заявку» (у шапці та на першому екрані). Підписи полів форми, тексти помилок і повідомлення про успіх — ті самі, що у формі внизу головної сторінки (Головна → Форма заявки).',
+      type: 'object',
+      group: 'popup',
+      options: { collapsible: false },
+      fields: [
+        defineField({
+          name: 'title',
+          title: 'Заголовок',
+          description: 'Великий заголовок зліва від форми. Бажано до 50 символів.',
+          type: 'string',
+          validation: (rule) => rule.max(80),
+        }),
+        defineField({
+          name: 'text',
+          title: 'Текст під заголовком',
+          description: 'Коротко: що людина отримає після заявки. Бажано до 140 символів.',
+          type: 'text',
+          rows: 3,
+          validation: (rule) => rule.max(200),
+        }),
+      ],
     }),
     defineField({
       name: 'siteTitle',

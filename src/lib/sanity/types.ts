@@ -264,4 +264,7 @@ export interface SettingsData {
   siteTitle?: string;
   metaDescription?: string;
   ogImage?: SanityImageData;
+  requestPopup?: { title?: string; text?: string };
+  /** Form texts for the popup: taken from the home page CTA form */
+  leadForm?: LeadFormData;
 }

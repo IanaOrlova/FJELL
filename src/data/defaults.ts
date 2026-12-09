@@ -35,6 +35,10 @@ export const defaultSettings = {
   siteTitle: 'FJELL Mountain Resort',
   metaDescription:
     'FJELL Mountain Resort — бутиковий апарт-комплекс і котеджі у Славсько для відпочинку, відновлення та інвестицій у Карпатах.',
+  requestPopup: {
+    title: 'Дізнайтесь більше про інвестицію у FJELL',
+    text: 'Залиште заявку, і команда проєкту надішле презентацію, доступні формати нерухомості та умови придбання.',
+  },
 } satisfies SettingsData;
 
 export const defaultHero = {
