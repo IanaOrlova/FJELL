@@ -58,12 +58,14 @@ export const hero = defineType({
     defineField({
       name: 'primaryButton',
       title: 'Головна кнопка (бордова)',
+      description: 'Текст і посилання. #request — відкриває попап із формою заявки. Без посилання кнопка нікуди не веде.',
       type: 'button',
       group: 'buttons',
     }),
     defineField({
       name: 'secondaryButton',
       title: 'Друга кнопка (з обведенням)',
+      description: 'Текст і посилання. #request — відкриває попап із формою заявки. Порожній текст — кнопка не показується.',
       type: 'button',
       group: 'buttons',
     }),

@@ -150,7 +150,7 @@
   select:-webkit-autofill {
     -webkit-box-shadow: 0 0 0 100vmax var(--input-bg-default, #fff) inset !important;
     box-shadow: 0 0 0 100vmax var(--input-bg-default, #fff) inset !important;
-    -webkit-text-fill-color: var(--input-text-default, currentColor) !important;
+    -webkit-text-fill-color: var(--input-text-filled, currentColor) !important;
   }
 
   /* Rich text: no top margin on the first element and no bottom margin on the last */
@@ -165,6 +165,8 @@
   /* Scroll lock without content jump */
   html {
     scrollbar-gutter: stable;
+    /* Anchors stop below the fixed header (--header-height is set by lenis-menu.js) */
+    scroll-padding-top: var(--header-height, 0px);
   }
 
   /* Scrollbar — colors from tokens (per design) */

@@ -1,5 +1,6 @@
 // Default content — texts from the Figma design.
-// Shown on the site if the matching Sanity field is empty; scripts/sanity-seed.mjs fills Sanity with it too.
+// Used only when a whole section is missing in Sanity (see withDefaults): an emptied field stays empty.
+// scripts/sanity-seed.mjs fills Sanity with the same content.
 // Default photos — src/data/defaultImages.ts.
 import type { AboutData, ArchitectureData, AudienceData, ConstructionData, CtaData, FaqData, HeroData, InvestmentData, NumbersData, SeasonsData, SettingsData, SlavskoData, TerritoryData, UnitsData, WellnessData } from '../lib/sanity/types';
 

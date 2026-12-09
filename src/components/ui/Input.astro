@@ -1,7 +1,8 @@
 ---
 // Form field from Figma (input field): input or textarea, a hidden label, an error message.
 // Validation attributes (data-form-required) — for src/scripts/forms.js.
-interface Props {
+// Any other attributes go to the root element (.field)
+interface Props extends Omit<astroHTML.JSX.HTMLAttributes, 'inputmode'> {
   id: string;
   name: string;
   label: string;
@@ -15,7 +16,6 @@ interface Props {
   error?: string;
   /** Error when the field is filled incorrectly (e.g. email) */
   errorInvalid?: string;
-  class?: string;
 }
 
 const {
@@ -31,11 +31,12 @@ const {
   error,
   errorInvalid,
   class: className,
+  ...rest
 } = Astro.props;
 const validation = required ? ({ 'data-form-required': '', 'aria-required': 'true' } as const) : {};
 ---
 
-<div class:list={['field', className]}>
+<div class:list={['field', className]} {...rest}>
   <label for={id} class="sr-only">
     {label}
   </label>

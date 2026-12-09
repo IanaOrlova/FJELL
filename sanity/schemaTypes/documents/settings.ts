@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { imageField } from '../helpers';
 
 /** Site settings (a single document): menu, footer and contacts, default SEO */
 export const settings = defineType({
@@ -160,13 +161,11 @@ export const settings = defineType({
       group: 'seo',
       validation: (rule) => rule.max(180),
     }),
-    defineField({
+    imageField({
       name: 'ogImage',
       title: 'Картинка для соцмереж за замовчуванням',
       description:
         'Показується, коли посиланням на сайт діляться в месенджерах і соцмережах. Рекомендовано 1200×630 px; інший розмір сайт обріже до 1200×630 навколо точки фокусу. Якщо порожньо — береться фото першого екрана головної.',
-      type: 'image',
-      options: { hotspot: true },
       group: 'seo',
     }),
   ],

@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity';
+import { imageField } from '../helpers';
 
 /** Page SEO. Empty fields fall back to Site settings */
 export const seo = defineType({
@@ -21,13 +22,11 @@ export const seo = defineType({
       rows: 3,
       validation: (rule) => rule.max(180).warning('Google обріже опис, довший за ~160 символів'),
     }),
-    defineField({
+    imageField({
       name: 'ogImage',
       title: 'Картинка для соцмереж',
       description:
         'Показується, коли посиланням діляться в месенджерах і соцмережах. Рекомендовано 1200×630 px; інший розмір сайт обріже навколо точки фокусу. Якщо порожньо — картинка з налаштувань сайту.',
-      type: 'image',
-      options: { hotspot: true },
     }),
     defineField({
       name: 'noindex',

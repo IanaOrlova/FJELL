@@ -88,7 +88,7 @@ const id = (field: string) => `${formName}-${field}`;
         errorInvalid={errorEmail}
       />
       <Input id={id('message')} name="message" label={commentPlaceholder} placeholder={commentPlaceholder} multiline />
-      {formatOptions.length > 0 && <RadioGroup name="format" label={formatLabel ?? ''} options={formatOptions} />}
+      {formatOptions.length > 0 && <RadioGroup name="format" label={formatLabel} srLabel="Формат" options={formatOptions} />}
     </div>
     <Button
       text={submitText}

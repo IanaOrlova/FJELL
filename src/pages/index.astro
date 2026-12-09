@@ -35,9 +35,9 @@ import {
   defaultWellness,
   withDefaults,
 } from '../data/defaults';
-import { getHomePage } from '../lib/sanity/queries';
+import { getHomePage, getSettings } from '../lib/sanity/queries';
 
-const page = await getHomePage();
+const [page, settings] = await Promise.all([getHomePage(), getSettings()]);
 const hero = withDefaults(page.hero, defaultHero);
 ---
 
@@ -47,7 +47,7 @@ const hero = withDefaults(page.hero, defaultHero);
     <div class="home-intro_bg">
       <SanityImage image={hero.image} fallback={defaultImages.hero} sizes="100vw" priority class="home-intro_image" />
     </div>
-    <Hero data={hero} background={false} />
+    <Hero data={hero} fallbackTitle={settings.siteTitle || 'FJELL'} />
     <About data={withDefaults(page.about, defaultAbout)} id="about" />
     <Numbers data={withDefaults(page.numbers, defaultNumbers)} id="numbers" />
   </div>

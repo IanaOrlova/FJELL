@@ -41,6 +41,7 @@ export const cta = defineType({
     defineField({
       name: 'phonePlaceholder',
       title: 'Поле «Телефон» — підказка',
+      description: 'Сірий текст усередині порожнього поля, наприклад «Телефон». Його ж читає скрінрідер як назву поля.',
       type: 'string',
       group: 'form',
       validation: (rule) => rule.max(30),
@@ -48,6 +49,7 @@ export const cta = defineType({
     defineField({
       name: 'emailPlaceholder',
       title: 'Поле «Email» — підказка',
+      description: 'Сірий текст усередині порожнього поля, наприклад «Email». Його ж читає скрінрідер як назву поля.',
       type: 'string',
       group: 'form',
       validation: (rule) => rule.max(30),
@@ -55,6 +57,7 @@ export const cta = defineType({
     defineField({
       name: 'commentPlaceholder',
       title: 'Поле «Коментар» — підказка',
+      description: 'Сірий текст усередині порожнього поля, наприклад «Коментар». Поле необов’язкове.',
       type: 'string',
       group: 'form',
       validation: (rule) => rule.max(40),
@@ -79,6 +82,7 @@ export const cta = defineType({
     defineField({
       name: 'submitText',
       title: 'Текст кнопки',
+      description: 'Кнопка відправки форми, наприклад «Надіслати заявку». Ці ж тексти форми використовує попап «Залишити заявку».',
       type: 'string',
       group: 'form',
       validation: (rule) => rule.max(30),
@@ -134,6 +138,7 @@ export const cta = defineType({
     defineField({
       name: 'successText',
       title: 'Успіх — текст',
+      description: 'Під заголовком успіху: що буде далі, наприклад «Ми зв’яжемося з вами найближчим часом».',
       type: 'text',
       rows: 2,
       group: 'messages',

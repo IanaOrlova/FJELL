@@ -2,7 +2,7 @@ import { defineArrayMember, defineField, defineType } from 'sanity';
 import { imageField } from '../helpers';
 
 const cardsDescription =
-  'Рівно 6 карток. На комп’ютері кожна має своє місце в колажі за порядком у списку, на планшеті й телефоні картки гортаються свайпом. Пропорції фото фіксовані — позначте точку фокуса.';
+  'Рівно 6 карток: додавати й видаляти їх не можна, лише редагувати й міняти місцями. На комп’ютері кожна має своє місце в колажі за порядком у списку, на планшеті й телефоні картки гортаються свайпом. Пропорції фото фіксовані — позначте точку фокуса.';
 
 /** "For those who go to the mountains for a state of mind" section: title, texts and 6 photo cards */
 export const audience = defineType({
@@ -63,6 +63,8 @@ export const audience = defineType({
       description: cardsDescription,
       type: 'array',
       group: 'cards',
+      // Fixed count: the client edits and reorders cards, but can't add or remove them
+      options: { disableActions: ['add', 'addBefore', 'addAfter', 'remove', 'duplicate', 'copy'] },
       of: [
         defineArrayMember({
           name: 'audienceCard',

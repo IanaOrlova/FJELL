@@ -1,30 +1,21 @@
 ---
-// First screen (Figma: section 2132:217 / tablet 1505:2232 / mobile 1537:3886)
+// First screen (Figma: section 2132:217 / tablet 1505:2232 / mobile 1537:3886).
+// The photo is drawn by a wrapper shared with the next sections (see pages/index.astro).
 import Knot from '../../assets/svg/knot.svg';
 import Button from '../ui/Button.astro';
-import SanityImage from '../ui/SanityImage.astro';
-import { defaultImages } from '../../data/defaultImages';
 import type { HeroData } from '../../lib/sanity/types';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: HeroData;
-  /** false — the photo is drawn by a wrapper shared with the next sections (see pages/index.astro) */
-  background?: boolean;
+  /** Hidden h1 when the client empties the title: the page must keep one h1 */
+  fallbackTitle?: string;
 }
 
-const { data = {}, background = true, class: className, ...rest } = Astro.props;
-const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryButton, image } = data;
+const { data = {}, fallbackTitle, class: className, ...rest } = Astro.props;
+const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryButton } = data;
 ---
 
-<section class:list={['hero', className]} aria-labelledby={title ? 'hero-title' : undefined} {...rest}>
-  {
-    background && (
-      <div class="hero_bg">
-        <SanityImage image={image} fallback={defaultImages.hero} sizes="100vw" priority class="hero_image" />
-      </div>
-    )
-  }
-
+<section class:list={['hero', className]} aria-labelledby="hero-title" {...rest}>
   <div class="hero_container container">
     <div class="hero_content">
       {eyebrow && (
@@ -40,9 +31,13 @@ const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryB
       )}
       <div class="hero_main">
         <div class="hero_head">
-          {title && (
+          {title ? (
             <h1 class="title-h2" id="hero-title">
               {title}
+            </h1>
+          ) : (
+            <h1 class="sr-only" id="hero-title">
+              {fallbackTitle}
             </h1>
           )}
           {subtitle && <p class="hero_subtitle title-h5">{subtitle}</p>}
@@ -79,31 +74,8 @@ const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryB
       min-height: calc(720 / 16 * 1rem * var(--fluid-scale));
       padding-top: calc(150 / 16 * 1rem * var(--fluid-scale));
       color: var(--text-always-clay);
-      overflow: hidden;
+      overflow: clip;
       isolation: isolate;
-    }
-
-    .hero_bg {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background-color: var(--bg-section);
-    }
-
-    /* 24% darkening over the photo (in Figma — rgba(0,0,0,0.24), no separate token) */
-    .hero_bg::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-color: rgb(0 0 0 / 0.24);
-    }
-
-    /* The design shows the top of the photo (layer 1536×1914, section 720) */
-    .hero_image {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center top;
     }
 
     .hero_container {
@@ -185,15 +157,6 @@ const { eyebrow, title, subtitle, noteLeft, noteRight, primaryButton, secondaryB
       color: var(--text-always-clay);
       transform: translateX(-50%);
       pointer-events: none;
-    }
-
-    /* Tablet and mobile: the photo stays 1536 wide, as in the design, pinned to the top left corner */
-    @media (max-width: 991px) {
-      .hero_image {
-        width: calc(1536 / 16 * 1rem * var(--fluid-scale));
-        height: calc(1914 / 16 * 1rem * var(--fluid-scale));
-        max-width: none;
-      }
     }
 
     /* Tablet: the absolute block ignores the container padding — offset by hand */

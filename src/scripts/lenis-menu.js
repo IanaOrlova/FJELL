@@ -2,7 +2,8 @@
 // The logic is ported from Webflow (_source/base.js), selectors are data attributes only (.claude/rules/scripts.md).
 //
 // Attributes:
-//   data-header          — header; gets data-scrolled after scrolling > 20px
+//   data-header          — header; gets data-scrolled after scrolling > 20px,
+//                          its height goes to --header-height (anchors stop below the fixed header)
 //   data-menu-toggle     — burger button (opens/closes the menu, stops/starts scrolling)
 //   data-mobile-menu     — mobile menu container
 //   data-menu-link       — menu links (a click closes the menu)
@@ -19,6 +20,14 @@ function initHeaderState() {
   const update = () => header.toggleAttribute('data-scrolled', window.scrollY > 20);
   update();
   window.addEventListener('scroll', update, { passive: true });
+
+  // Anchor offset: html { scroll-padding-top: var(--header-height) } in global.css.
+  // Measured from the header bar, because the header itself also holds the full-screen mobile menu.
+  const bar = header.querySelector('[data-header-bar]') ?? header;
+  const setHeight = () =>
+    document.documentElement.style.setProperty('--header-height', `${Math.round(bar.getBoundingClientRect().height)}px`);
+  setHeight();
+  new ResizeObserver(setHeight).observe(bar);
 }
 
 function initLenis() {
@@ -26,6 +35,8 @@ function initLenis() {
   try {
     lenis = new Lenis({
       autoRaf: true,
+      // Anchor links scroll smoothly; Lenis respects scroll-padding-top (the header height)
+      anchors: true,
       // Inside a menu taller than the screen, scrolling isn't intercepted
       prevent: (node) => {
         if (!(node instanceof HTMLElement)) return false;
@@ -52,7 +63,6 @@ function initMenu() {
   toggleBtn.addEventListener('click', () => {
     const open = !isOpen();
     toggleBtn.setAttribute('aria-expanded', String(open));
-    toggleBtn.classList.toggle('stop-scroll', open);
     document.documentElement.toggleAttribute('data-menu-open', open);
     open ? lenis?.stop() : lenis?.start();
   });
@@ -67,6 +77,13 @@ function initMenu() {
     .forEach((link) => link.addEventListener('click', close));
   // Extra close buttons
   document.querySelectorAll('[data-menu-close]').forEach((btn) => btn.addEventListener('click', close));
+  // Esc closes the menu
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen()) {
+      close();
+      toggleBtn.focus();
+    }
+  });
   // Rotating the phone to landscape closes the menu
   window.matchMedia('(orientation: landscape)').addEventListener('change', (e) => {
     if (e.matches) close();

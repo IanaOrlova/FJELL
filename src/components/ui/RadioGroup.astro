@@ -1,17 +1,20 @@
 ---
 // Radio group from Figma (field-container + radio-group). Nothing is selected by default.
-interface Props {
+// Any other attributes go to the root element (<fieldset>)
+interface Props extends astroHTML.JSX.FieldsetHTMLAttributes {
   name: string;
-  label: string;
+  /** Visible group title; empty — not shown */
+  label?: string;
+  /** Hidden title for screen readers when label is empty: a group of radios needs a name */
+  srLabel: string;
   options: string[];
-  class?: string;
 }
 
-const { name, label, options, class: className } = Astro.props;
+const { name, label, srLabel, options, class: className, ...rest } = Astro.props;
 ---
 
-<fieldset class:list={['radio-group', className]}>
-  <legend class="radio-group_label body-md">{label}</legend>
+<fieldset class:list={['radio-group', className]} {...rest}>
+  {label ? <legend class="radio-group_label body-md">{label}</legend> : <legend class="sr-only">{srLabel}</legend>}
   <div class="radio-group_list">
     {options.map((option) => (
       <label class="radio-group_item body-sm">

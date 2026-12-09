@@ -54,7 +54,7 @@ const slideItems =
   </div>
 
   {slideItems.length > 0 && (
-    <div class="architecture_slider" data-grow-slider aria-roledescription="carousel" aria-label="Фото архітектури">
+    <div class="architecture_slider" data-grow-slider role="region" aria-roledescription="carousel" aria-label="Фото архітектури">
       {/* Slides are a list; the arrows stay outside it (a <ul> holds only <li>) */}
       <ul>
         {slideItems.map((slide, i) => (
@@ -63,6 +63,7 @@ const slideItems =
             data-slide
             data-state={i === 0 ? 'active' : undefined}
             aria-hidden={i === 0 ? undefined : 'true'}
+            role="group"
             aria-roledescription="slide"
           >
             <SanityImage

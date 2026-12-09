@@ -78,8 +78,9 @@ const pos = (x: number, y: number) => `--x: ${x}; --y: ${y};`;
           ))}
         </ul>
         {parkings.map((p) => (
-          <span class="territory_parking body-md" style={pos(p.x, p.y)} aria-label="Паркінг">
-            P
+          <span class="territory_parking body-md" style={pos(p.x, p.y)}>
+            <span aria-hidden="true">P</span>
+            <span class="sr-only">Паркінг</span>
           </span>
         ))}
         <span class="territory_entry" aria-hidden="true"></span>

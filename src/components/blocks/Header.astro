@@ -18,7 +18,7 @@ const items = nav.filter((item) => item.label && item.href);
 ---
 
 <header class:list={['header', className]} data-header {...rest}>
-  <div class="header_bar" data-theme={theme === 'dark' ? 'dark' : undefined}>
+  <div class="header_bar" data-header-bar data-theme={theme === 'dark' ? 'dark' : undefined}>
     <div class="header_container container">
       <a href="/" class="header_logo" aria-label="FJELL — на головну">
         <Logo aria-hidden="true" />
