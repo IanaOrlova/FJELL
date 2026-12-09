@@ -2,7 +2,7 @@
 // Settings (Cloudflare → the Pages project → Settings → Variables and Secrets; locally — .dev.vars):
 //   RESEND_API_KEY  — secret, Resend API key (resend.com → API Keys)
 //   LEAD_EMAIL_TO   — where submissions go (without a verified domain in Resend: only the Resend account email)
-//   LEAD_EMAIL_FROM — sender; default "Сайт <onboarding@resend.dev>" (works without a domain)
+//   LEAD_EMAIL_FROM — sender; default "FJELL <onboarding@resend.dev>" (works without a domain)
 // Spam protection: a honeypot field, a minimum fill time and a simple per-IP rate limit.
 // Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 sending failed.
 
@@ -60,7 +60,11 @@ function pageAddress(value: string, request: Request): string {
   for (const candidate of [value, request.headers.get('Referer') ?? '']) {
     try {
       const url = new URL(candidate);
-      if (url.host === host && /^https?:$/.test(url.protocol)) return url.href.slice(0, 500);
+      if (url.host === host && /^https?:$/.test(url.protocol)) {
+        // The #anchor is the last menu section visited, not where the form is — drop it, keep the UTM tags
+        url.hash = '';
+        return url.href.slice(0, 500);
+      }
     } catch {
       // not a URL — try the next source
     }
@@ -105,17 +109,19 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   const source = FORM_TITLES[formName] ?? formName ?? 'Сайт';
   const rows = FIELDS.filter(([name]) => field(name)).map(([name, label]) => [label, field(name)]);
   const page = pageAddress(field('page'), request);
+  const preview = ['name', 'phone', 'email'].map(field).filter(Boolean).join(', ');
 
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: env.LEAD_EMAIL_FROM || 'Сайт <onboarding@resend.dev>',
+      from: env.LEAD_EMAIL_FROM || 'FJELL <onboarding@resend.dev>',
       to: env.LEAD_EMAIL_TO.split(',').map((address) => address.trim()),
       reply_to: email,
       subject: `Нова заявка: ${field('name')} — ${source}`,
       text: [...rows.map(([label, value]) => `${label}: ${value}`), '', `Звідки: ${source}`, page && `Сторінка: ${page}`].join('\n'),
-      html: `<table cellpadding="6">${rows
+      // Hidden first line: the inbox preview shows it instead of the table cells glued together
+      html: `<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(preview)}</div><table cellpadding="6">${rows
         .map(([label, value]) => `<tr><td><b>${escapeHtml(label)}</b></td><td>${escapeHtml(value)}</td></tr>`)
         .join('')}</table><p>Звідки: ${escapeHtml(source)}${
         page ? `<br>Сторінка: <a href="${escapeHtml(page)}">${escapeHtml(page)}</a>` : ''
