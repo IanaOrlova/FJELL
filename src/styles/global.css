@@ -222,6 +222,32 @@
    Utilities
    ========================================================= */
 @layer utilities {
+  /* --- Scroll parallax (desktop only) ---
+     [data-parallax] drifts while its section passes through the screen: from +distance to −distance.
+     The distance is set by the component: --parallax-x / --parallax-y (fluid sizes).
+     Pure CSS (scroll-driven animation): browsers without support, tablet / mobile and reduced motion get a static image.
+     Uses `translate`, so it combines with an element's own `transform`.
+     Ancestors must cut overflow with `overflow: clip`, never `hidden`: hidden makes a scroll container,
+     the timeline binds to it instead of the page and the element stops moving. */
+  @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      [data-parallax] {
+        animation: parallax linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  @keyframes parallax {
+    from {
+      translate: var(--parallax-x, 0) var(--parallax-y, 0);
+    }
+
+    to {
+      translate: calc(var(--parallax-x, 0) * -1) calc(var(--parallax-y, 0) * -1);
+    }
+  }
+
   /* --- Accessibility --- */
   .sr-only {
     position: absolute;

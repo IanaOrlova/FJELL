@@ -23,16 +23,17 @@ const hasTitle = Boolean(titleLine1 || titleLine2);
 
 <section class:list={['about', className]} aria-labelledby={hasTitle ? 'about-title' : undefined} {...rest}>
   <div class="about_inner container">
-    <StaticImage src={fog} alt="" sizes="(max-width: 479px) 231vw, (max-width: 991px) 118vw, 59vw" class="about_fog" aria-hidden="true" />
+    <StaticImage src={fog} alt="" sizes="(max-width: 479px) 231vw, (max-width: 991px) 118vw, 59vw" class="about_fog" aria-hidden="true" data-parallax />
 
     <SanityImage
       image={imageSmall}
       fallback={defaultImages.aboutSmall}
       sizes="(max-width: 479px) 44vw, (max-width: 991px) 28vw, 14vw"
       class="about_photo-small"
+      data-parallax
     />
-    <SanityImage image={imageMain} fallback={defaultImages.aboutMain} sizes="24vw" class="about_photo-main" />
-    <SanityImage image={imageTop} fallback={defaultImages.aboutTop} sizes="16vw" class="about_photo-top" />
+    <SanityImage image={imageMain} fallback={defaultImages.aboutMain} sizes="24vw" class="about_photo-main" data-parallax />
+    <SanityImage image={imageTop} fallback={defaultImages.aboutTop} sizes="16vw" class="about_photo-top" data-parallax />
 
     <div class="about_content">
       {hasTitle && (
@@ -70,6 +71,25 @@ const hasTitle = Boolean(titleLine1 || titleLine2);
       position: relative;
       min-height: calc(620 / 16 * 1rem * var(--fluid-scale));
       padding-top: var(--size-80);
+    }
+
+    /* Parallax distances (desktop only, global.css → [data-parallax]): every layer moves at its own speed,
+       so the photos and the fog "float" at different depths */
+    .about_photo-small {
+      --parallax-y: var(--size-40);
+    }
+
+    .about_photo-main {
+      --parallax-y: var(--size-80);
+    }
+
+    .about_photo-top {
+      --parallax-y: calc(-50 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .about_fog {
+      --parallax-x: var(--size-60);
+      --parallax-y: var(--size-20);
     }
 
     .about_fog {

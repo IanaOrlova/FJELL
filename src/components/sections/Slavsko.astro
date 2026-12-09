@@ -62,14 +62,16 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
           fallback={defaultImages.slavskoMain}
           sizes="(max-width: 479px) 90vw, (max-width: 991px) 83vw, 42vw"
           class="slavsko_photo"
+          data-parallax
         />
         <SanityImage
           image={imageSecondary}
           fallback={defaultImages.slavskoSecondary}
           sizes="(max-width: 991px) 34vw, 20vw"
           class="slavsko_photo --is--last mobile-hide"
+          data-parallax
         />
-        <StaticImage src={fog} alt="" sizes="(max-width: 479px) 207vw, (max-width: 991px) 105vw, 53vw" class="slavsko_fog" aria-hidden="true" />
+        <StaticImage src={fog} alt="" sizes="(max-width: 479px) 207vw, (max-width: 991px) 105vw, 53vw" class="slavsko_fog" aria-hidden="true" data-parallax />
       </div>
     </div>
 
@@ -131,7 +133,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       position: relative;
       padding-block: var(--section-padding-lg);
       color: var(--text-always-clay);
-      overflow: hidden;
+      overflow: clip; /* clip, not hidden: hidden makes a scroll container and freezes the parallax */
       isolation: isolate;
     }
 
@@ -189,6 +191,21 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       gap: var(--gap-lg);
       max-width: calc(678 / 16 * 1rem * var(--fluid-scale));
       margin-top: var(--gap-3xl);
+    }
+
+    /* Parallax distances (desktop only, global.css → [data-parallax]): the small front photo moves faster
+       than the large one behind it, the fog drifts sideways */
+    .slavsko_photo {
+      --parallax-y: var(--size-40);
+    }
+
+    .slavsko_photo.--is--last {
+      --parallax-y: var(--size-80);
+    }
+
+    .slavsko_fog {
+      --parallax-x: var(--size-60);
+      --parallax-y: var(--size-20);
     }
 
     /* Photos: large + small overlapping + fog texture (opacity 24%) */
