@@ -2,44 +2,48 @@
    --viewport-width ставить src/scripts/fluid.js (ширина вікна без скролбару, не більше --max).
    Значення, які дизайнер змінює у Figma (left-right, column-gap…), — у src/styles/tokens/frame.css. */
 
-:root {
-  --reference: 1536; /* ширина макета desktop */
-  --max: 1536; /* ширше — макет не росте */
-  --min: 320; /* вужче — макет не зменшується */
-
-  /* Fallback без JS: 100vw без одиниць недоступний, тому рахуємо масштаб напряму */
-  --fluid-scale: min(calc(100vw / (var(--reference) * 1px)), calc(var(--max) / var(--reference)));
-}
-
-/* Коли fluid.js поставив --viewport-width — точний масштаб (без скролбару, з мінімумом) */
-:root[style*='--viewport-width'] {
-  --fluid-scale: calc(max(var(--viewport-width), var(--min)) / var(--reference));
-}
-
-@media (max-width: 991px) {
+@layer tokens {
   :root {
-    --reference: 768;
+    --reference: 1536; /* ширина макета desktop */
+    --max: 1536; /* ширше — макет не росте */
+    --min: 320; /* вужче — макет не зменшується */
+
+    /* Fallback без JS: 100vw без одиниць недоступний, тому рахуємо масштаб напряму */
+    --fluid-scale: min(calc(100vw / (var(--reference) * 1px)), calc(var(--max) / var(--reference)));
+  }
+
+  /* Коли fluid.js поставив --viewport-width — точний масштаб (без скролбару, з мінімумом) */
+  :root[style*='--viewport-width'] {
+    --fluid-scale: calc(max(var(--viewport-width), var(--min)) / var(--reference));
+  }
+
+  @media (max-width: 991px) {
+    :root {
+      --reference: 768;
+    }
+  }
+
+  @media (max-width: 479px) {
+    :root {
+      --reference: 390;
+    }
   }
 }
 
-@media (max-width: 479px) {
-  :root {
-    --reference: 390;
-  }
-}
-
-/* Контейнер: увесь контент секції лежить у ньому (секція → контейнер → контент).
-   Desktop — ширина 12 колонок з Figma (--container-width-12col = 1420), по центру.
-   Tablet / mobile — 100% ширини з бічними відступами з Figma (--container-padding-left-right = 40 / 20). */
-.container {
-  width: 100%;
-  max-width: var(--container-width-12col);
-  margin-inline: auto;
-}
-
-@media (max-width: 991px) {
+@layer components {
+  /* Контейнер: увесь контент секції лежить у ньому (секція → контейнер → контент).
+     Desktop — ширина 12 колонок з Figma (--container-width-12col = 1420), по центру.
+     Tablet / mobile — 100% ширини з бічними відступами з Figma (--container-padding-left-right = 40 / 20). */
   .container {
-    max-width: none;
-    padding-inline: var(--container-padding-left-right);
+    width: 100%;
+    max-width: var(--container-width-12col);
+    margin-inline: auto;
+  }
+
+  @media (max-width: 991px) {
+    .container {
+      max-width: none;
+      padding-inline: var(--container-padding-left-right);
+    }
   }
 }

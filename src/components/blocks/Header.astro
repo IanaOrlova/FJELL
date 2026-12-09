@@ -17,36 +17,36 @@ const items = nav.filter((item) => item.label && item.href);
 <header class:list={['header', className]} data-header {...rest}>
   <div class="header_bar">
     <div class="header_container container">
-    <a href="/" class="header_logo" aria-label="FJELL — на головну">
-      <Logo aria-hidden="true" />
-    </a>
+      <a href="/" class="header_logo" aria-label="FJELL — на головну">
+        <Logo aria-hidden="true" />
+      </a>
 
-    {items.length > 0 && (
-      <nav class="desktop-only" aria-label="Головне меню">
-        <ul class="header_list">
-          {items.map((item) => (
-            <li>
-              <a href={item.href} class="header_link button_text">
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )}
+      {items.length > 0 && (
+        <nav class="desktop-only" aria-label="Головне меню">
+          <ul class="header_list">
+            {items.map((item) => (
+              <li>
+                <a href={item.href} class="header_link button_text">
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
-    <button
-      type="button"
-      class="header_burger desktop-hide"
-      data-menu-toggle
-      aria-expanded="false"
-      aria-controls="mobile-menu"
-      aria-label="Меню"
-    >
-      <span class="header_burger-line"></span>
-      <span class="header_burger-line"></span>
-      <span class="header_burger-line"></span>
-    </button>
+      <button
+        type="button"
+        class="header_burger desktop-hide"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Меню"
+      >
+        <span class="header_burger-line"></span>
+        <span class="header_burger-line"></span>
+        <span class="header_burger-line"></span>
+      </button>
     </div>
   </div>
 
@@ -75,150 +75,152 @@ const items = nav.filter((item) => item.label && item.href);
 </header>
 
 <style is:global>
-  .header {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 100;
-  }
-
-  .header_bar {
-    padding-block: var(--gap-xl);
-    /* bg/section з прозорістю 10% — як у navbar Figma */
-    background-color: color-mix(in srgb, var(--bg-section) 10%, transparent);
-    transition: background-color var(--duration-base) var(--ease-out);
-  }
-
-  /* Після скролу шапка стає щільнішою, щоб читалася поверх будь-якого фону */
-  .header[data-scrolled] .header_bar,
-  html[data-menu-open] .header_bar {
-    background-color: color-mix(in srgb, var(--bg-section) 85%, transparent);
-    backdrop-filter: blur(calc(8 / 16 * 1rem * var(--fluid-scale)));
-  }
-
-  .header_container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--gap-2xl);
-  }
-
-  .header_logo {
-    display: block;
-    flex-shrink: 0;
-    width: calc(142.31 / 16 * 1rem * var(--fluid-scale));
-    height: var(--size-32);
-    color: var(--text-link-default);
-  }
-
-  .header_list {
-    display: flex;
-    gap: var(--gap-2xl);
-  }
-
-  .header_link {
-    display: block;
-    color: var(--text-link-default);
-    white-space: nowrap;
-    transition: color var(--duration-fast) var(--ease-out);
-  }
-
-  @media (hover: hover) {
-    .header_link:hover {
-      color: var(--text-link-hover);
+  @layer components {
+    .header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 100;
     }
-  }
 
-  /* Бургер (burger у Figma): світлий квадрат 40×40 з трьома лініями, у відкритому стані — хрестик */
-  .header_burger {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: calc(5 / 16 * 1rem * var(--fluid-scale));
-    width: var(--size-40);
-    height: var(--size-40);
-    border-radius: var(--border-radius-xs);
-    background-color: var(--icon-default-clay-light);
-    color: var(--text-link-default);
-  }
-
-  .header_burger-line {
-    display: block;
-    width: var(--size-20);
-    height: 2px;
-    background-color: currentColor;
-    transition:
-      transform var(--duration-base) var(--ease-out),
-      opacity var(--duration-fast) var(--ease-out);
-  }
-
-  .header_burger[aria-expanded='true'] .header_burger-line:nth-child(1) {
-    transform: translateY(calc(7 / 16 * 1rem * var(--fluid-scale))) rotate(45deg);
-  }
-
-  .header_burger[aria-expanded='true'] .header_burger-line:nth-child(2) {
-    opacity: 0;
-  }
-
-  .header_burger[aria-expanded='true'] .header_burger-line:nth-child(3) {
-    transform: translateY(calc(-7 / 16 * 1rem * var(--fluid-scale))) rotate(-45deg);
-  }
-
-  /* Меню (menu у Figma): на весь екран під шапкою */
-  .header_menu {
-    position: fixed;
-    inset: calc(80 / 16 * 1rem * var(--fluid-scale)) 0 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--gap-4xl);
-    padding-block: var(--section-padding-md);
-    overflow-y: auto;
-    background-color: var(--bg-section);
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity var(--duration-base) var(--ease-out),
-      visibility var(--duration-base) var(--ease-out);
-  }
-
-  html[data-menu-open] .header_menu {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  .header_menu-list {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--gap-3xl);
-  }
-
-  .header_menu-link {
-    color: var(--text-always-primary);
-    transition: color var(--duration-fast) var(--ease-out);
-  }
-
-  @media (hover: hover) {
-    .header_menu-link:hover {
-      color: var(--text-link-hover);
+    .header_bar {
+      padding-block: var(--gap-xl);
+      /* bg/section з прозорістю 10% — як у navbar Figma */
+      background-color: color-mix(in srgb, var(--bg-section) 10%, transparent);
+      transition: background-color var(--duration-base) var(--ease-out);
     }
-  }
 
-  .header_menu-button {
-    width: 100%;
-  }
+    /* Після скролу шапка стає щільнішою, щоб читалася поверх будь-якого фону */
+    .header[data-scrolled] .header_bar,
+    html[data-menu-open] .header_bar {
+      background-color: color-mix(in srgb, var(--bg-section) 85%, transparent);
+      backdrop-filter: blur(calc(8 / 16 * 1rem * var(--fluid-scale)));
+    }
 
-  @media (max-width: 479px) {
+    .header_container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap-2xl);
+    }
+
     .header_logo {
-      width: calc(124.52 / 16 * 1rem * var(--fluid-scale));
-      height: var(--size-28);
+      display: block;
+      flex-shrink: 0;
+      width: calc(142.31 / 16 * 1rem * var(--fluid-scale));
+      height: var(--size-32);
+      color: var(--text-link-default);
     }
 
+    .header_list {
+      display: flex;
+      gap: var(--gap-2xl);
+    }
+
+    .header_link {
+      display: block;
+      color: var(--text-link-default);
+      white-space: nowrap;
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .header_link:hover {
+        color: var(--text-link-hover);
+      }
+    }
+
+    /* Бургер (burger у Figma): світлий квадрат 40×40 з трьома лініями, у відкритому стані — хрестик */
+    .header_burger {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(5 / 16 * 1rem * var(--fluid-scale));
+      width: var(--size-40);
+      height: var(--size-40);
+      border-radius: var(--border-radius-xs);
+      background-color: var(--icon-default-clay-light);
+      color: var(--text-link-default);
+    }
+
+    .header_burger-line {
+      display: block;
+      width: var(--size-20);
+      height: 2px;
+      background-color: currentColor;
+      transition:
+        transform var(--duration-base) var(--ease-out),
+        opacity var(--duration-fast) var(--ease-out);
+    }
+
+    .header_burger[aria-expanded='true'] .header_burger-line:nth-child(1) {
+      transform: translateY(calc(7 / 16 * 1rem * var(--fluid-scale))) rotate(45deg);
+    }
+
+    .header_burger[aria-expanded='true'] .header_burger-line:nth-child(2) {
+      opacity: 0;
+    }
+
+    .header_burger[aria-expanded='true'] .header_burger-line:nth-child(3) {
+      transform: translateY(calc(-7 / 16 * 1rem * var(--fluid-scale))) rotate(-45deg);
+    }
+
+    /* Меню (menu у Figma): на весь екран під шапкою */
     .header_menu {
-      inset: calc(72 / 16 * 1rem * var(--fluid-scale)) 0 0;
+      position: fixed;
+      inset: calc(80 / 16 * 1rem * var(--fluid-scale)) 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap-4xl);
+      padding-block: var(--section-padding-md);
+      overflow-y: auto;
+      background-color: var(--bg-section);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity var(--duration-base) var(--ease-out),
+        visibility var(--duration-base) var(--ease-out);
+    }
+
+    html[data-menu-open] .header_menu {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .header_menu-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--gap-3xl);
+    }
+
+    .header_menu-link {
+      color: var(--text-always-primary);
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .header_menu-link:hover {
+        color: var(--text-link-hover);
+      }
+    }
+
+    .header_menu-button {
+      width: 100%;
+    }
+
+    @media (max-width: 479px) {
+      .header_logo {
+        width: calc(124.52 / 16 * 1rem * var(--fluid-scale));
+        height: var(--size-28);
+      }
+
+      .header_menu {
+        inset: calc(72 / 16 * 1rem * var(--fluid-scale)) 0 0;
+      }
     }
   }
 </style>

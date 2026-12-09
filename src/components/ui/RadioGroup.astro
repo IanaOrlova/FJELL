@@ -23,62 +23,64 @@ const { name, label, options, class: className } = Astro.props;
 </fieldset>
 
 <style is:global>
-  .radio-group {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-width: 0;
-    color: var(--text-default-primary);
-  }
-
-  .radio-group_label {
-    padding: 0;
-    margin-bottom: var(--gap-sm);
-  }
-
-  .radio-group_list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--gap-md) var(--gap-xl);
-  }
-
-  .radio-group_item {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--gap-tiny);
-    cursor: pointer;
-  }
-
-  /* Кружок 24×24: обведення 2px, вибраний — бордова крапка (radio-visual у Figma) */
-  .radio-group_input {
-    appearance: none;
-    flex-shrink: 0;
-    width: var(--size-24);
-    height: var(--size-24);
-    margin: 0;
-    border: 2px solid var(--icon-default-grey);
-    border-radius: var(--border-radius-full);
-    background-color: var(--bg-card-white);
-    cursor: pointer;
-    transition:
-      border-color var(--duration-fast) var(--ease-out),
-      box-shadow var(--duration-fast) var(--ease-out);
-  }
-
-  @media (hover: hover) {
-    .radio-group_item:hover .radio-group_input {
-      border-color: var(--stroke-brand);
+  @layer components {
+    .radio-group {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+      color: var(--text-default-primary);
     }
-  }
 
-  .radio-group_input:checked {
-    border-color: var(--stroke-brand);
-    background-color: var(--stroke-brand);
-    box-shadow: inset 0 0 0 3px var(--bg-card-white);
-  }
+    .radio-group_label {
+      padding: 0;
+      margin-bottom: var(--gap-sm);
+    }
 
-  .radio-group_input:focus-visible {
-    outline: 2px solid var(--stroke-brand);
-    outline-offset: 2px;
+    .radio-group_list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--gap-md) var(--gap-xl);
+    }
+
+    .radio-group_item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--gap-tiny);
+      cursor: pointer;
+    }
+
+    /* Кружок 24×24: обведення 2px, вибраний — бордова крапка (radio-visual у Figma) */
+    .radio-group_input {
+      appearance: none;
+      flex-shrink: 0;
+      width: var(--size-24);
+      height: var(--size-24);
+      margin: 0;
+      border: 2px solid var(--icon-default-grey);
+      border-radius: var(--border-radius-full);
+      background-color: var(--bg-card-white);
+      cursor: pointer;
+      transition:
+        border-color var(--duration-fast) var(--ease-out),
+        box-shadow var(--duration-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .radio-group_item:hover .radio-group_input {
+        border-color: var(--stroke-brand);
+      }
+    }
+
+    .radio-group_input:checked {
+      border-color: var(--stroke-brand);
+      background-color: var(--stroke-brand);
+      box-shadow: inset 0 0 0 3px var(--bg-card-white);
+    }
+
+    .radio-group_input:focus-visible {
+      outline: 2px solid var(--stroke-brand);
+      outline-offset: 2px;
+    }
   }
 </style>

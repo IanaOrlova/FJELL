@@ -1,135 +1,137 @@
 /* Службові класи семантичних токенів: властивість-розмір
    ЗГЕНЕРОВАНО з design/figma-variables.json (node scripts/build-tokens.mjs). Не редагувати вручну. */
 
-/* Відступ між елементами */
-.gap-tiny {
-  gap: var(--gap-tiny) !important;
-}
-.gap-xs {
-  gap: var(--gap-xs) !important;
-}
-.gap-sm {
-  gap: var(--gap-sm) !important;
-}
-.gap-md {
-  gap: var(--gap-md) !important;
-}
-.gap-lg {
-  gap: var(--gap-lg) !important;
-}
-.gap-xl {
-  gap: var(--gap-xl) !important;
-}
-.gap-2xl {
-  gap: var(--gap-2xl) !important;
-}
-.gap-3xl {
-  gap: var(--gap-3xl) !important;
-}
-.gap-4xl {
-  gap: var(--gap-4xl) !important;
-}
+@layer utilities {
+  /* Відступ між елементами */
+  .gap-tiny {
+    gap: var(--gap-tiny);
+  }
+  .gap-xs {
+    gap: var(--gap-xs);
+  }
+  .gap-sm {
+    gap: var(--gap-sm);
+  }
+  .gap-md {
+    gap: var(--gap-md);
+  }
+  .gap-lg {
+    gap: var(--gap-lg);
+  }
+  .gap-xl {
+    gap: var(--gap-xl);
+  }
+  .gap-2xl {
+    gap: var(--gap-2xl);
+  }
+  .gap-3xl {
+    gap: var(--gap-3xl);
+  }
+  .gap-4xl {
+    gap: var(--gap-4xl);
+  }
 
-/* Вертикальні відступи секції */
-.padding-sm {
-  padding-block: var(--section-padding-sm) !important;
-}
-.padding-md {
-  padding-block: var(--section-padding-md) !important;
-}
-.padding-lg {
-  padding-block: var(--section-padding-lg) !important;
-}
+  /* Вертикальні відступи секції */
+  .padding-sm {
+    padding-block: var(--section-padding-sm);
+  }
+  .padding-md {
+    padding-block: var(--section-padding-md);
+  }
+  .padding-lg {
+    padding-block: var(--section-padding-lg);
+  }
 
-/* Радіуси */
-.border-radius-xs {
-  border-radius: var(--border-radius-xs) !important;
-}
-.border-radius-sm {
-  border-radius: var(--border-radius-sm) !important;
-}
-.border-radius-md {
-  border-radius: var(--border-radius-md) !important;
-}
-.border-radius-lg {
-  border-radius: var(--border-radius-lg) !important;
-}
-.border-radius-xl {
-  border-radius: var(--border-radius-xl) !important;
-}
-.border-radius-full {
-  border-radius: var(--border-radius-full) !important;
-}
+  /* Радіуси */
+  .border-radius-xs {
+    border-radius: var(--border-radius-xs);
+  }
+  .border-radius-sm {
+    border-radius: var(--border-radius-sm);
+  }
+  .border-radius-md {
+    border-radius: var(--border-radius-md);
+  }
+  .border-radius-lg {
+    border-radius: var(--border-radius-lg);
+  }
+  .border-radius-xl {
+    border-radius: var(--border-radius-xl);
+  }
+  .border-radius-full {
+    border-radius: var(--border-radius-full);
+  }
 
-/* Товщина бордера */
-.border-width-sm {
-  border-width: var(--border-width-sm) !important;
-}
-.border-width-md {
-  border-width: var(--border-width-md) !important;
-}
-.border-width-lg {
-  border-width: var(--border-width-lg) !important;
-}
+  /* Товщина бордера */
+  .border-width-sm {
+    border-width: var(--border-width-sm);
+  }
+  .border-width-md {
+    border-width: var(--border-width-md);
+  }
+  .border-width-lg {
+    border-width: var(--border-width-lg);
+  }
 
-/* Розмір іконки */
-.icon-tiny {
-  width: var(--icon-height-tiny) !important;
-  height: var(--icon-height-tiny) !important;
-}
-.icon-sm {
-  width: var(--icon-height-sm) !important;
-  height: var(--icon-height-sm) !important;
-}
-.icon-md {
-  width: var(--icon-height-md) !important;
-  height: var(--icon-height-md) !important;
-}
-.icon-lg {
-  width: var(--icon-height-lg) !important;
-  height: var(--icon-height-lg) !important;
-}
+  /* Розмір іконки */
+  .icon-tiny {
+    width: var(--icon-height-tiny);
+    height: var(--icon-height-tiny);
+  }
+  .icon-sm {
+    width: var(--icon-height-sm);
+    height: var(--icon-height-sm);
+  }
+  .icon-md {
+    width: var(--icon-height-md);
+    height: var(--icon-height-md);
+  }
+  .icon-lg {
+    width: var(--icon-height-lg);
+    height: var(--icon-height-lg);
+  }
 
-/* Колір тексту */
-.text-default-primary {
-  color: var(--text-default-primary) !important;
-}
-.text-default-secondary {
-  color: var(--text-default-secondary) !important;
-}
-.text-default-brand {
-  color: var(--text-default-brand) !important;
-}
-.text-always-white {
-  color: var(--text-always-white) !important;
-}
-.text-always-white-a80 {
-  color: var(--text-always-white-a80) !important;
-}
-.text-always-clay {
-  color: var(--text-always-clay) !important;
-}
-.text-always-primary {
-  color: var(--text-always-primary) !important;
-}
-.text-always-secondary {
-  color: var(--text-always-secondary) !important;
-}
-.text-inverse-primary {
-  color: var(--text-inverse-primary) !important;
-}
-.text-inverse-secondary {
-  color: var(--text-inverse-secondary) !important;
-}
-.text-link-default {
-  color: var(--text-link-default) !important;
-}
-.text-link-hover {
-  color: var(--text-link-hover) !important;
-}
-.text-link-invert {
-  color: var(--text-link-invert) !important;
-}
-.text-link-invert-hover {
-  color: var(--text-link-invert-hover) !important;
+  /* Колір тексту */
+  .text-default-primary {
+    color: var(--text-default-primary);
+  }
+  .text-default-secondary {
+    color: var(--text-default-secondary);
+  }
+  .text-default-brand {
+    color: var(--text-default-brand);
+  }
+  .text-always-white {
+    color: var(--text-always-white);
+  }
+  .text-always-white-a80 {
+    color: var(--text-always-white-a80);
+  }
+  .text-always-clay {
+    color: var(--text-always-clay);
+  }
+  .text-always-primary {
+    color: var(--text-always-primary);
+  }
+  .text-always-secondary {
+    color: var(--text-always-secondary);
+  }
+  .text-inverse-primary {
+    color: var(--text-inverse-primary);
+  }
+  .text-inverse-secondary {
+    color: var(--text-inverse-secondary);
+  }
+  .text-link-default {
+    color: var(--text-link-default);
+  }
+  .text-link-hover {
+    color: var(--text-link-hover);
+  }
+  .text-link-invert {
+    color: var(--text-link-invert);
+  }
+  .text-link-invert-hover {
+    color: var(--text-link-invert-hover);
+  }
 }

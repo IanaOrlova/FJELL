@@ -107,38 +107,40 @@ const id = (field: string) => `${formName}-${field}`;
 </div>
 
 <style is:global>
-  .lead-form_form {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--gap-2xl);
-  }
+  @layer components {
+    .lead-form_form {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--gap-2xl);
+    }
 
-  .lead-form_fields {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-sm);
-    width: 100%;
-  }
-
-  /* Стани після відправки показує form-submit.js */
-  .lead-form_success,
-  .lead-form_fail {
-    display: none;
-  }
-
-  .lead-form_success > * + * {
-    margin-top: var(--gap-md);
-  }
-
-  .lead-form_fail {
-    margin-top: var(--gap-lg);
-    color: var(--input-text-error);
-  }
-
-  @media (max-width: 479px) {
-    .lead-form_form .lead-form_submit {
+    .lead-form_fields {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-sm);
       width: 100%;
+    }
+
+    /* Стани після відправки показує form-submit.js */
+    .lead-form_success,
+    .lead-form_fail {
+      display: none;
+    }
+
+    .lead-form_success > * + * {
+      margin-top: var(--gap-md);
+    }
+
+    .lead-form_fail {
+      margin-top: var(--gap-lg);
+      color: var(--input-text-error);
+    }
+
+    @media (max-width: 479px) {
+      .lead-form_form .lead-form_submit {
+        width: 100%;
+      }
     }
   }
 </style>

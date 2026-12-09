@@ -75,8 +75,10 @@ const fallbackWidths = fallback
 )}
 
 <style is:global>
-  /* <picture> не впливає на розкладку: стилі задаються самому <img> */
-  .sanity-image_picture {
-    display: contents;
+  @layer components {
+    /* <picture> не впливає на розкладку: стилі задаються самому <img> */
+    .sanity-image_picture {
+      display: contents;
+    }
   }
 </style>

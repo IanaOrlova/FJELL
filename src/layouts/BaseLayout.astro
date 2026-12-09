@@ -38,6 +38,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Порядок каскадних шарів — першим у документі, щоб не залежати від порядку збірки CSS (див. global.css) */}
+    <style is:inline>
+      @layer tokens, reset, base, vendor, typography, components, utilities;
+    </style>
     <!-- Fluid-масштабування до першого рендеру: код не змінювати (src/scripts/fluid.js) -->
     <script is:inline set:html={fluidScript} />
     <link rel="preload" href={geistMediumCyrillic} as="font" type="font/woff2" crossorigin />

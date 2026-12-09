@@ -124,325 +124,327 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
 </script>
 
 <style is:global>
-  .slavsko {
-    position: relative;
-    padding-block: var(--section-padding-lg);
-    color: var(--text-always-clay);
-    overflow: hidden;
-    isolation: isolate;
-  }
-
-  .slavsko_bg {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-color: var(--icon-default-primary);
-  }
-
-  /* Затемнення 40% поверх фото (у Figma — rgba(0,0,0,0.4), окремого токена немає) */
-  .slavsko_bg::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-color: rgb(0 0 0 / 0.4);
-  }
-
-  .slavsko_bg-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center bottom;
-  }
-
-  /* Desktop: колонки контейнера 1420 за макетом: 679 | 31 | 210 | 132 | 368 */
-  .slavsko_inner {
-    display: grid;
-    grid-template-columns:
-      calc(679 / 16 * 1rem * var(--fluid-scale)) calc(31 / 16 * 1rem * var(--fluid-scale))
-      calc(210 / 16 * 1rem * var(--fluid-scale)) calc(132 / 16 * 1rem * var(--fluid-scale))
-      calc(368 / 16 * 1rem * var(--fluid-scale));
-  }
-
-  .slavsko_content {
-    grid-column: 1;
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Desktop і tablet: два рядки, другий зі зсувом, без переносів */
-  .slavsko_title-line {
-    display: block;
-    white-space: nowrap;
-  }
-
-  .slavsko_title-line.--is--last {
-    padding-left: var(--size-100);
-  }
-
-  .slavsko_texts {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-lg);
-    max-width: calc(678 / 16 * 1rem * var(--fluid-scale));
-    margin-top: var(--gap-3xl);
-  }
-
-  /* Фото: велике + мале з накладанням + текстура туману (opacity 24%) */
-  .slavsko_media {
-    position: relative;
-    width: calc(637 / 16 * 1rem * var(--fluid-scale));
-    height: calc(653 / 16 * 1rem * var(--fluid-scale));
-    margin-top: calc(52 / 16 * 1rem * var(--fluid-scale));
-  }
-
-  .slavsko_photo {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: calc(358 / 16 * 1rem * var(--fluid-scale));
-    object-fit: cover;
-  }
-
-  .slavsko_photo.--is--last {
-    top: calc(287 / 16 * 1rem * var(--fluid-scale));
-    left: calc(165 / 16 * 1rem * var(--fluid-scale));
-    width: calc(297 / 16 * 1rem * var(--fluid-scale));
-    height: calc(366 / 16 * 1rem * var(--fluid-scale));
-  }
-
-  .slavsko_fog {
-    position: absolute;
-    top: calc(-16 / 16 * 1rem * var(--fluid-scale));
-    left: calc(168 / 16 * 1rem * var(--fluid-scale));
-    width: calc(805 / 16 * 1rem * var(--fluid-scale));
-    max-width: none;
-    height: calc(308 / 16 * 1rem * var(--fluid-scale));
-    object-fit: cover;
-    opacity: 0.24;
-    pointer-events: none;
-  }
-
-  .slavsko_features {
-    grid-column: 3;
-    grid-row: 1;
-    align-self: end;
-    display: flex;
-    flex-direction: column;
-    gap: var(--size-16);
-    margin-bottom: var(--size-80);
-    padding-left: var(--size-24);
-  }
-
-  .slavsko_features li {
-    list-style: disc;
-  }
-
-  /* ---------- Карта ---------- */
-  .slavsko_map {
-    grid-column: 5;
-    grid-row: 1;
-    margin-top: var(--size-6);
-    /* Одиниця карти — 1px макета у fluid-масштабі */
-    --map-unit: calc(1 / 16 * 1rem * var(--fluid-scale));
-    position: relative;
-    width: calc(368 * var(--map-unit));
-    height: calc(1069 * var(--map-unit));
-    color: var(--text-always-clay);
-  }
-
-  .slavsko_map-graphic {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    color: var(--stroke-alw-white);
-  }
-
-  .slavsko_map-graphic [data-map-logo] {
-    color: var(--text-always-clay);
-  }
-
-  .slavsko_map-point {
-    position: absolute;
-    left: calc(var(--x) * var(--map-unit));
-    top: calc(var(--y) * var(--map-unit));
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-lg);
-    width: calc(124 * var(--map-unit));
-  }
-
-  .slavsko_map-dot {
-    position: absolute;
-    left: calc(var(--dx) * var(--map-unit));
-    top: calc(var(--dy) * var(--map-unit));
-    width: var(--size-15);
-    height: var(--size-15);
-    border-radius: var(--border-radius-full);
-    background-color: var(--icon-default-clay-light);
-  }
-
-  .slavsko_map-icon {
-    width: var(--size-40);
-    height: var(--size-40);
-    color: var(--icon-default-alw-white);
-  }
-
-  .slavsko_map-texts {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-sm);
-  }
-
-  /* ---------- Анімація (лише коли скрипт поставив data-animate) ---------- */
-  .slavsko_map[data-animate] [data-map-logo] {
-    opacity: 0;
-    transform: scale(0.92);
-    transform-origin: 47.6% 52%;
-    transform-box: view-box;
-    transition:
-      opacity var(--duration-slow) var(--ease-out),
-      transform var(--duration-slow) var(--ease-out);
-  }
-
-  /* Маршрут — path з pathLength="1": зсув штриха від 1 до 0 «малює» лінію */
-  .slavsko_map[data-animate] [data-map-route] {
-    stroke-dasharray: 1 1;
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 1.4s var(--ease-in-out);
-    transition-delay: calc(0.6s + var(--i) * 0.12s);
-  }
-
-  .slavsko_map[data-animate] .slavsko_map-point {
-    opacity: 0;
-    transform: translateY(calc(8 * var(--map-unit)));
-    transition:
-      opacity var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-out);
-    transition-delay: calc(1.9s + var(--i) * 0.15s);
-  }
-
-  .slavsko_map[data-state='visible'] [data-map-logo] {
-    opacity: 1;
-    transform: none;
-  }
-
-  .slavsko_map[data-state='visible'] [data-map-route] {
-    stroke-dashoffset: 0;
-  }
-
-  .slavsko_map[data-state='visible'] .slavsko_map-point {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Tablet і mobile: фон, як у макеті, шириною 1536 від лівого краю */
-  @media (max-width: 991px) {
-    .slavsko_bg-image {
-      width: calc(1536 / 16 * 1rem * var(--fluid-scale));
-      max-width: none;
+  @layer components {
+    .slavsko {
+      position: relative;
+      padding-block: var(--section-padding-lg);
+      color: var(--text-always-clay);
+      overflow: hidden;
+      isolation: isolate;
     }
-  }
 
-  /* Tablet: текст і фото на всю ширину, під ними карта зліва (x=80) і список справа (x=471) */
-  @media (max-width: 991px) {
+    .slavsko_bg {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--icon-default-primary);
+    }
+
+    /* Затемнення 40% поверх фото (у Figma — rgba(0,0,0,0.4), окремого токена немає) */
+    .slavsko_bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: rgb(0 0 0 / 0.4);
+    }
+
+    .slavsko_bg-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+    }
+
+    /* Desktop: колонки контейнера 1420 за макетом: 679 | 31 | 210 | 132 | 368 */
     .slavsko_inner {
+      display: grid;
       grid-template-columns:
-        var(--size-40) calc(368 / 16 * 1rem * var(--fluid-scale))
-        calc(23 / 16 * 1rem * var(--fluid-scale)) 1fr;
+        calc(679 / 16 * 1rem * var(--fluid-scale)) calc(31 / 16 * 1rem * var(--fluid-scale))
+        calc(210 / 16 * 1rem * var(--fluid-scale)) calc(132 / 16 * 1rem * var(--fluid-scale))
+        calc(368 / 16 * 1rem * var(--fluid-scale));
     }
 
     .slavsko_content {
-      grid-column: 1 / -1;
-    }
-
-    .slavsko_title-line.--is--last {
-      padding-left: calc(35 / 16 * 1rem * var(--fluid-scale));
-    }
-
-    .slavsko_texts {
-      max-width: none;
-    }
-
-    .slavsko_media {
-      height: calc(487 / 16 * 1rem * var(--fluid-scale));
-      margin-top: calc(38 / 16 * 1rem * var(--fluid-scale));
-    }
-
-    .slavsko_photo.--is--last {
-      top: calc(170 / 16 * 1rem * var(--fluid-scale));
-      left: calc(431 / 16 * 1rem * var(--fluid-scale));
-      width: calc(257 / 16 * 1rem * var(--fluid-scale));
-      height: calc(317 / 16 * 1rem * var(--fluid-scale));
-    }
-
-    .slavsko_fog {
-      top: calc(-98 / 16 * 1rem * var(--fluid-scale));
-      left: calc(-35 / 16 * 1rem * var(--fluid-scale));
-    }
-
-    .slavsko_map {
-      grid-column: 2;
-      grid-row: 2;
-      margin-top: calc(-48 / 16 * 1rem * var(--fluid-scale));
-    }
-
-    .slavsko_features {
-      grid-column: 4;
-      grid-row: 2;
-      align-self: start;
-      max-width: calc(210 / 16 * 1rem * var(--fluid-scale));
-      margin: calc(118 / 16 * 1rem * var(--fluid-scale)) 0 0;
-    }
-  }
-
-  /* Mobile: заголовок суцільним текстом, одне фото, карта, під нею список */
-  @media (max-width: 479px) {
-    .slavsko_inner {
+      grid-column: 1;
+      grid-row: 1;
       display: flex;
       flex-direction: column;
     }
 
-    .slavsko_title-line,
-    .slavsko_title-line.--is--last {
-      display: inline;
-      padding-left: 0;
-      white-space: normal;
+    /* Desktop і tablet: два рядки, другий зі зсувом, без переносів */
+    .slavsko_title-line {
+      display: block;
+      white-space: nowrap;
     }
 
-    .slavsko_title-line.--is--last::before {
-      content: ' ';
+    .slavsko_title-line.--is--last {
+      padding-left: var(--size-100);
     }
 
     .slavsko_texts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+      max-width: calc(678 / 16 * 1rem * var(--fluid-scale));
       margin-top: var(--gap-3xl);
     }
 
+    /* Фото: велике + мале з накладанням + текстура туману (opacity 24%) */
     .slavsko_media {
-      width: 100%;
-      height: calc(196 / 16 * 1rem * var(--fluid-scale));
-      margin-top: var(--gap-3xl);
+      position: relative;
+      width: calc(637 / 16 * 1rem * var(--fluid-scale));
+      height: calc(653 / 16 * 1rem * var(--fluid-scale));
+      margin-top: calc(52 / 16 * 1rem * var(--fluid-scale));
     }
 
     .slavsko_photo {
-      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: calc(358 / 16 * 1rem * var(--fluid-scale));
+      object-fit: cover;
+    }
+
+    .slavsko_photo.--is--last {
+      top: calc(287 / 16 * 1rem * var(--fluid-scale));
+      left: calc(165 / 16 * 1rem * var(--fluid-scale));
+      width: calc(297 / 16 * 1rem * var(--fluid-scale));
+      height: calc(366 / 16 * 1rem * var(--fluid-scale));
     }
 
     .slavsko_fog {
-      top: calc(-138 / 16 * 1rem * var(--fluid-scale));
-      left: calc(-15 / 16 * 1rem * var(--fluid-scale));
-    }
-
-    .slavsko_map {
-      margin-top: var(--size-40);
+      position: absolute;
+      top: calc(-16 / 16 * 1rem * var(--fluid-scale));
+      left: calc(168 / 16 * 1rem * var(--fluid-scale));
+      width: calc(805 / 16 * 1rem * var(--fluid-scale));
+      max-width: none;
+      height: calc(308 / 16 * 1rem * var(--fluid-scale));
+      object-fit: cover;
+      opacity: 0.24;
+      pointer-events: none;
     }
 
     .slavsko_features {
-      order: 1;
-      max-width: calc(190 / 16 * 1rem * var(--fluid-scale));
-      margin: 0 0 0 calc(160 / 16 * 1rem * var(--fluid-scale));
+      grid-column: 3;
+      grid-row: 1;
+      align-self: end;
+      display: flex;
+      flex-direction: column;
+      gap: var(--size-16);
+      margin-bottom: var(--size-80);
+      padding-left: var(--size-24);
+    }
+
+    .slavsko_features li {
+      list-style: disc;
+    }
+
+    /* ---------- Карта ---------- */
+    .slavsko_map {
+      grid-column: 5;
+      grid-row: 1;
+      margin-top: var(--size-6);
+      /* Одиниця карти — 1px макета у fluid-масштабі */
+      --map-unit: calc(1 / 16 * 1rem * var(--fluid-scale));
+      position: relative;
+      width: calc(368 * var(--map-unit));
+      height: calc(1069 * var(--map-unit));
+      color: var(--text-always-clay);
+    }
+
+    .slavsko_map-graphic {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      color: var(--stroke-alw-white);
+    }
+
+    .slavsko_map-graphic [data-map-logo] {
+      color: var(--text-always-clay);
+    }
+
+    .slavsko_map-point {
+      position: absolute;
+      left: calc(var(--x) * var(--map-unit));
+      top: calc(var(--y) * var(--map-unit));
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+      width: calc(124 * var(--map-unit));
+    }
+
+    .slavsko_map-dot {
+      position: absolute;
+      left: calc(var(--dx) * var(--map-unit));
+      top: calc(var(--dy) * var(--map-unit));
+      width: var(--size-15);
+      height: var(--size-15);
+      border-radius: var(--border-radius-full);
+      background-color: var(--icon-default-clay-light);
+    }
+
+    .slavsko_map-icon {
+      width: var(--size-40);
+      height: var(--size-40);
+      color: var(--icon-default-alw-white);
+    }
+
+    .slavsko_map-texts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-sm);
+    }
+
+    /* ---------- Анімація (лише коли скрипт поставив data-animate) ---------- */
+    .slavsko_map[data-animate] [data-map-logo] {
+      opacity: 0;
+      transform: scale(0.92);
+      transform-origin: 47.6% 52%;
+      transform-box: view-box;
+      transition:
+        opacity var(--duration-slow) var(--ease-out),
+        transform var(--duration-slow) var(--ease-out);
+    }
+
+    /* Маршрут — path з pathLength="1": зсув штриха від 1 до 0 «малює» лінію */
+    .slavsko_map[data-animate] [data-map-route] {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 1.4s var(--ease-in-out);
+      transition-delay: calc(0.6s + var(--i) * 0.12s);
+    }
+
+    .slavsko_map[data-animate] .slavsko_map-point {
+      opacity: 0;
+      transform: translateY(calc(8 * var(--map-unit)));
+      transition:
+        opacity var(--duration-base) var(--ease-out),
+        transform var(--duration-base) var(--ease-out);
+      transition-delay: calc(1.9s + var(--i) * 0.15s);
+    }
+
+    .slavsko_map[data-state='visible'] [data-map-logo] {
+      opacity: 1;
+      transform: none;
+    }
+
+    .slavsko_map[data-state='visible'] [data-map-route] {
+      stroke-dashoffset: 0;
+    }
+
+    .slavsko_map[data-state='visible'] .slavsko_map-point {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Tablet і mobile: фон, як у макеті, шириною 1536 від лівого краю */
+    @media (max-width: 991px) {
+      .slavsko_bg-image {
+        width: calc(1536 / 16 * 1rem * var(--fluid-scale));
+        max-width: none;
+      }
+    }
+
+    /* Tablet: текст і фото на всю ширину, під ними карта зліва (x=80) і список справа (x=471) */
+    @media (max-width: 991px) {
+      .slavsko_inner {
+        grid-template-columns:
+          var(--size-40) calc(368 / 16 * 1rem * var(--fluid-scale))
+          calc(23 / 16 * 1rem * var(--fluid-scale)) 1fr;
+      }
+
+      .slavsko_content {
+        grid-column: 1 / -1;
+      }
+
+      .slavsko_title-line.--is--last {
+        padding-left: calc(35 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .slavsko_texts {
+        max-width: none;
+      }
+
+      .slavsko_media {
+        height: calc(487 / 16 * 1rem * var(--fluid-scale));
+        margin-top: calc(38 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .slavsko_photo.--is--last {
+        top: calc(170 / 16 * 1rem * var(--fluid-scale));
+        left: calc(431 / 16 * 1rem * var(--fluid-scale));
+        width: calc(257 / 16 * 1rem * var(--fluid-scale));
+        height: calc(317 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .slavsko_fog {
+        top: calc(-98 / 16 * 1rem * var(--fluid-scale));
+        left: calc(-35 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .slavsko_map {
+        grid-column: 2;
+        grid-row: 2;
+        margin-top: calc(-48 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .slavsko_features {
+        grid-column: 4;
+        grid-row: 2;
+        align-self: start;
+        max-width: calc(210 / 16 * 1rem * var(--fluid-scale));
+        margin: calc(118 / 16 * 1rem * var(--fluid-scale)) 0 0;
+      }
+    }
+
+    /* Mobile: заголовок суцільним текстом, одне фото, карта, під нею список */
+    @media (max-width: 479px) {
+      .slavsko_inner {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .slavsko_title-line,
+      .slavsko_title-line.--is--last {
+        display: inline;
+        padding-left: 0;
+        white-space: normal;
+      }
+
+      .slavsko_title-line.--is--last::before {
+        content: ' ';
+      }
+
+      .slavsko_texts {
+        margin-top: var(--gap-3xl);
+      }
+
+      .slavsko_media {
+        width: 100%;
+        height: calc(196 / 16 * 1rem * var(--fluid-scale));
+        margin-top: var(--gap-3xl);
+      }
+
+      .slavsko_photo {
+        height: 100%;
+      }
+
+      .slavsko_fog {
+        top: calc(-138 / 16 * 1rem * var(--fluid-scale));
+        left: calc(-15 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .slavsko_map {
+        margin-top: var(--size-40);
+      }
+
+      .slavsko_features {
+        order: 1;
+        max-width: calc(190 / 16 * 1rem * var(--fluid-scale));
+        margin: 0 0 0 calc(160 / 16 * 1rem * var(--fluid-scale));
+      }
     }
   }
 </style>

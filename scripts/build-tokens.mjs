@@ -187,13 +187,13 @@ const files = {};
   );
   css +=
     range(1, 12)
-      .map((k) => `.w-col-${k} {\n  width: ${n(k)} !important;\n}`)
+      .map((k) => `.w-col-${k} {\n  width: ${n(k)};\n}`)
       .join('\n') + '\n';
   css += `\n@media (min-width: 480px) and (max-width: 991px) {\n${range(1, 6)
-    .map((k) => `  .tablet-w-col-${k} {\n    width: ${n(k)} !important;\n  }`)
+    .map((k) => `  .tablet-w-col-${k} {\n    width: ${n(k)};\n  }`)
     .join('\n')}\n}\n`;
   css += `\n${BP.mobile} {\n${range(1, 4)
-    .map((k) => `  .mob-w-col-${k} {\n    width: ${n(k)} !important;\n  }`)
+    .map((k) => `  .mob-w-col-${k} {\n    width: ${n(k)};\n  }`)
     .join('\n')}\n}\n`;
   files['width.css'] = css;
 }
@@ -205,7 +205,7 @@ const files = {};
   const group = (title, prefix, cls, props) =>
     `/* ${title} */\n` +
     pick(prefix)
-      .map(([k, v]) => `.${cls}-${cssName(k)} {\n${props.map((p) => `  ${p}: var(--${v}) !important;`).join('\n')}\n}`)
+      .map(([k, v]) => `.${cls}-${cssName(k)} {\n${props.map((p) => `  ${p}: var(--${v});`).join('\n')}\n}`)
       .join('\n');
   files['utilities.css'] =
     HEADER('Службові класи семантичних токенів: властивість-розмір') +
@@ -221,7 +221,7 @@ const files = {};
         col('Color')
           .vars.map(([n]) => cssName(n))
           .filter((v) => v.startsWith('text-'))
-          .map((v) => `.${v} {\n  color: var(--${v}) !important;\n}`)
+          .map((v) => `.${v} {\n  color: var(--${v});\n}`)
           .join('\n'),
     ].join('\n\n') +
     '\n';
@@ -243,7 +243,32 @@ files['index.css'] =
   order.map((f) => `@import './${f}';`).join('\n') +
   '\n';
 
-for (const [name, css] of Object.entries(files)) writeFileSync(path.join(outDir, name), css);
+// --- Каскадні шари (порядок оголошено в src/styles/global.css) ---------------
+// Змінні — tokens, стилі тексту — typography, службові класи — utilities.
+// Шар utilities вищий за components, тому утиліти перебивають стилі блоків без !important.
+const LAYER = {
+  'primitives.css': 'tokens',
+  'size.css': 'tokens',
+  'frame.css': 'tokens',
+  'semantic.css': 'tokens',
+  'theme.css': 'tokens',
+  'text.css': 'typography',
+  'width.css': 'utilities',
+  'utilities.css': 'utilities',
+};
+const inLayer = (layer, css) => {
+  const end = css.indexOf('*/\n\n') + 4; // після HEADER
+  const body = css
+    .slice(end)
+    .trimEnd()
+    .split('\n')
+    .map((l) => (l ? '  ' + l : l))
+    .join('\n');
+  return `${css.slice(0, end)}@layer ${layer} {\n${body}\n}\n`;
+};
+
+for (const [name, css] of Object.entries(files))
+  writeFileSync(path.join(outDir, name), LAYER[name] ? inLayer(LAYER[name], css) : css);
 
 // --- Звіт ---------------------------------------------------------------------
 const count = (name) => col(name)?.vars.length ?? 0;

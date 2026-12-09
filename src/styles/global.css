@@ -1,428 +1,455 @@
-/* Глобальні стилі: скидання, базові стилі, утиліти.
-   Перенесено з Webflow (_source/style.css) за методологією .claude/rules/naming.md і css.md. */
+/* Глобальні стилі: порядок шарів, скидання, базові стилі, утиліти.
+   Перенесено з Webflow (_source/style.css) за методологією .claude/rules/naming.md і css.md.
+
+   Каскадні шари (@layer): що нижче у списку — те сильніше, незалежно від специфічності селектора.
+   Тому утиліти перебивають стилі компонентів без !important. Порядок — один на всі проєкти:
+     tokens      змінні (:root, [data-theme])
+     reset       скидання браузерних стилів
+     base        базові стилі тегів, фокус, скролбар
+     vendor      CSS сторонніх бібліотек (Lenis, Swiper…) — слабший за наші компоненти
+     typography  стилі тексту з Figma (.title-h1…, .body-*)
+     components  .container і <style is:global> компонентів (обгорнуті в @layer components)
+     utilities   утиліти (.flex-v, .gap-*, .text-default-secondary…) */
+@layer tokens, reset, base, vendor, typography, components, utilities;
 
 @import './fluid.css';
 @import './tokens/index.css';
 
-/* =========================================================
-   Анімації — одні на весь проєкт
-   ========================================================= */
-:root {
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --duration-fast: 0.2s;
-  --duration-base: 0.4s;
-  --duration-slow: 0.8s;
+/* Анімації — одні на весь проєкт */
+@layer tokens {
+  :root {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --duration-fast: 0.2s;
+    --duration-base: 0.4s;
+    --duration-slow: 0.8s;
+  }
 }
 
 /* =========================================================
-   Скидання та базові стилі
+   Скидання
    ========================================================= */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
-body {
-  margin: 0;
-  font-family: var(--font-primary, system-ui, sans-serif);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  overscroll-behavior: none;
-}
-
-/* Обгортка сторінки: clip, а не hidden — щоб працював position: sticky */
-.wrapper {
-  overflow: clip;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-blockquote,
-label {
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  text-wrap: inherit;
-  margin-top: 0;
-  margin-bottom: 0;
-}
-
-ul,
-ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-figure {
-  margin: 0;
-}
-
-a,
-button,
-input,
-select,
-textarea {
-  color: inherit;
-  font: inherit;
-  text-decoration: inherit;
-  touch-action: manipulation;
-}
-
-button {
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-
-input,
-textarea,
-select {
-  margin: 0;
-}
-
-/* Посилання всередині текстових елементів підкреслені */
-:is(h1, h2, h3, h4, h5, h6, p) a {
-  text-decoration: underline;
-}
-
-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Картинки не перетягуються */
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  -webkit-user-drag: none;
-  user-select: none;
-}
-
-/* Фокус: прибираємо обводку для миші, лишаємо видиму для клавіатури */
-:focus:not(:focus-visible) {
-  outline: none;
-}
-
-:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
-/* Автозаповнення інпутів — у кольорах токенів input */
-input:-webkit-autofill,
-textarea:-webkit-autofill,
-select:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 100vmax var(--input-bg-default, #fff) inset !important;
-  box-shadow: 0 0 0 100vmax var(--input-bg-default, #fff) inset !important;
-  -webkit-text-fill-color: var(--input-text-default, currentColor) !important;
-}
-
-/* Rich text: без відступу зверху в першого елемента і знизу в останнього */
-[data-rich-text] > :first-child {
-  margin-top: 0 !important;
-}
-
-[data-rich-text] > :last-child {
-  margin-bottom: 0 !important;
-}
-
-/* Lenis: рекомендовані стилі */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis:not(.lenis-autoToggle).lenis-stopped {
-  overflow: clip;
-}
-
-.lenis [data-lenis-prevent],
-.lenis [data-lenis-prevent-wheel],
-.lenis [data-lenis-prevent-touch] {
-  overscroll-behavior: contain;
-}
-
-/* Блокування скролу без стрибка контенту */
-html {
-  scrollbar-gutter: stable;
-}
-
-/* Скролбар — кольори з токенів (за дизайном) */
-::-webkit-scrollbar {
-  width: 3px;
-  height: 3px;
-}
-
-::-webkit-scrollbar-track {
-  background-color: var(--scrollbar-track, transparent);
-  border-radius: calc(20 / 16 * 1rem);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb, currentColor);
-  border-radius: calc(20 / 16 * 1rem);
-}
-
-@media (prefers-reduced-motion: reduce) {
+@layer reset {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-primary, system-ui, sans-serif);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  blockquote,
+  label {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-wrap: inherit;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    color: inherit;
+    font: inherit;
+    text-decoration: inherit;
+    touch-action: manipulation;
+  }
+
+  button {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  input,
+  textarea,
+  select {
+    margin: 0;
   }
 }
 
 /* =========================================================
-   Утиліти (!important — щоб перебивали стилі блоків, як у Webflow)
+   Базові стилі
    ========================================================= */
+@layer base {
+  /* Обгортка сторінки: clip, а не hidden — щоб працював position: sticky */
+  .wrapper {
+    overflow: clip;
+  }
 
-/* --- Доступність --- */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  border: 0;
-  clip: rect(0 0 0 0);
-  clip-path: inset(100%);
+  /* Посилання всередині текстових елементів підкреслені */
+  :is(h1, h2, h3, h4, h5, h6, p) a {
+    text-decoration: underline;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Картинки не перетягуються */
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  /* Фокус: прибираємо обводку для миші, лишаємо видиму для клавіатури */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* Автозаповнення інпутів — у кольорах токенів input.
+     !important тут — виняток: перебиваємо стилі самого браузера для автозаповнення */
+  input:-webkit-autofill,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 100vmax var(--input-bg-default, #fff) inset !important;
+    box-shadow: 0 0 0 100vmax var(--input-bg-default, #fff) inset !important;
+    -webkit-text-fill-color: var(--input-text-default, currentColor) !important;
+  }
+
+  /* Rich text: без відступу зверху в першого елемента і знизу в останнього */
+  [data-rich-text] > :first-child {
+    margin-top: 0;
+  }
+
+  [data-rich-text] > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* Блокування скролу без стрибка контенту */
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  /* Скролбар — кольори з токенів (за дизайном) */
+  ::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: var(--scrollbar-track, transparent);
+    border-radius: calc(20 / 16 * 1rem);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb, currentColor);
+    border-radius: calc(20 / 16 * 1rem);
+  }
+
+  /* Зменшення руху. !important тут — виняток: усередині шарів !important з нижчого шару
+     сильніший за всі вищі, тож вимикає анімації будь-якого компонента */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
-/* --- Розкладка --- */
-.flex-v {
-  display: flex !important;
-  flex-direction: column !important;
+/* =========================================================
+   Сторонні бібліотеки
+   ========================================================= */
+@layer vendor {
+  /* Lenis: рекомендовані стилі */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis:not(.lenis-autoToggle).lenis-stopped {
+    overflow: clip;
+  }
+
+  .lenis [data-lenis-prevent],
+  .lenis [data-lenis-prevent-wheel],
+  .lenis [data-lenis-prevent-touch] {
+    overscroll-behavior: contain;
+  }
 }
 
-.flex-h {
-  display: flex !important;
-  flex-direction: row !important;
-}
+/* =========================================================
+   Утиліти
+   ========================================================= */
+@layer utilities {
+  /* --- Доступність --- */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    border: 0;
+    clip: rect(0 0 0 0);
+    clip-path: inset(100%);
+  }
 
-.flex--wrap {
-  flex-wrap: wrap !important;
-}
+  /* --- Розкладка --- */
+  .flex-v {
+    display: flex;
+    flex-direction: column;
+  }
 
-.align-start {
-  display: flex !important;
-  align-items: flex-start !important;
-}
+  .flex-h {
+    display: flex;
+    flex-direction: row;
+  }
 
-.align-center {
-  display: flex !important;
-  align-items: center !important;
-}
+  .flex--wrap {
+    flex-wrap: wrap;
+  }
 
-.align-end {
-  display: flex !important;
-  align-items: flex-end !important;
-}
+  .align-start {
+    display: flex;
+    align-items: flex-start;
+  }
 
-.align-stretch {
-  display: flex !important;
-  align-items: stretch !important;
-}
+  .align-center {
+    display: flex;
+    align-items: center;
+  }
 
-.justify-start {
-  display: flex !important;
-  justify-content: flex-start !important;
-}
+  .align-end {
+    display: flex;
+    align-items: flex-end;
+  }
 
-.justify-center {
-  display: flex !important;
-  justify-content: center !important;
-}
+  .align-stretch {
+    display: flex;
+    align-items: stretch;
+  }
 
-.justify-end {
-  display: flex !important;
-  justify-content: flex-end !important;
-}
+  .justify-start {
+    display: flex;
+    justify-content: flex-start;
+  }
 
-.justify-space-between {
-  display: flex !important;
-  justify-content: space-between !important;
-}
+  .justify-center {
+    display: flex;
+    justify-content: center;
+  }
 
-.justify-space-around {
-  display: flex !important;
-  justify-content: space-around !important;
-}
+  .justify-end {
+    display: flex;
+    justify-content: flex-end;
+  }
 
-.grid-2col,
-.grid-3col,
-.grid-4col {
-  display: grid !important;
-}
+  .justify-space-between {
+    display: flex;
+    justify-content: space-between;
+  }
 
-.grid-2col {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-}
+  .justify-space-around {
+    display: flex;
+    justify-content: space-around;
+  }
 
-.grid-3col {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-}
+  .grid-2col,
+  .grid-3col,
+  .grid-4col {
+    display: grid;
+  }
 
-.grid-4col {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-}
+  .grid-2col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-/* Напрямок flex по брейкпоінтах: desktop / tablet / mobile */
-.flex-v\/h\/v {
-  display: flex !important;
-  flex-direction: column !important;
-}
+  .grid-3col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 
-.flex-h\/v\/h {
-  display: flex !important;
-  flex-direction: row !important;
-}
+  .grid-4col {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 
-@media (min-width: 480px) and (max-width: 991px) {
+  /* Напрямок flex по брейкпоінтах: desktop / tablet / mobile */
   .flex-v\/h\/v {
-    flex-direction: row !important;
+    display: flex;
+    flex-direction: column;
   }
 
   .flex-h\/v\/h {
-    flex-direction: column !important;
-  }
-}
-
-/* --- Інше --- */
-.position--relative {
-  position: relative !important;
-}
-
-.overflow--hidden {
-  overflow: hidden !important;
-}
-
-.width--100\% {
-  width: 100% !important;
-}
-
-.height--100\% {
-  height: 100% !important;
-}
-
-.margin-top--auto {
-  margin-top: auto !important;
-}
-
-.display--none {
-  display: none !important;
-}
-
-.scrollbar--hidden {
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-
-.scrollbar--hidden::-webkit-scrollbar {
-  display: none;
-}
-
-/* --- Текст --- */
-.text-align-left {
-  text-align: left !important;
-}
-
-.text-align-center {
-  text-align: center !important;
-}
-
-.text-align-right {
-  text-align: right !important;
-}
-
-.text-style-uppercase {
-  text-transform: uppercase !important;
-}
-
-.text-style-lowercase {
-  text-transform: lowercase !important;
-}
-
-.text-weight-light {
-  font-weight: 300 !important;
-}
-
-.text-weight-regular {
-  font-weight: 400 !important;
-}
-
-.text-weight-medium {
-  font-weight: 500 !important;
-}
-
-.text-weight-semibold {
-  font-weight: 600 !important;
-}
-
-.text-weight-bold {
-  font-weight: 700 !important;
-}
-
-.text-weight-extra-bold {
-  font-weight: 800 !important;
-}
-
-.text-weight-black {
-  font-weight: 900 !important;
-}
-
-/* --- Видимість по брейкпоінтах --- */
-@media (min-width: 992px) {
-  .desktop-hide {
-    display: none !important;
-  }
-}
-
-@media (min-width: 480px) and (max-width: 991px) {
-  .tablet-hide {
-    display: none !important;
-  }
-}
-
-@media (max-width: 479px) {
-  .mobile-hide {
-    display: none !important;
+    display: flex;
+    flex-direction: row;
   }
 
-  .mob-width--100\% {
-    width: 100% !important;
-  }
-}
+  @media (min-width: 480px) and (max-width: 991px) {
+    .flex-v\/h\/v {
+      flex-direction: row;
+    }
 
-@media (min-width: 480px) {
-  .mobile-only {
-    display: none !important;
+    .flex-h\/v\/h {
+      flex-direction: column;
+    }
   }
-}
 
-@media (max-width: 991px) {
-  .desktop-only {
-    display: none !important;
+  /* --- Інше --- */
+  .position--relative {
+    position: relative;
+  }
+
+  .overflow--hidden {
+    overflow: hidden;
+  }
+
+  .width--100\% {
+    width: 100%;
+  }
+
+  .height--100\% {
+    height: 100%;
+  }
+
+  .margin-top--auto {
+    margin-top: auto;
+  }
+
+  .display--none {
+    display: none;
+  }
+
+  .scrollbar--hidden {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .scrollbar--hidden::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* --- Текст --- */
+  .text-align-left {
+    text-align: left;
+  }
+
+  .text-align-center {
+    text-align: center;
+  }
+
+  .text-align-right {
+    text-align: right;
+  }
+
+  .text-style-uppercase {
+    text-transform: uppercase;
+  }
+
+  .text-style-lowercase {
+    text-transform: lowercase;
+  }
+
+  .text-weight-light {
+    font-weight: 300;
+  }
+
+  .text-weight-regular {
+    font-weight: 400;
+  }
+
+  .text-weight-medium {
+    font-weight: 500;
+  }
+
+  .text-weight-semibold {
+    font-weight: 600;
+  }
+
+  .text-weight-bold {
+    font-weight: 700;
+  }
+
+  .text-weight-extra-bold {
+    font-weight: 800;
+  }
+
+  .text-weight-black {
+    font-weight: 900;
+  }
+
+  /* --- Видимість по брейкпоінтах --- */
+  @media (min-width: 992px) {
+    .desktop-hide {
+      display: none;
+    }
+  }
+
+  @media (min-width: 480px) and (max-width: 991px) {
+    .tablet-hide {
+      display: none;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .mobile-hide {
+      display: none;
+    }
+
+    .mob-width--100\% {
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 480px) {
+    .mobile-only {
+      display: none;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .desktop-only {
+      display: none;
+    }
   }
 }
