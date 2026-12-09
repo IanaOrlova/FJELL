@@ -14,6 +14,7 @@ import audienceWellness from '../assets/images/defaults/audience-wellness.jpg';
 import audienceWork from '../assets/images/defaults/audience-work.jpg';
 import cta from '../assets/images/defaults/cta.jpg';
 import hero from '../assets/images/defaults/hero.jpg';
+import investmentBg from '../assets/images/defaults/investment-bg.jpg';
 import seasonsAutumn from '../assets/images/defaults/seasons-autumn.jpg';
 import seasonsSpring from '../assets/images/defaults/seasons-spring.jpg';
 import seasonsSummer from '../assets/images/defaults/seasons-summer.jpg';
@@ -42,6 +43,7 @@ export const defaultImages = {
   numbers: { src: numbersResort, alt: defaultAlts.numbers },
   audienceBackground: { src: audienceBg, alt: defaultAlts.audienceBackground },
   wellness: { src: wellnessBg, alt: defaultAlts.wellness },
+  investment: { src: investmentBg, alt: defaultAlts.investment },
 };
 
 /** Season cards, in the order of defaultSeasons.cards */

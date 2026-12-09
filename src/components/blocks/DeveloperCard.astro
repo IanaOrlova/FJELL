@@ -1,0 +1,66 @@
+---
+// Developer card: FORMA 2.0 logo, title and texts centered on the section background color.
+import LogoForma from '../../assets/svg/logo-forma.svg';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  title?: string;
+  lead?: string;
+  text?: string;
+  /** id of the title, for aria-labelledby of the parent section */
+  titleId?: string;
+}
+
+const { title, lead, text, titleId, class: className, ...rest } = Astro.props;
+---
+
+<article class:list={['developer-card', className]} {...rest}>
+  <LogoForma class="developer-card_logo" role="img" aria-label="FORMA 2.0" />
+  {title && (
+    <h2 class="title-h2" id={titleId}>
+      {title}
+    </h2>
+  )}
+  {(lead || text) && (
+    <div class="developer-card_texts">
+      {lead && <p class="title-h5">{lead}</p>}
+      {text && <p class="body-md">{text}</p>}
+    </div>
+  )}
+</article>
+
+<style is:global>
+  @layer components {
+    .developer-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-xl);
+      align-items: center;
+      padding: var(--gap-4xl);
+      background-color: var(--bg-section);
+      color: var(--text-default-primary);
+      text-align: center;
+    }
+
+    .developer-card_logo {
+      width: calc(195.96 / 16 * 1rem * var(--fluid-scale));
+      height: var(--size-40);
+    }
+
+    .developer-card_texts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+    }
+
+    @media (max-width: 479px) {
+      .developer-card {
+        gap: var(--gap-lg);
+      }
+
+      .developer-card_logo {
+        width: calc(156.77 / 16 * 1rem * var(--fluid-scale));
+        height: var(--size-32);
+      }
+    }
+  }
+</style>

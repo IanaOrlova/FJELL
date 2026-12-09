@@ -9,6 +9,7 @@ import { architecture } from './sections/architecture';
 import { audience } from './sections/audience';
 import { cta } from './sections/cta';
 import { hero } from './sections/hero';
+import { investment } from './sections/investment';
 import { numbers } from './sections/numbers';
 import { seasons } from './sections/seasons';
 import { slavsko } from './sections/slavsko';
@@ -31,6 +32,7 @@ export const schemaTypes = [
   seasons,
   wellness,
   territory,
+  investment,
   cta,
   // Objects
   button,

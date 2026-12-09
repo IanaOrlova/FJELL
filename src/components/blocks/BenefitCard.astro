@@ -1,0 +1,41 @@
+---
+// Benefit card: a check in a clay circle and a short text on translucent "glass" (Figma: grid-2/3 cards).
+import CheckCircle from '../../assets/svg/check-circle.svg';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  text?: string;
+}
+
+const { text, class: className, ...rest } = Astro.props;
+---
+
+<div class:list={['benefit-card', className]} {...rest}>
+  <CheckCircle class="benefit-card_icon" aria-hidden="true" />
+  {text && <p class="body-sm text-always-primary">{text}</p>}
+</div>
+
+<style is:global>
+  @layer components {
+    /* Glass: bg/card/default + 6px blur, as in the design */
+    .benefit-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+      height: 100%;
+      padding: var(--gap-xl);
+      background-color: var(--bg-card-default);
+      backdrop-filter: blur(var(--size-6));
+    }
+
+    .benefit-card_icon {
+      flex: none;
+      width: var(--icon-height-sm);
+      height: var(--icon-height-sm);
+      color: var(--icon-default-clay-dark);
+    }
+
+    .benefit-card_check-mark {
+      stroke: var(--icon-default-alw-white);
+    }
+  }
+</style>

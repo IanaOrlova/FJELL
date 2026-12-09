@@ -159,6 +159,24 @@ export interface TerritoryData {
   text?: string;
 }
 
+export interface InvestmentData {
+  investTitleLine1?: string;
+  investTitleLine2?: string;
+  investTitleLine3?: string;
+  investLead?: string;
+  investText?: string;
+  benefits?: string[];
+  managementTitleLine1?: string;
+  managementTitleLine2?: string;
+  managementTitleLine3?: string;
+  managementLead?: string;
+  managementText?: string;
+  developerTitle?: string;
+  developerLead?: string;
+  developerText?: string;
+  background?: SanityImageData;
+}
+
 /** Lead form texts (blocks/LeadForm) */
 export interface LeadFormData {
   namePlaceholder?: string;
@@ -202,6 +220,7 @@ export interface HomePageData {
   seasons?: SeasonsData;
   wellness?: WellnessData;
   territory?: TerritoryData;
+  investment?: InvestmentData;
   cta?: CtaData;
   seo?: SeoData;
 }

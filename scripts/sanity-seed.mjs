@@ -12,6 +12,7 @@ import {
   defaultAudience,
   defaultCta,
   defaultHero,
+  defaultInvestment,
   defaultNumbers,
   defaultSeasons,
   defaultSettings,
@@ -132,6 +133,11 @@ const sections = {
     return { _type: 'seasons', ...defaultSeasons, cards };
   },
   territory: async () => ({ _type: 'territory', ...defaultTerritory }),
+  investment: async () => ({
+    _type: 'investment',
+    ...defaultInvestment,
+    background: await upload('investment-bg', 1536, defaultAlts.investment),
+  }),
   wellness: async () => ({
     _type: 'wellness',
     ...defaultWellness,
@@ -188,6 +194,7 @@ async function seedHome() {
     seasons: await sections.seasons(),
     wellness: await sections.wellness(),
     territory: await sections.territory(),
+    investment: await sections.investment(),
     cta: {
       _type: 'cta',
       ...defaultCta,

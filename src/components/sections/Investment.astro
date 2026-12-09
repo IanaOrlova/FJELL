@@ -1,0 +1,437 @@
+---
+// "Investment" section (Figma: 2132:2490 / tablet 2213:914 / mobile 2216:1301).
+// Over a forest photo: 1) investors — title, texts and 6 benefit cards;
+// 2) management — title, texts and partner logos (Maestro, Forbes Next 250);
+// 3) developer card FORMA 2.0 (#developer).
+import fog from '../../assets/images/fog.png';
+import forbesMask from '../../assets/images/forbes-next-250.png';
+import LogoMaestro from '../../assets/svg/logo-maestro.svg';
+import StaticImage from '../ui/StaticImage.astro';
+import SanityImage from '../ui/SanityImage.astro';
+import BenefitCard from '../blocks/BenefitCard.astro';
+import DeveloperCard from '../blocks/DeveloperCard.astro';
+import { defaultImages } from '../../data/defaultImages';
+import type { InvestmentData } from '../../lib/sanity/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: InvestmentData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const {
+  investTitleLine1,
+  investTitleLine2,
+  investTitleLine3,
+  investLead,
+  investText,
+  managementTitleLine1,
+  managementTitleLine2,
+  managementTitleLine3,
+  managementLead,
+  managementText,
+  developerTitle,
+  developerLead,
+  developerText,
+  background,
+} = data;
+const benefits = (data.benefits ?? []).filter(Boolean);
+const investLines = [investTitleLine1, investTitleLine2, investTitleLine3];
+const managementLines = [managementTitleLine1, managementTitleLine2, managementTitleLine3];
+const hasInvestTitle = investLines.some(Boolean);
+const hasManagementTitle = managementLines.some(Boolean);
+---
+
+<section
+  class:list={['investment', className]}
+  aria-labelledby={hasInvestTitle ? 'investment-title' : undefined}
+  {...rest}
+>
+  <div class="investment_bg">
+    <SanityImage
+      image={background}
+      fallback={defaultImages.investment}
+      sizes="(max-width: 479px) 380vw, (max-width: 991px) 190vw, 100vw"
+      class="investment_bg-image"
+    />
+  </div>
+
+  <div class="investment_inner container">
+    <StaticImage
+      src={fog}
+      alt=""
+      sizes="(max-width: 479px) 207vw, (max-width: 991px) 105vw, 53vw"
+      class="investment_fog"
+      aria-hidden="true"
+    />
+    <StaticImage src={fog} alt="" sizes="53vw" class="investment_fog --is--second" aria-hidden="true" />
+
+    {/* 1. Investors */}
+    <div class="investment_row" id="investors">
+      <div class="investment_col">
+        {hasInvestTitle && (
+          <h2 class="title-h2" id="investment-title">
+            {investLines.map(
+              (line, i) => line && <span class:list={['investment_line', `--invest--${i + 1}`]}>{line}</span>,
+            )}
+          </h2>
+        )}
+        {(investLead || investText) && (
+          <div class="investment_texts --section--invest">
+            {investLead && <p class="title-h5">{investLead}</p>}
+            {investText && <p class="body-md text-always-secondary">{investText}</p>}
+          </div>
+        )}
+      </div>
+
+      {benefits.length > 0 && (
+        <ul class="investment_benefits" role="list">
+          {benefits.map((text) => (
+            <li>
+              <BenefitCard text={text} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    {/* 2. Management and partners */}
+    <div class="investment_row --is--management">
+      {hasManagementTitle && (
+        <h2 class="title-h3 investment_management-title">
+          {managementLines.map(
+            (line, i) => line && <span class:list={['investment_line', `--management--${i + 1}`]}>{line}</span>,
+          )}
+        </h2>
+      )}
+      <div class="investment_management">
+        {(managementLead || managementText) && (
+          <div class="investment_texts">
+            {managementLead && <p class="title-h5">{managementLead}</p>}
+            {managementText && <p class="body-md investment_management-text">{managementText}</p>}
+          </div>
+        )}
+        <ul class="investment_logos" role="list" aria-label="Партнери">
+          <li>
+            <LogoMaestro class="investment_logo --is--maestro" role="img" aria-label="Maestro" />
+          </li>
+          <li>
+            {/* Forbes logo is a raster: painted with a token color through a CSS mask */}
+            <span
+              class="investment_logo --is--forbes"
+              style={`--logo-mask: url("${forbesMask.src}")`}
+              role="img"
+              aria-label="Forbes Next 250"
+            ></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    {/* 3. Developer */}
+    {(developerTitle || developerLead || developerText) && (
+      <DeveloperCard
+        id="developer"
+        class="investment_developer"
+        title={developerTitle}
+        lead={developerLead}
+        text={developerText}
+        aria-labelledby={developerTitle ? 'developer-title' : undefined}
+        titleId="developer-title"
+      />
+    )}
+  </div>
+</section>
+
+<style is:global>
+  @layer components {
+    .investment {
+      position: relative;
+      isolation: isolate;
+      overflow: clip;
+      padding-top: var(--section-padding-lg);
+      padding-bottom: calc(88 / 16 * 1rem * var(--fluid-scale));
+      color: var(--text-always-primary);
+    }
+
+    /* As in the design, the photo starts 164px above the section */
+    .investment_bg {
+      position: absolute;
+      inset: calc(-164 / 16 * 1rem * var(--fluid-scale)) 0 0;
+      z-index: -1;
+      background-color: var(--bg-section);
+    }
+
+    .investment_bg-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 0;
+    }
+
+    .investment_inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Fog: 32% / 30% opacity, as in the design; the second one is mirrored and desktop only */
+    .investment_fog {
+      position: absolute;
+      top: calc(-1 / 16 * 1rem * var(--fluid-scale));
+      left: calc(644 / 16 * 1rem * var(--fluid-scale));
+      width: calc(805 / 16 * 1rem * var(--fluid-scale));
+      max-width: none;
+      height: calc(308 / 16 * 1rem * var(--fluid-scale));
+      object-fit: cover;
+      opacity: 0.32;
+      pointer-events: none;
+    }
+
+    .investment_fog.--is--second {
+      top: calc(941 / 16 * 1rem * var(--fluid-scale));
+      left: calc(17 / 16 * 1rem * var(--fluid-scale));
+      width: calc(812 / 16 * 1rem * var(--fluid-scale));
+      height: calc(310 / 16 * 1rem * var(--fluid-scale));
+      opacity: 0.3;
+      transform: scaleX(-1);
+    }
+
+    .investment_row {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--gap-4xl);
+      width: 100%;
+    }
+
+    /* Desktop spacing as in Figma: 193 / 165, bottom 88 */
+    .investment_row.--is--management {
+      margin-top: calc(193 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .investment_col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-3xl);
+      width: calc(644 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .investment_line {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .investment_line.--invest--2 {
+      padding-left: var(--size-100);
+    }
+
+    .investment_line.--invest--3 {
+      padding-left: var(--size-60);
+    }
+
+    .investment_line.--management--1 {
+      padding-left: var(--size-80);
+    }
+
+    .investment_line.--management--3 {
+      padding-left: var(--size-100);
+    }
+
+    .investment_texts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+    }
+
+    .investment_texts.--section--invest {
+      width: calc(597 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .investment_benefits,
+    .investment_management {
+      width: calc(610 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .investment_benefits {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap-sm);
+    }
+
+    .investment_management-title {
+      width: calc(727 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .investment_management {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-3xl);
+    }
+
+    .investment_management-text {
+      color: var(--text-always-secondary);
+    }
+
+    .investment_logos {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-3xl);
+      color: var(--icon-default-primary);
+    }
+
+    .investment_logo {
+      display: block;
+    }
+
+    .investment_logo.--is--maestro {
+      width: calc(154 / 16 * 1rem * var(--fluid-scale));
+      height: var(--size-80);
+    }
+
+    .investment_logo.--is--forbes {
+      width: calc(108 / 16 * 1rem * var(--fluid-scale));
+      height: var(--size-72);
+      background-color: currentColor;
+      mask: var(--logo-mask) center / calc(109.65 / 16 * 1rem * var(--fluid-scale)) var(--size-72) no-repeat;
+    }
+
+    .investment_developer {
+      position: relative;
+      width: calc(800 / 16 * 1rem * var(--fluid-scale));
+      margin-top: calc(165 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    @media (max-width: 991px) {
+      .investment {
+        padding-bottom: var(--section-padding-lg);
+      }
+
+      /* Tablet / mobile: the photo is aligned to the left edge, as in the design */
+      .investment_bg-image {
+        object-position: 0 0;
+      }
+
+      /* Fog at x -18 / y 119 of the section, as in the design */
+      .investment_fog {
+        top: calc(19 / 16 * 1rem * var(--fluid-scale));
+        left: calc(-58 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .investment_fog.--is--second {
+        display: none;
+      }
+
+      .investment_row {
+        flex-direction: column;
+        gap: var(--gap-4xl);
+      }
+
+      /* On tablet / mobile the block sits over the dark forest: white text and light logos, as in the design */
+      .investment_row.--is--management,
+      .investment_management-text {
+        color: var(--text-always-white);
+      }
+
+      .investment_logos {
+        color: var(--icon-default-clay-light);
+      }
+
+      .investment_row.--is--management {
+        width: calc(606 / 16 * 1rem * var(--fluid-scale));
+        margin-top: var(--size-100);
+        margin-left: auto;
+        gap: var(--gap-3xl);
+      }
+
+      .investment_col {
+        gap: var(--gap-2xl);
+        width: 100%;
+      }
+
+      /* Only the long middle line wraps, as in the design */
+      .investment_line.--management--2 {
+        white-space: normal;
+      }
+
+      .investment_line.--invest--2 {
+        padding-left: calc(122 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .investment_texts.--section--invest,
+      .investment_benefits,
+      .investment_management,
+      .investment_management-title,
+      .investment_developer {
+        width: 100%;
+      }
+
+      .investment_benefits {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .investment_developer {
+        margin-top: var(--size-80);
+      }
+    }
+
+    @media (max-width: 479px) {
+      .investment_fog {
+        top: calc(39 / 16 * 1rem * var(--fluid-scale));
+        left: calc(-38 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .investment_row {
+        gap: var(--gap-3xl);
+      }
+
+      .investment_row.--is--management {
+        width: 100%;
+        margin-top: var(--size-80);
+        gap: var(--gap-3xl);
+      }
+
+      .investment_col {
+        gap: var(--gap-xl);
+      }
+
+      .investment_line.--invest--1 {
+        padding-left: var(--size-40);
+      }
+
+      .investment_line.--invest--2,
+      .investment_line.--management--1 {
+        padding-left: 0;
+      }
+
+      .investment_benefits {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .investment_management {
+        gap: var(--gap-3xl);
+      }
+
+      .investment_logos {
+        justify-content: center;
+        gap: var(--gap-3xl);
+      }
+
+      .investment_logo.--is--maestro {
+        width: calc(115 / 16 * 1rem * var(--fluid-scale));
+        height: var(--size-60);
+      }
+
+      .investment_logo.--is--forbes {
+        width: calc(81 / 16 * 1rem * var(--fluid-scale));
+        height: calc(54 / 16 * 1rem * var(--fluid-scale));
+        mask-size: calc(82.24 / 16 * 1rem * var(--fluid-scale)) calc(54 / 16 * 1rem * var(--fluid-scale));
+      }
+
+      .investment_developer {
+        margin-top: var(--size-60);
+      }
+    }
+  }
+</style>

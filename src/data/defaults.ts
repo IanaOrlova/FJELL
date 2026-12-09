@@ -1,7 +1,7 @@
 // Default content — texts from the Figma design.
 // Shown on the site if the matching Sanity field is empty; scripts/sanity-seed.mjs fills Sanity with it too.
 // Default photos — src/data/defaultImages.ts.
-import type { AboutData, ArchitectureData, AudienceData, CtaData, HeroData, NumbersData, SeasonsData, SettingsData, SlavskoData, TerritoryData, UnitsData, WellnessData } from '../lib/sanity/types';
+import type { AboutData, ArchitectureData, AudienceData, CtaData, HeroData, InvestmentData, NumbersData, SeasonsData, SettingsData, SlavskoData, TerritoryData, UnitsData, WellnessData } from '../lib/sanity/types';
 
 export const defaultSettings = {
   nav: [
@@ -173,6 +173,30 @@ export const defaultTerritory = {
   text: 'Власна інфраструктура робить FJELL не просто місцем для ночівлі, а повноцінною destination-локацією. Гість може приїхати на кілька днів і отримати все необхідне для відпочинку без потреби шукати сервіси за межами комплексу.',
 } satisfies TerritoryData;
 
+export const defaultInvestment = {
+  investTitleLine1: 'Інвестиція',
+  investTitleLine2: 'у гірський напрямок',
+  investTitleLine3: 'ранньої хвилі',
+  investLead: 'FJELL створюється в регіоні, який має потенціал зростання, туристичний попит і нову інфраструктурну динаміку.',
+  investText: "Славсько поступово стає одним із напрямків нової карпатської нерухомості. Розвиток туристичної інфраструктури, інтерес великих інвесторів і цілорічний потенціал локації створюють передумови для капіталізації об'єктів у регіоні.",
+  benefits: [
+    'Ранній вхід у напрямок',
+    'Потенціал капіталізації',
+    '365-day destination model',
+    'Туристичний попит на Карпати',
+    'Продукт не тільки для відпочинку, а й для доходу',
+    'Сусідство з великими інфраструктурними інвестиціями',
+  ],
+  managementTitleLine1: 'Професійне управління',
+  managementTitleLine2: 'без операційного навантаження',
+  managementTitleLine3: 'для власника',
+  managementLead: 'Комплексом керуватиме Maestro Hotel Management — команда з досвідом у преміальному hospitality-сегменті.',
+  managementText: 'Лідер ринку, що увійшов до рейтингу Forbes Next 250. Понад 10 років керує преміальними готелями, курортами та ресторанними комплексами в Україні, поєднуючи стратегічний підхід, міжнародні стандарти гостинності та глибоку експертизу у створенні сучасних lifestyle-дестинацій.',
+  developerTitle: 'FORMA 2.0 — девелопер нового покоління',
+  developerLead: 'Команда, що створює не просто квадратні метри, а культуру життя.',
+  developerText: 'FORMA 2.0 відповідає за девелопмент проєкту та реалізацію комплексу. У фокусі — якісна інфраструктура, сучасні технології будівництва, довговічність експлуатації та продукт, який зберігає цінність у часі.',
+} satisfies InvestmentData;
+
 export const defaultCta = {
   title: 'Дізнайтесь більше про інвестицію у FJELL',
   text: 'Залиште заявку, і команда проєкту надішле презентацію, доступні формати нерухомості та умови придбання.',
@@ -214,6 +238,7 @@ export const defaultAlts = {
     'Чоловік працює за ноутбуком біля вікна',
     'Тераси апарт-комплексу FJELL з квітами',
   ],
+  investment: 'Туманний хвойний ліс на схилі гори',
   wellness: 'Двір апарт-комплексу FJELL з басейном, кафе та ялинами',
   unitCards: ['Спальня студії в теплих тонах', 'Спальня апартаменту з деревʼяними панелями', 'Вітальня котеджу з каміном і видом на ліс'],
   audienceCards: [
