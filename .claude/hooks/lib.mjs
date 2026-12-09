@@ -1,23 +1,23 @@
-// Общие помощники для хуков Claude Code.
+// Спільні помічники для хуків Claude Code.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-/** Читает JSON, который Claude Code передаёт хуку через stdin. */
+/** Читає JSON, який Claude Code передає хуку через stdin. */
 export function readInput() {
   try {
-    const raw = readFileSync(0, 'utf8').replace(/^﻿/, ''); // BOM от PowerShell
+    const raw = readFileSync(0, 'utf8').replace(/^﻿/, ''); // BOM від PowerShell
     return raw.trim() ? JSON.parse(raw) : {};
   } catch {
     return {};
   }
 }
 
-/** Корень проекта. */
+/** Корінь проєкту. */
 export function projectRoot(input = {}) {
   return path.resolve(process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd());
 }
 
-/** Путь относительно корня проекта, с прямыми слешами. null — если файл вне проекта. */
+/** Шлях відносно кореня проєкту, з прямими слешами. null — якщо файл поза проєктом. */
 export function relPath(root, filePath) {
   if (!filePath) return null;
   const abs = path.resolve(root, filePath);
@@ -26,7 +26,7 @@ export function relPath(root, filePath) {
   return rel.split(path.sep).join('/');
 }
 
-/** Весь новый текст, который инструмент собирается записать (Write / Edit / MultiEdit). */
+/** Увесь новий текст, який інструмент збирається записати (Write / Edit / MultiEdit). */
 export function incomingText(toolInput = {}) {
   const parts = [];
   if (typeof toolInput.content === 'string') parts.push(toolInput.content);
@@ -37,7 +37,7 @@ export function incomingText(toolInput = {}) {
   return parts.join('\n');
 }
 
-/** Завершить хук с сообщением для Claude (exit 2 = блок / обратная связь). */
+/** Завершити хук із повідомленням для Claude (exit 2 = блок / зворотний звʼязок). */
 export function fail(message) {
   process.stderr.write(message.endsWith('\n') ? message : message + '\n');
   process.exit(2);

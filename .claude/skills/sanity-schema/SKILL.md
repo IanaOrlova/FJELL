@@ -1,79 +1,69 @@
 ---
 name: sanity-schema
-description: Создать или изменить схему Sanity (секцию, документ, объект) так, чтобы клиенту было понятно и удобно заполнять. Использовать при добавлении секции, нового типа контента или полей в Sanity.
+description: Створити або змінити схему Sanity (секцію, документ, обʼєкт) так, щоб клієнту було зрозуміло й зручно заповнювати. Використовувати під час додавання секції, нового типу контенту або полів у Sanity.
 ---
 
-# Схема Sanity для клиента
+# Схема Sanity для клієнта
 
-Сначала прочитай `.claude/rules/sanity.md`.
+Спершу прочитай `.claude/rules/sanity.md`.
 
-## Шаги
-1. **Список полей из макета:** каждый текст, картинка, кнопка, повторяющийся элемент. Хардкодом в компоненте остаётся только то, что клиент точно не меняет (согласовать в плане).
-2. **Обязательность:** спроси пользователя, какие поля обязательны (если не решено в плане).
-3. **Написать схему** в `sanity/schemaTypes/sections/<name>.ts` (секция), `documents/` или `objects/`:
+## Кроки
+1. **Список полів із макета:** кожен текст, картинка, кнопка, повторюваний елемент. Хардкодом у компоненті лишається лише те, що клієнт точно не змінює (погодити в плані).
+2. **Обовʼязковість:** спитай користувача, які поля обовʼязкові (якщо не вирішено в плані).
+3. **Написати схему** в `sanity/schemaTypes/sections/<name>.ts` (секція), `documents/` або `objects/`. Підписи — мовою клієнта (для FJELL — українською):
    ```ts
-   import { defineType, defineField, defineArrayMember } from 'sanity';
+   import { defineType, defineField } from 'sanity';
+   import { imageField } from '../helpers';
 
    export const about = defineType({
      name: 'about',
-     title: 'О нас',
+     title: 'Про нас',
      type: 'object',
      groups: [
-       { name: 'content', title: 'Контент', default: true },
-       { name: 'media', title: 'Медиа' },
-       { name: 'settings', title: 'Настройки' },
+       { name: 'content', title: 'Тексти', default: true },
+       { name: 'media', title: 'Фото' },
+       { name: 'settings', title: 'Налаштування' },
      ],
      fields: [
        defineField({
          name: 'title',
          title: 'Заголовок',
-         description: 'Главный заголовок секции. До 60 символов.',
+         description: 'Головний заголовок секції. До 60 символів.',
          type: 'string',
          group: 'content',
          validation: (r) => r.required().max(80),
        }),
-       defineField({
+       // Картинка: hotspot, поле alt і попередження про важкий файл — уже в помічнику
+       imageField({
          name: 'image',
          title: 'Фото',
-         description: 'Горизонтальное фото, от 1600px по ширине. Отметьте точку фокуса — она останется в кадре на телефоне.',
-         type: 'image',
-         options: { hotspot: true },
+         description: 'Горизонтальне фото, від 1600px завширшки. Позначте точку фокусу — вона лишиться в кадрі на телефоні.',
          group: 'media',
-         fields: [
-           defineField({
-             name: 'alt',
-             title: 'Описание фото',
-             description: 'Что изображено — для поисковиков и незрячих. Если оставить пустым, подставится название страницы.',
-             type: 'string',
-           }),
-         ],
-         validation: (r) =>
-           r.custom((img) => {
-             const [w] = (img?.asset?._ref?.split('-')[2] ?? '').split('x').map(Number);
-             return w > 5000 ? { message: 'Файл очень большой — лучше загрузить до 5000px', level: 'warning' } : true;
-           }),
+         required: true,
        }),
        defineField({
          name: 'imagePosition',
-         title: 'Фото слева или справа',
+         title: 'Фото зліва чи справа',
          type: 'string',
-         options: { list: [{ title: 'Слева', value: 'left' }, { title: 'Справа', value: 'right' }], layout: 'radio' },
+         options: { list: [{ title: 'Зліва', value: 'left' }, { title: 'Справа', value: 'right' }], layout: 'radio' },
          initialValue: 'left',
          group: 'settings',
        }),
      ],
-     preview: { select: { title: 'title', media: 'image' }, prepare: ({ title, media }) => ({ title: title || 'О нас', subtitle: 'Секция', media }) },
+     preview: { select: { title: 'title', media: 'image' }, prepare: ({ title, media }) => ({ title: title || 'Про нас', subtitle: 'Секція', media }) },
    });
    ```
-4. **Зарегистрировать** тип в `sanity/schemaTypes/index.ts` и, если это секция, добавить в массив секций страницы.
-5. **Запрос** в `src/lib/sanity/queries.ts` — только нужные поля; картинки с `asset->{ _id, url, metadata { dimensions, lqip } }`, `hotspot`, `crop`.
-6. **Типы** пропов компонента соответствуют проекции запроса. Опциональные поля обрабатываем: секция не падает, если клиент что-то не заполнил.
+4. **Зареєструвати** тип у `sanity/schemaTypes/index.ts` і, якщо це секція, додати в масив секцій сторінки.
+5. **Запит** у `src/lib/sanity/queries.ts` — лише потрібні поля; картинки з `asset->{ _id, url, metadata { dimensions, lqip } }`, `hotspot`, `crop`.
+6. **Типи** пропсів компонента відповідають проєкції запиту. Опціональні поля обробляємо: секція не падає, якщо клієнт щось не заповнив (значення за замовчуванням — `src/data/defaults.ts`).
+7. **Заповнити:** тексти й картинки з макета залити в Sanity (`node scripts/sanity-seed.mjs`), щоб клієнт бачив заповнені поля.
 
 ## Чек-лист
-- [ ] У каждого поля `title` и `description` — понятным клиенту языком, с подсказкой по длине и размеру.
-- [ ] Обязательные поля с `validation`; ограничения длины там, где важно для вёрстки.
-- [ ] Картинки с `hotspot: true`, поле `alt`, предупреждение о тяжёлых файлах.
-- [ ] Поля сгруппированы, у массивов и документов есть `preview`.
-- [ ] Варианты — `options.list` + `layout: 'radio'` с человеческими подписями.
-- [ ] Ссылки — объект `link` (внутренняя страница или внешний url), а не голая строка.
-- [ ] Документ с SEO содержит объект `seo`.
+- [ ] У кожного поля `title` і `description` — зрозумілою клієнту мовою, з підказкою щодо довжини й розміру.
+- [ ] Обовʼязкові поля з `validation`; обмеження довжини там, де це важливо для верстки.
+- [ ] Картинки з `hotspot: true`, полем `alt`, попередженням про важкі файли (`imageField` з `sanity/schemaTypes/helpers.ts`).
+- [ ] Поля згруповані, у масивів і документів є `preview`.
+- [ ] Варіанти — `options.list` + `layout: 'radio'` з людськими підписами.
+- [ ] Посилання — обʼєкт `link` (внутрішня сторінка або зовнішній url), а не гола строка.
+- [ ] Документ із SEO містить обʼєкт `seo`.
+- [ ] Поля заповнені контентом із макета.

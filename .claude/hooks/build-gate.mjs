@@ -1,18 +1,18 @@
-// Stop: перед тем как Claude закончит ход, проверяем проект — astro check и сборку.
-// Запускается, только если с прошлой успешной проверки менялись исходники.
-// При ошибке возвращает её Claude (exit 2), и он должен исправить её, а не заканчивать.
+// Stop: перш ніж Claude закінчить хід, перевіряємо проєкт — astro check і збірку.
+// Запускається, лише якщо з минулої успішної перевірки змінювалися вихідні файли.
+// При помилці повертає її Claude (exit 2), і він має виправити її, а не завершувати.
 import { existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { readInput, projectRoot, fail } from './lib.mjs';
 
 const input = readInput();
-// Защита от бесконечного цикла: если Claude уже продолжает работу из-за этого хука — не блокируем снова.
+// Захист від нескінченного циклу: якщо Claude вже продовжує роботу через цей хук — не блокуємо знову.
 if (input.stop_hook_active) process.exit(0);
 
 const root = projectRoot(input);
 const astroBin = path.join(root, 'node_modules/astro/astro.js');
-// Проект ещё не создан (этап 1–3) — проверять нечего.
+// Проєкт ще не створено (етап 1–3) — перевіряти нічого.
 if (!existsSync(path.join(root, 'package.json')) || !existsSync(astroBin)) process.exit(0);
 
 const stampFile = path.join(root, '.claude/.build-gate-stamp');
@@ -21,11 +21,11 @@ const lastOk = existsSync(stampFile) ? statSync(stampFile).mtimeMs : 0;
 const WATCH = ['src', 'sanity', 'public', 'astro.config.mjs', 'astro.config.ts', 'sanity.config.ts', 'package.json', 'tsconfig.json'];
 if (newestMtime(WATCH.map((p) => path.join(root, p))) <= lastOk) process.exit(0);
 
-// 1. astro check (типы и шаблоны) — если установлен @astrojs/check
+// 1. astro check (типи й шаблони) — якщо встановлено @astrojs/check
 if (existsSync(path.join(root, 'node_modules/@astrojs/check'))) {
   run(['check'], 'astro check');
 }
-// 2. Сборка
+// 2. Збірка
 run(['build'], 'astro build');
 
 writeFileSync(stampFile, new Date().toISOString());
@@ -47,7 +47,7 @@ function run(args, label) {
     .slice(-60)
     .join('\n');
   const reason = res.error ? `\n(${res.error.message})` : '';
-  fail(`build-gate: «${label}» завершилась с ошибкой — исправь, прежде чем заканчивать:${reason}\n${out}`);
+  fail(`build-gate: «${label}» завершилася з помилкою — виправ, перш ніж закінчувати:${reason}\n${out}`);
 }
 
 function newestMtime(paths) {

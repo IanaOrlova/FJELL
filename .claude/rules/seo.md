@@ -1,61 +1,61 @@
-# SEO, доступность, картинки, шрифты
+# SEO, доступність, картинки, шрифти
 
-## Семантика — с первого дня
-Исправлять потом долго. Каждая секция — `<section>` с заголовком; навигация — `<nav>`; списки — `<ul>/<li>`; карточки — `<article>`; один `<h1>` на страницу; уровни заголовков не перескакивают. Тег задаёт смысл, вид — класс стиля текста.
+## Семантика — з першого дня
+Виправляти потім довго. Кожна секція — `<section>` із заголовком; навігація — `<nav>`; списки — `<ul>/<li>`; картки — `<article>`; один `<h1>` на сторінку; рівні заголовків не перескакують. Тег задає зміст, вигляд — клас стилю тексту.
 
 ## Head (BaseLayout)
-- `<html lang="…">` — язык контента из Figma. Если локалей больше одной — `hreflang`.
-- `<title>` и `<meta name="description">` — у каждой страницы и каждого документа CMS (объект `seo` в Sanity, с fallback).
-- OG: `og:title`, `og:description`, `og:image` (по умолчанию из `settings`), `twitter:card`.
-- Favicon (svg + ico) и `apple-touch-icon`.
-- JSON-LD (Organization, BreadcrumbList, Article) — **по согласованию с клиентом**, данные из Sanity.
+- `<html lang="…">` — мова контенту з Figma. Якщо локалей більше однієї — `hreflang`.
+- `<title>` і `<meta name="description">` — у кожної сторінки й кожного документа CMS (обʼєкт `seo` у Sanity, з fallback).
+- OG: `og:title`, `og:description`, `og:image` (за замовчуванням із `settings`), `twitter:card`.
+- Favicon (svg + ico) і `apple-touch-icon`.
+- JSON-LD (Organization, BreadcrumbList, Article) — **за погодженням із клієнтом**, дані з Sanity.
 
-## Индексация
+## Індексація
 - `@astrojs/sitemap` → `sitemap.xml`.
-- `robots.txt`: закрыт `/admin`, указан sitemap.
-- Превью Netlify, ветки и поддомены → `X-Robots-Tag: noindex` (через `netlify.toml` по контексту деплоя). Индексируется только прод-домен.
-- Важный для индексации контент **не прячем** в модалки, «read more» и `display: none` при загрузке.
-- Лишних брейкпоинтов, локалей и e-commerce без критичной необходимости нет.
+- `robots.txt`: закритий `/admin`, вказаний sitemap.
+- Превʼю Netlify, гілки й піддомени → `X-Robots-Tag: noindex` (через `netlify.toml` за контекстом деплою). Індексується лише прод-домен.
+- Важливий для індексації контент **не ховаємо** в модалки, «read more» і `display: none` при завантаженні.
+- Зайвих брейкпоінтів, локалей і e-commerce без критичної потреби немає.
 
-## Хлебные крошки
-Над `<h1>`, не дублируются на странице, последний элемент (текущая страница) — не ссылка, в одну строку с `…`. Плюс BreadcrumbList в JSON-LD.
+## Хлібні крихти
+Над `<h1>`, не дублюються на сторінці, останній елемент (поточна сторінка) — не посилання, в один рядок із `…`. Плюс BreadcrumbList у JSON-LD.
 
-## Ссылки (`<Link>`)
-- У каждой ссылки есть реальный `href`.
-- Ссылки описательные. Если текста нет (иконка, картинка) — `aria-label`. Если текст неинформативный («Подробнее») — `aria-label` с контекстом.
-- Внешние ссылки: `target="_blank" rel="nofollow noreferrer noopener"` — компонент ставит сам.
-- Кнопка-действие — `<button>`, переход — `<a>`.
+## Посилання (`<Link>`)
+- У кожного посилання є реальний `href`.
+- Посилання описові. Якщо тексту немає (іконка, картинка) — `aria-label`. Якщо текст неінформативний («Детальніше») — `aria-label` із контекстом.
+- Зовнішні посилання: `target="_blank" rel="nofollow noreferrer noopener"` — компонент ставить сам.
+- Кнопка-дія — `<button>`, перехід — `<a>`.
 
 ## Картинки (`<SanityImage>`)
-- Формат: avif с запасным webp (`<picture>`), srcset через CDN Sanity, ширина до **2560**, учёт hotspot и crop.
-- `width` и `height` из метаданных Sanity; если пропорции задаёт обёртка — `aspect-ratio` на ней (против CLS).
-- `loading="lazy"` для всех, **кроме hero и бегущих строк**: там `loading="eager" fetchpriority="high"`.
-- Alt и title: из Sanity; если пусто — шаблон `{Название страницы} - N` (N — номер картинки на странице).
+- Формат: avif із запасним webp (`<picture>`), srcset через CDN Sanity, ширина до **2560**, урахування hotspot і crop.
+- `width` і `height` з метаданих Sanity; якщо пропорції задає обгортка — `aspect-ratio` на ній (проти CLS).
+- `loading="lazy"` для всіх, **крім hero й біжучих рядків**: там `loading="eager" fetchpriority="high"`.
+- Alt і title: із Sanity; якщо порожньо — шаблон `{Назва сторінки} - N` (N — номер картинки на сторінці).
 - `draggable="false"`.
-- Статичные картинки проекта (декор) — `<Image>` / `<Picture>` из `astro:assets`.
-- **SVG — разметкой**, не картинкой: `import Logo from '../icons/logo.svg'` → `<Logo />`.
+- Статичні картинки проєкту (декор) — `<Image>` / `<Picture>` з `astro:assets`.
+- **SVG — розміткою**, не картинкою: `import Logo from '../icons/logo.svg'` → `<Logo />`.
 
-## Шрифты
-- Только **self-hosted** woff2 (Astro Fonts API / Fontsource), не Google Fonts по ссылке.
-- Грузим **только используемые начертания**.
+## Шрифти
+- Лише **self-hosted** woff2 (Astro Fonts API / Fontsource), не Google Fonts за посиланням.
+- Вантажимо **лише використані накреслення**.
 - `font-display: swap`.
-- `preload` для шрифта, который виден в hero.
-- `font-family` — на `body` (через `--font-primary`), не на каждом элементе.
+- `preload` для шрифту, який видно в hero.
+- `font-family` — на `body` (через `--font-primary`), не на кожному елементі.
 
-## Доступность
-- Видимый `:focus-visible` у всех интерактивных элементов.
-- Модалки — `<dialog>` с возвратом фокуса.
-- Иконки-кнопки — `aria-label`. Декоративные svg — `aria-hidden="true"`.
-- Поля форм — `<label>` (видимый или `sr-only`).
-- `prefers-reduced-motion` учитывается.
+## Доступність
+- Видимий `:focus-visible` у всіх інтерактивних елементів.
+- Модалки — `<dialog>` з поверненням фокусу.
+- Іконки-кнопки — `aria-label`. Декоративні svg — `aria-hidden="true"`.
+- Поля форм — `<label>` (видимий або `sr-only`).
+- `prefers-reduced-motion` враховується.
 
-## Производительность
-- Lighthouse (PageSpeed) проверяем регулярно, а не только в конце.
-- Стороннее — в конце `<body>`, `async` / `defer`, чаты с задержкой (`rules/scripts.md`).
-- Без CDN-запросов для маленьких библиотек.
+## Продуктивність
+- Lighthouse (PageSpeed) перевіряємо регулярно, а не лише наприкінці.
+- Стороннє — наприкінці `<body>`, `async` / `defer`, чати з затримкою (`rules/scripts.md`).
+- Без CDN-запитів для маленьких бібліотек.
 
-## В конце работы
-- Удалены лишние стили и скрипты.
-- 301-редиректы настроены (документы `redirect` в Sanity).
-- Sitemap сгенерирован, robots.txt проверен.
-- **Пользователь** добавляет sitemap в Google Search Console.
+## Наприкінці роботи
+- Видалені зайві стилі й скрипти.
+- 301-редиректи налаштовані (документи `redirect` у Sanity).
+- Sitemap згенерований, robots.txt перевірений.
+- **Користувач** додає sitemap у Google Search Console.
