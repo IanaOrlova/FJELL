@@ -233,8 +233,14 @@
      the timeline binds to it instead of the page and the element stops moving. */
   @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      [data-parallax] {
+      /* Two rules on purpose: in one rule the build minifier folds animation-timeline into
+         the animation shorthand ("animation: … view()"), which browsers reject — and the parallax stops.
+         The timeline rule is more specific, so the shorthand's reset doesn't override it. */
+      :where([data-parallax]) {
         animation: parallax linear both;
+      }
+
+      [data-parallax] {
         animation-timeline: view();
       }
     }
