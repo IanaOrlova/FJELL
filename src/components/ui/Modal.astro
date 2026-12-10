@@ -2,6 +2,8 @@
 // Modal window on the native <dialog>: Esc, backdrop click and the close button close it, focus returns to the trigger.
 // Open: any element with data-modal-open="<id>" (a link keeps its href as the no-JS fallback).
 // Page scroll is locked while open: lenis.stop() + overflow on <html> with scrollbar-gutter (no content jump).
+// data-lenis-prevent: a stopped Lenis swallows wheel and touch scrolling everywhere, so without it
+// a dialog taller than the screen could not be scrolled to its submit button.
 import CloseIcon from '../../assets/svg/close.svg';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
@@ -14,7 +16,7 @@ interface Props extends astroHTML.JSX.HTMLAttributes {
 const { id, closeLabel = 'Закрити', class: className, ...rest } = Astro.props;
 ---
 
-<dialog id={id} class:list={['modal', className]} data-modal {...rest}>
+<dialog id={id} class:list={['modal', className]} data-modal data-lenis-prevent {...rest}>
   <div class="modal_box" data-modal-box>
     <button type="button" class="modal_close" aria-label={closeLabel} data-modal-close>
       <CloseIcon aria-hidden="true" />

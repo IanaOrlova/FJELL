@@ -63,6 +63,7 @@ An anchor link stops exactly at the top of the section: `lenis.scrollTo(target, 
 
 ## Modals
 Only `<dialog>` (`showModal()` / `close()`), closes on Esc, backdrop click and the close button, returns focus.
+- Scrollable areas inside a modal or menu get `data-lenis-prevent` (the `<dialog>` itself has it in `ui/Modal`): a stopped Lenis swallows wheel and touch scrolling everywhere, and a dialog taller than the screen can't be scrolled to its button.
 
 ## Accordions (FAQ)
 - Native `<details>` / `<summary>`: works from the keyboard and without JS, and the answers stay in the HTML for search engines.

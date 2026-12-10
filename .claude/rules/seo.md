@@ -55,6 +55,7 @@ Two components, by where the image comes from:
 
 ## Accessibility
 - Visible `:focus-visible` on all interactive elements.
+- Skip link: the first element of `<body>` is «Перейти до змісту» → `#main` (`<main id="main" tabindex="-1">`), visible only on keyboard focus; a click moves focus to `<main>` (Lenis handles anchors itself). Lives in `BaseLayout`.
 - Modals — `<dialog>` with focus return.
 - Icon buttons — `aria-label`. Decorative svg — `aria-hidden="true"`.
 - Form fields — `<label>` (visible or `sr-only`).

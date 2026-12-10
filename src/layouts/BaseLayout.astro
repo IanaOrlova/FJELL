@@ -117,9 +117,11 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
+    {/* Skip link: the first Tab stop, lets keyboard and screen reader users jump past the menu */}
+    <a class="skip-link button_text" href="#main" data-skip-link>Перейти до змісту</a>
     <Header nav={settings.nav} menuButton={settings.menuButton} theme={headerTheme} />
     <div class="wrapper">
-      <main>
+      <main id="main" class="main-content" tabindex="-1">
         <slot />
       </main>
       <Footer settings={settings} />
@@ -139,6 +141,42 @@ const jsonLd = {
       initLenisMenu();
       initForms();
       initFormSubmit();
+
+      // Skip link: Lenis handles anchor clicks itself, so move the focus to <main> explicitly
+      document.querySelector('[data-skip-link]')?.addEventListener('click', () => {
+        document.getElementById('main')?.focus();
+      });
     </script>
+
+    <style is:global>
+      @layer components {
+        /* Hidden like .sr-only until focused from the keyboard, then shown over the header */
+        .skip-link {
+          position: fixed;
+          top: var(--gap-md);
+          left: var(--gap-md);
+          z-index: 200;
+          padding: var(--gap-md) var(--gap-3xl);
+          border-radius: var(--border-radius-full);
+          background-color: var(--button-primary-bg-default);
+          color: var(--button-primary-text);
+          text-decoration: none;
+        }
+
+        .skip-link:not(:focus-visible) {
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          overflow: hidden;
+          white-space: nowrap;
+          clip-path: inset(100%);
+        }
+
+        /* <main> takes focus only from the skip link: it is not an interactive element, no outline */
+        .main-content:focus {
+          outline: none;
+        }
+      }
+    </style>
   </body>
 </html>
