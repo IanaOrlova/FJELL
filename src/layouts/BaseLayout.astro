@@ -134,7 +134,7 @@ const jsonLd = {
 
     <script>
       // Global scripts: smooth scroll, menu, header, forms
-      import { initLenisMenu } from '../scripts/lenis-menu.js';
+      import { initLenisMenu, lenis } from '../scripts/lenis-menu.js';
       import { initForms } from '../scripts/forms.js';
       import { initFormSubmit } from '../scripts/form-submit.js';
 
@@ -142,9 +142,17 @@ const jsonLd = {
       initForms();
       initFormSubmit();
 
-      // Skip link: Lenis handles anchor clicks itself, so move the focus to <main> explicitly
-      document.querySelector('[data-skip-link]')?.addEventListener('click', () => {
-        document.getElementById('main')?.focus();
+      // Skip link: focus <main> without the browser's own scroll-into-view (<main> is taller than the screen,
+      // so a browser may scroll it to the middle), then put the page at the start of <main> ourselves.
+      // stopPropagation keeps Lenis's own anchor handling out of it.
+      document.querySelector('[data-skip-link]')?.addEventListener('click', (event) => {
+        const main = document.getElementById('main');
+        if (!main) return;
+        event.preventDefault();
+        event.stopPropagation();
+        main.focus({ preventScroll: true });
+        if (lenis) lenis.scrollTo(main, { immediate: true, force: true });
+        else main.scrollIntoView({ block: 'start' });
       });
     </script>
 
