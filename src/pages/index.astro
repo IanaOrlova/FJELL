@@ -45,7 +45,13 @@ const hero = withDefaults(page.hero, defaultHero);
   {/* One photo runs under hero, about and numbers (1536 × 1914 in the design), so it lives on a shared wrapper */}
   <div class="home-intro">
     <div class="home-intro_bg">
-      <SanityImage image={hero.image} fallback={defaultImages.hero} sizes="100vw" priority class="home-intro_image" />
+      <SanityImage
+        image={hero.image}
+        fallback={defaultImages.hero}
+        sizes="(max-width: 479px) 394vw, (max-width: 991px) 200vw, 100vw"
+        priority
+        class="home-intro_image"
+      />
     </div>
     <Hero data={hero} fallbackTitle={settings.siteTitle || 'FJELL'} />
     <About data={withDefaults(page.about, defaultAbout)} id="about" />
@@ -88,12 +94,13 @@ const hero = withDefaults(page.hero, defaultHero);
       inset: 0;
       background:
         linear-gradient(
-        to bottom,
-        rgb(15 15 15 / 0) 0%,
-        rgb(15 15 15 / 0.35) 40%,
-        rgb(15 15 15 / 0.75) 75%,
-        rgb(15 15 15) 100%
-      ) bottom / 100% var(--seam-fade) no-repeat,
+            to bottom,
+            rgb(15 15 15 / 0) 0%,
+            rgb(15 15 15 / 0.35) 40%,
+            rgb(15 15 15 / 0.75) 75%,
+            rgb(15 15 15) 100%
+          )
+          bottom / 100% var(--seam-fade) no-repeat,
         rgb(0 0 0 / 0.24);
     }
 

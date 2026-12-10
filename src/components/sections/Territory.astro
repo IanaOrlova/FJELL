@@ -47,7 +47,15 @@ const pos = (x: number, y: number) => `--x: ${x}; --y: ${y};`;
   <div class="territory_inner container">
     {hasTitle && (
       <h2 class="title-h2" id="territory-title">
-        {lines.map((line, i) => line && <span class:list={['territory_title-line', `--line--${i + 1}`]}>{line}</span>)}
+        {lines.map(
+          (line, i) =>
+            line && (
+              <>
+                {i > 0 && ' '}
+                <span class:list={['territory_title-line', `--line--${i + 1}`]}>{line}</span>
+              </>
+            ),
+        )}
       </h2>
     )}
     {(lead || text) && (
@@ -116,6 +124,23 @@ const pos = (x: number, y: number) => `--x: ${x}; --y: ${y};`;
     viewport.addEventListener('pointerdown', markUser, { passive: true });
     viewport.addEventListener('touchstart', markUser, { passive: true });
     viewport.addEventListener('wheel', markUser, { passive: true });
+    viewport.addEventListener('keydown', markUser, { passive: true });
+
+    // Keyboard: on tablet / mobile, where the plan scrolls sideways, it takes focus so the arrow keys scroll it
+    // (on desktop the box only crops the plan: overflow hidden, nothing to scroll)
+    const syncFocusable = () => {
+      if (window.matchMedia('(max-width: 991px)').matches && scrollable()) {
+        viewport.tabIndex = 0;
+        viewport.setAttribute('role', 'region');
+        viewport.setAttribute('aria-label', 'Генеральний план комплексу, прокручується вбік');
+      } else {
+        viewport.removeAttribute('tabindex');
+        viewport.removeAttribute('role');
+        viewport.removeAttribute('aria-label');
+      }
+    };
+    syncFocusable();
+    window.addEventListener('resize', syncFocusable, { passive: true });
 
     const onScroll = () => {
       if (!userScroll || !hint) return;

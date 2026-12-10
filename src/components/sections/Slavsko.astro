@@ -55,7 +55,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
     <div class="slavsko_content">
       {(titleLine1 || titleLine2) && (
         <h2 class="title-h2" id="slavsko-title">
-          {titleLine1 && <span class="slavsko_title-line">{titleLine1}</span>}
+          {titleLine1 && <span class="slavsko_title-line">{titleLine1}</span>}{' '}
           {titleLine2 && <span class="slavsko_title-line --is--last">{titleLine2}</span>}
         </h2>
       )}
@@ -162,7 +162,9 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
       position: absolute;
       inset: 0;
       z-index: -1;
-      background-color: var(--icon-default-primary);
+      /* Dark fill until the photo loads. Figma has no dark background token: the theme-independent
+         darkest color is text/always/primary (natural 900) */
+      background-color: var(--text-always-primary);
     }
 
     /* 40% darkening over the photo (in Figma — rgba(0,0,0,0.4), no separate token) */
@@ -475,10 +477,6 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
         display: inline;
         padding-left: 0;
         white-space: normal;
-      }
-
-      .slavsko_title-line.--is--last::before {
-        content: ' ';
       }
 
       .slavsko_texts {

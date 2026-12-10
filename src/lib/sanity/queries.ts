@@ -54,6 +54,16 @@ export async function getHomePage(): Promise<HomePageData> {
   return (await sanityClient.fetch<HomePageData | null>(homePageQuery)) ?? {};
 }
 
-export async function getSettings(): Promise<SettingsData> {
+// The page and BaseLayout both need the settings: the build fetches them once and shares the result.
+// In dev every request reads Sanity again, so edits in Studio show up on reload.
+let settingsRequest: Promise<SettingsData> | undefined;
+
+export function getSettings(): Promise<SettingsData> {
+  if (import.meta.env.DEV) return fetchSettings();
+  settingsRequest ??= fetchSettings();
+  return settingsRequest;
+}
+
+async function fetchSettings(): Promise<SettingsData> {
   return (await sanityClient.fetch<SettingsData | null>(settingsQuery)) ?? {};
 }

@@ -36,7 +36,13 @@ const slideItems =
     {hasTitle && (
       <h2 class="title-h2" id="architecture-title">
         {lines.map(
-          (line, i) => line && <span class:list={['architecture_title-line', `--line--${i + 1}`]}>{line}</span>,
+          (line, i) =>
+            line && (
+              <>
+                {i > 0 && ' '}
+                <span class:list={['architecture_title-line', `--line--${i + 1}`]}>{line}</span>
+              </>
+            ),
         )}
       </h2>
     )}
@@ -71,8 +77,6 @@ const slideItems =
             data-slide
             data-state={i === 0 ? 'active' : undefined}
             aria-hidden={i === 0 ? undefined : 'true'}
-            role="group"
-            aria-roledescription="slide"
           >
             <SanityImage
               image={slide.image}

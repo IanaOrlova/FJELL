@@ -72,7 +72,13 @@ const hasManagementTitle = managementLines.some(Boolean);
         {hasInvestTitle && (
           <h2 class="title-h2" id="investment-title">
             {investLines.map(
-              (line, i) => line && <span class:list={['investment_line', `--invest--${i + 1}`]}>{line}</span>,
+              (line, i) =>
+                line && (
+                  <>
+                    {i > 0 && ' '}
+                    <span class:list={['investment_line', `--invest--${i + 1}`]}>{line}</span>
+                  </>
+                ),
             )}
           </h2>
         )}
@@ -100,7 +106,13 @@ const hasManagementTitle = managementLines.some(Boolean);
       {hasManagementTitle && (
         <h2 class="title-h3 investment_management-title">
           {managementLines.map(
-            (line, i) => line && <span class:list={['investment_line', `--management--${i + 1}`]}>{line}</span>,
+            (line, i) =>
+              line && (
+                <>
+                  {i > 0 && ' '}
+                  <span class:list={['investment_line', `--management--${i + 1}`]}>{line}</span>
+                </>
+              ),
           )}
         </h2>
       )}

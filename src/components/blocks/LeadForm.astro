@@ -152,7 +152,6 @@ const id = (field: string) => `${formName}-${field}`;
       min-height: var(--form-height, auto);
     }
 
-    /* Visually hidden without moving off-screen (an offset would add horizontal scroll in the modal) */
     /* Not rendered at all: browser autofill skips hidden fields (a 1px "visually hidden" trap got autofilled
        and real leads were marked as spam). Simple bots read the HTML without CSS and still fill it in. */
     .lead-form_trap {

@@ -7,8 +7,9 @@
 //                     submission, so the client changes them without a rebuild.
 //                     Without a verified domain Resend delivers only to the Resend account email.
 //   LEAD_EMAIL_FROM — sender; default "FJELL <onboarding@resend.dev>" (works without a domain)
-// Spam protection: a honeypot field and a minimum fill time. Both signs — dropped as a bot; one sign — sent,
-// marked in the subject, so a real person is never lost (autofill can fill the trap or be fast) and a simple per-IP rate limit. Dropped and marked submissions are logged
+// Spam protection: a honeypot field, a minimum fill time and a simple per-IP rate limit. Both signs (trap + speed) —
+// dropped as a bot; one sign — sent, marked in the subject, so a real person is never lost (autofill can fill the trap,
+// a person can be fast). Dropped and marked submissions are logged
 // (Cloudflare → Workers & Pages → the project → Functions → Logs), without personal data.
 // Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 sending failed.
 
@@ -96,9 +97,12 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 async function sanityRecipients(): Promise<string[]> {
   const query = encodeURIComponent('*[_id == "settings"][0].leadEmails');
   try {
-    const response = await fetch(`https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}?query=${query}`, {
-      signal: AbortSignal.timeout(3000),
-    });
+    const response = await fetch(
+      `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}?query=${query}`,
+      {
+        signal: AbortSignal.timeout(3000),
+      },
+    );
     if (!response.ok) return [];
     const { result } = (await response.json()) as { result?: unknown };
     return Array.isArray(result)
@@ -149,7 +153,10 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   // Why the email is marked — shown in it, so the reader can judge
   const reasons = [
     trapFilled && 'заповнене приховане поле (так буває через автозаповнення браузера)',
-    tooFast && (field('elapsed') ? `форму надіслано за ${(elapsed / 1000).toFixed(1)} с після відкриття сторінки` : 'невідомо, скільки часу заповнювали форму'),
+    tooFast &&
+      (field('elapsed')
+        ? `форму надіслано за ${(elapsed / 1000).toFixed(1)} с після відкриття сторінки`
+        : 'невідомо, скільки часу заповнювали форму'),
   ].filter(Boolean);
   const note = reasons.length ? `Чому позначено як можливий спам: ${reasons.join('; ')}.` : '';
   if (suspicious) {
@@ -181,7 +188,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     return json({ ok: false, error: 'config' }, 500);
   }
 
-  const source = FORM_TITLES[formName] ?? formName ?? 'Сайт';
+  const source = FORM_TITLES[formName] ?? (formName || 'Сайт');
   const rows = FIELDS.filter(([name]) => field(name)).map(([name, label]) => [label, field(name)]);
   const page = pageAddress(field('page'), request);
   const preview = ['name', 'phone', 'email'].map(field).filter(Boolean).join(', ');
@@ -217,7 +224,11 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   // Resend refused the client's addresses (e.g. the sender domain isn't verified yet, or a typo):
   // don't lose the lead — send it to the backup address alone
   if (!response.ok && main.length && backup.length) {
-    console.error('lead: sending to the Sanity recipients failed, using the backup', response.status, await response.text());
+    console.error(
+      'lead: sending to the Sanity recipients failed, using the backup',
+      response.status,
+      await response.text(),
+    );
     response = await send({ to: backup });
   }
 

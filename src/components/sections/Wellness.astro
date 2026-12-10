@@ -29,7 +29,15 @@ const features = (data.features ?? []).filter(Boolean);
     <div class="wellness_head text-always-primary">
       {hasTitle && (
         <h2 class="title-h1 wellness_title" id="wellness-title">
-          {lines.map((line, i) => line && <span class:list={['wellness_title-line', `--line--${i + 1}`]}>{line}</span>)}
+          {lines.map(
+            (line, i) =>
+              line && (
+                <>
+                  {i > 0 && ' '}
+                  <span class:list={['wellness_title-line', `--line--${i + 1}`]}>{line}</span>
+                </>
+              ),
+          )}
         </h2>
       )}
       {(lead || text) && (

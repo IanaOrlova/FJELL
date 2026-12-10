@@ -27,19 +27,34 @@ const hasTitle = lines.some(Boolean);
     <SanityImage
       image={background}
       fallback={defaultImages.audienceBackground}
-      sizes="(max-width: 991px) 200vw, 100vw"
+      sizes="(max-width: 479px) 394vw, (max-width: 991px) 200vw, 100vw"
       class="audience_bg-image"
     />
   </div>
 
   <div class="audience_inner container">
-    <StaticImage src={fog} alt="" sizes="(max-width: 479px) 174vw, (max-width: 991px) 118vw, 59vw" class="audience_fog" aria-hidden="true" data-parallax />
+    <StaticImage
+      src={fog}
+      alt=""
+      sizes="(max-width: 479px) 174vw, (max-width: 991px) 118vw, 59vw"
+      class="audience_fog"
+      aria-hidden="true"
+      data-parallax
+    />
     <Knot class="audience_knot" aria-hidden="true" />
 
     <div class="audience_content">
       {hasTitle && (
         <h2 class="title-h1" id="audience-title">
-          {lines.map((line, i) => line && <span class:list={['audience_title-line', `--line--${i + 1}`]}>{line}</span>)}
+          {lines.map(
+            (line, i) =>
+              line && (
+                <>
+                  {i > 0 && ' '}
+                  <span class:list={['audience_title-line', `--line--${i + 1}`]}>{line}</span>
+                </>
+              ),
+          )}
         </h2>
       )}
       {(lead || text) && (

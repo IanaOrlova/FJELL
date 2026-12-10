@@ -33,6 +33,9 @@ const {
   class: className,
   ...rest
 } = Astro.props;
+// A required field always gets a message: a text emptied in Sanity must not leave a red field without one
+const emptyText = error || 'Заповніть це поле';
+const invalidText = errorInvalid || (type === 'email' ? 'Вкажіть коректний email' : undefined);
 const validation = required ? ({ 'data-form-required': '', 'aria-required': 'true' } as const) : {};
 ---
 
@@ -54,15 +57,15 @@ const validation = required ? ({ 'data-form-required': '', 'aria-required': 'tru
       {...validation}
     />
   )}
-  {required && error && (
+  {required && (
     <p
       class="field_error caption"
       data-form-error
       data-form-error-for={id}
-      data-error-empty={error}
-      data-error-invalid={errorInvalid}
+      data-error-empty={emptyText}
+      data-error-invalid={invalidText}
     >
-      {error}
+      {emptyText}
     </p>
   )}
 </div>
