@@ -97,7 +97,9 @@ const id = (field: string) => `${formName}-${field}`;
         errorInvalid={errorEmail}
       />
       <Input id={id('message')} name="message" label={commentPlaceholder} placeholder={commentPlaceholder} multiline />
-      {formatOptions.length > 0 && <RadioGroup name="format" label={formatLabel} srLabel="Формат" options={formatOptions} />}
+      {formatOptions.length > 0 && (
+        <RadioGroup name="format" label={formatLabel} srLabel="Формат" options={formatOptions} />
+      )}
     </div>
     <Button
       text={submitText}
@@ -116,7 +118,7 @@ const id = (field: string) => `${formName}-${field}`;
 
   {/* Always rendered: forms.js returns the button to normal when this block appears */}
   <p class="lead-form_fail body-sm" data-form-fail role="alert">
-    {failText || "Не вдалося надіслати заявку. Спробуйте ще раз."}
+    {failText || 'Не вдалося надіслати заявку. Спробуйте ще раз.'}
   </p>
 </div>
 
@@ -151,12 +153,10 @@ const id = (field: string) => `${formName}-${field}`;
     }
 
     /* Visually hidden without moving off-screen (an offset would add horizontal scroll in the modal) */
+    /* Not rendered at all: browser autofill skips hidden fields (a 1px "visually hidden" trap got autofilled
+       and real leads were marked as spam). Simple bots read the HTML without CSS and still fill it in. */
     .lead-form_trap {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+      display: none;
     }
 
     .lead-form_fail {
