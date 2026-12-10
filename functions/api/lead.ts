@@ -3,8 +3,8 @@
 //   RESEND_API_KEY  — secret, Resend API key (resend.com → API Keys)
 //   LEAD_EMAIL_TO   — where submissions go (without a verified domain in Resend: only the Resend account email)
 //   LEAD_EMAIL_FROM — sender; default "FJELL <onboarding@resend.dev>" (works without a domain)
-// Spam protection: a honeypot field (filled — dropped), a minimum fill time (too fast — sent, marked in the subject,
-// so a real person is never lost) and a simple per-IP rate limit. Dropped and marked submissions are logged
+// Spam protection: a honeypot field and a minimum fill time. Both signs — dropped as a bot; one sign — sent,
+// marked in the subject, so a real person is never lost (autofill can fill the trap or be fast) and a simple per-IP rate limit. Dropped and marked submissions are logged
 // (Cloudflare → Workers & Pages → the project → Functions → Logs), without personal data.
 // Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 sending failed.
 
@@ -100,17 +100,22 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
 
   const formName = field('form-name');
 
-  // Honeypot filled — a bot: answer "ok" so it doesn't retry, but send nothing
-  if (field('website')) {
-    console.log('lead: dropped, honeypot filled', { form: formName });
+  // Fill time, measured in the browser (one clock, so a wrong computer clock doesn't matter)
+  const elapsed = Number(field('elapsed'));
+  const tooFast = !(elapsed >= MIN_FILL_MS);
+  // Honeypot ("website" — its old name, for pages cached before the rename)
+  const trapFilled = Boolean(field('hp_ref') || field('website'));
+
+  // Trap filled AND sent instantly — a bot: answer "ok" so it doesn't retry, but send nothing
+  if (trapFilled && tooFast) {
+    console.log('lead: dropped, honeypot filled and sent too fast', { form: formName, elapsed: field('elapsed') });
     return json({ ok: true });
   }
-
-  // Fill time, measured in the browser (one clock, so a wrong computer clock doesn't matter).
-  // Too fast is suspicious, but browser autofill can be fast too: the email is sent, marked in the subject.
-  const elapsed = Number(field('elapsed'));
-  const suspicious = !(elapsed >= MIN_FILL_MS);
-  if (suspicious) console.log('lead: marked as possible spam, fill time', { form: formName, elapsed: field('elapsed') });
+  // Only one sign — maybe a person (browser autofill can fill the trap or be fast): send, marked in the subject
+  const suspicious = trapFilled || tooFast;
+  if (suspicious) {
+    console.log('lead: marked as possible spam', { form: formName, trapFilled, elapsed: field('elapsed') });
+  }
 
   if (isRateLimited(request.headers.get('CF-Connecting-IP') ?? 'unknown')) {
     return json({ ok: false, error: 'rate' }, 429);

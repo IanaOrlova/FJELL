@@ -3,7 +3,7 @@
 // Form markup: <form name="cta" action="/api/lead" method="POST" data-functional-form data-form-name="cta">
 //   + hidden input form-name (which form); "elapsed" is added on submit: ms since the page opened
 //     (measured by one browser clock; the endpoint marks too fast submissions as possible spam)
-//     and the honeypot "website" (hidden from people; bots fill it and the endpoint drops the submission).
+//     and the honeypot "hp_ref" (hidden from people; bots fill it — see functions/api/lead.ts).
 //     "page" is added on submit: the full page address (with UTM tags) — shown in the email.
 // Success → the form is hidden, [data-form-success] is shown at the form's height (the page doesn't jump);
 // error → [data-form-fail] is shown.

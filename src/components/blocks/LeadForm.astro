@@ -48,10 +48,20 @@ const id = (field: string) => `${formName}-${field}`;
     novalidate
   >
     <input type="hidden" name="form-name" value={formName} />
-    {/* Spam protection (functions/api/lead.ts): when the form was shown — set by form-submit.js */}
-    {/* Honeypot: hidden from people and screen readers; bots fill it in and the submission is dropped */}
+    {/* Honeypot (functions/api/lead.ts): hidden from people and screen readers; bots fill it in.
+        A meaningless name and the "ignore" marks of password managers, so browser autofill leaves it empty
+        (a field named "website" got autofilled and real submissions were dropped). */}
     <div class="lead-form_trap" aria-hidden="true">
-      <input type="text" name="website" tabindex="-1" autocomplete="off" />
+      <input
+        type="text"
+        name="hp_ref"
+        tabindex="-1"
+        autocomplete="off"
+        data-lpignore="true"
+        data-1p-ignore
+        data-bwignore
+        data-form-type="other"
+      />
     </div>
     <div class="lead-form_fields">
       <Input
