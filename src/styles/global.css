@@ -133,6 +133,22 @@
     user-select: none;
   }
 
+  /* Line breaks: paragraphs don't end with one short word. Headings keep the browser's default
+     wrapping (balance was tried and dropped: it moved the breaks away from the design). */
+  :is(p, li, blockquote) {
+    text-wrap: pretty;
+  }
+
+  /* Windows high contrast mode (forced colors) drops backgrounds and shadows, so a button with
+     only a fill turns into bare text. A transparent outline is invisible normally and becomes
+     a visible frame there. Declared before the focus rules so they still win. */
+  @media (forced-colors: active) {
+    button {
+      outline: 1px solid transparent;
+      outline-offset: -1px;
+    }
+  }
+
   /* Focus: no outline for the mouse, a visible one for the keyboard */
   :focus:not(:focus-visible) {
     outline: none;
