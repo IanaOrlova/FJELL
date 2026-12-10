@@ -1,12 +1,18 @@
 // Cloudflare Pages Function: POST /api/lead — receives the site's lead forms and sends them by email via Resend.
 // Settings (Cloudflare → the Pages project → Settings → Variables and Secrets; locally — .dev.vars):
 //   RESEND_API_KEY  — secret, Resend API key (resend.com → API Keys)
-//   LEAD_EMAIL_TO   — where submissions go (without a verified domain in Resend: only the Resend account email)
+//   LEAD_EMAIL_TO   — backup recipient (developer / agency): gets submissions when Sanity has no addresses,
+//                     a hidden copy (bcc) of every submission otherwise, and everything if sending to Sanity's fails
+//   Main recipients — "Куди надходять заявки" in Sanity site settings (settings.leadEmails): read on every
+//                     submission, so the client changes them without a rebuild.
+//                     Without a verified domain Resend delivers only to the Resend account email.
 //   LEAD_EMAIL_FROM — sender; default "FJELL <onboarding@resend.dev>" (works without a domain)
 // Spam protection: a honeypot field and a minimum fill time. Both signs — dropped as a bot; one sign — sent,
 // marked in the subject, so a real person is never lost (autofill can fill the trap or be fast) and a simple per-IP rate limit. Dropped and marked submissions are logged
 // (Cloudflare → Workers & Pages → the project → Functions → Logs), without personal data.
 // Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 sending failed.
+
+import { apiVersion, dataset, projectId } from '../../sanity/env';
 
 interface Env {
   RESEND_API_KEY?: string;
@@ -84,6 +90,33 @@ const kyivTime = () =>
     minute: '2-digit',
   }).format(new Date());
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Recipients the client set in Sanity; [] if empty, invalid or Sanity doesn't answer in time */
+async function sanityRecipients(): Promise<string[]> {
+  const query = encodeURIComponent('*[_id == "settings"][0].leadEmails');
+  try {
+    const response = await fetch(`https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}?query=${query}`, {
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!response.ok) return [];
+    const { result } = (await response.json()) as { result?: unknown };
+    return Array.isArray(result)
+      ? [...new Set(result.filter((item): item is string => typeof item === 'string').map((item) => item.trim()))]
+          .filter((item) => EMAIL_RE.test(item))
+          .slice(0, 5)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+const splitEmails = (value = '') =>
+  value
+    .split(',')
+    .map((address) => address.trim())
+    .filter(Boolean);
+
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 export async function onRequestPost({ request, env }: Context): Promise<Response> {
@@ -133,8 +166,18 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     return json({ ok: false, error: 'invalid' }, 400);
   }
 
-  if (!env.RESEND_API_KEY || !env.LEAD_EMAIL_TO) {
-    console.error('lead: RESEND_API_KEY or LEAD_EMAIL_TO is not set');
+  const backup = splitEmails(env.LEAD_EMAIL_TO);
+  if (!env.RESEND_API_KEY) {
+    console.error('lead: RESEND_API_KEY is not set');
+    return json({ ok: false, error: 'config' }, 500);
+  }
+
+  // Main recipients from Sanity; the backup address gets a hidden copy (or everything, when Sanity has none)
+  const main = await sanityRecipients();
+  const to = main.length ? main : backup;
+  const bcc = main.length ? backup.filter((address) => !main.includes(address)) : [];
+  if (!to.length) {
+    console.error('lead: no recipients (Sanity leadEmails and LEAD_EMAIL_TO are empty)');
     return json({ ok: false, error: 'config' }, 500);
   }
 
@@ -143,30 +186,40 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   const page = pageAddress(field('page'), request);
   const preview = ['name', 'phone', 'email'].map(field).filter(Boolean).join(', ');
 
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: env.LEAD_EMAIL_FROM || 'FJELL <onboarding@resend.dev>',
-      to: env.LEAD_EMAIL_TO.split(',').map((address) => address.trim()),
-      reply_to: email,
-      // The time keeps every submission a separate email (Gmail threads emails with the same subject)
-      subject: `${suspicious ? '[можливо спам] ' : ''}Нова заявка: ${field('name')} — ${source}, ${kyivTime()}`,
-      text: [
-        ...rows.map(([label, value]) => `${label}: ${value}`),
-        '',
-        `Звідки: ${source}`,
-        ...(page ? [`Сторінка: ${page}`] : []),
-        ...(note ? ['', note] : []),
-      ].join('\n'),
-      // Hidden first line: the inbox preview shows it instead of the table cells glued together
-      html: `<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(preview)}</div><table cellpadding="6">${rows
-        .map(([label, value]) => `<tr><td><b>${escapeHtml(label)}</b></td><td>${escapeHtml(value)}</td></tr>`)
-        .join('')}</table><p>Звідки: ${escapeHtml(source)}${
-        page ? `<br>Сторінка: <a href="${escapeHtml(page)}">${escapeHtml(page)}</a>` : ''
-      }</p>${note ? `<p style="color:#b42318">${escapeHtml(note)}</p>` : ''}`,
-    }),
-  });
+  const message = {
+    from: env.LEAD_EMAIL_FROM || 'FJELL <onboarding@resend.dev>',
+    reply_to: email,
+    // The time keeps every submission a separate email (Gmail threads emails with the same subject)
+    subject: `${suspicious ? '[можливо спам] ' : ''}Нова заявка: ${field('name')} — ${source}, ${kyivTime()}`,
+    text: [
+      ...rows.map(([label, value]) => `${label}: ${value}`),
+      '',
+      `Звідки: ${source}`,
+      ...(page ? [`Сторінка: ${page}`] : []),
+      ...(note ? ['', note] : []),
+    ].join('\n'),
+    // Hidden first line: the inbox preview shows it instead of the table cells glued together
+    html: `<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(preview)}</div><table cellpadding="6">${rows
+      .map(([label, value]) => `<tr><td><b>${escapeHtml(label)}</b></td><td>${escapeHtml(value)}</td></tr>`)
+      .join('')}</table><p>Звідки: ${escapeHtml(source)}${
+      page ? `<br>Сторінка: <a href="${escapeHtml(page)}">${escapeHtml(page)}</a>` : ''
+    }</p>${note ? `<p style="color:#b42318">${escapeHtml(note)}</p>` : ''}`,
+  };
+
+  const send = (recipients: { to: string[]; bcc?: string[] }) =>
+    fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...message, to: recipients.to, ...(recipients.bcc?.length && { bcc: recipients.bcc }) }),
+    });
+
+  let response = await send({ to, bcc });
+  // Resend refused the client's addresses (e.g. the sender domain isn't verified yet, or a typo):
+  // don't lose the lead — send it to the backup address alone
+  if (!response.ok && main.length && backup.length) {
+    console.error('lead: sending to the Sanity recipients failed, using the backup', response.status, await response.text());
+    response = await send({ to: backup });
+  }
 
   if (!response.ok) {
     console.error('lead: Resend error', response.status, await response.text());
