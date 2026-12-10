@@ -92,6 +92,14 @@ const validation = required ? ({ 'data-form-required': '', 'aria-required': 'tru
         background-color var(--duration-fast) var(--ease-out);
     }
 
+    /* iOS Safari zooms the page into a field whose text is under 16px.
+       On touch screens the field text is never smaller than 1rem, so it doesn't zoom. */
+    @media (pointer: coarse) {
+      .field_input {
+        font-size: max(1rem, var(--font-placeholder));
+      }
+    }
+
     .field_input.type--textarea {
       height: calc(108 / 16 * 1rem * var(--fluid-scale));
       resize: none;

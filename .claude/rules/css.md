@@ -71,6 +71,7 @@ Desktop-first, like Webflow. No other breakpoints without a critical need.
 - Images are not draggable: `img { -webkit-user-drag: none; user-select: none; }`, plus `draggable="false"` in the component.
 - Page wrapper: `.wrapper { overflow: clip; }` (not `hidden`, so `position: sticky` works).
 - `button_text`: `text-box-trim: trim-both; text-box-edge: cap alphabetic; line-height: 1;`.
+- Form fields on touch screens: `@media (pointer: coarse) { font-size: max(1rem, var(--font-placeholder)) }`. iOS Safari zooms the page into a field with text under 16px.
 
 ## Required states
 - Buttons: hover + pressed (`:active`) + disabled + focus-visible.
