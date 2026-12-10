@@ -113,6 +113,12 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   }
   // Only one sign — maybe a person (browser autofill can fill the trap or be fast): send, marked in the subject
   const suspicious = trapFilled || tooFast;
+  // Why the email is marked — shown in it, so the reader can judge
+  const reasons = [
+    trapFilled && 'заповнене приховане поле (так буває через автозаповнення браузера)',
+    tooFast && (field('elapsed') ? `форму надіслано за ${(elapsed / 1000).toFixed(1)} с після відкриття сторінки` : 'невідомо, скільки часу заповнювали форму'),
+  ].filter(Boolean);
+  const note = reasons.length ? `Чому позначено як можливий спам: ${reasons.join('; ')}.` : '';
   if (suspicious) {
     console.log('lead: marked as possible spam', { form: formName, trapFilled, elapsed: field('elapsed') });
   }
@@ -146,13 +152,19 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
       reply_to: email,
       // The time keeps every submission a separate email (Gmail threads emails with the same subject)
       subject: `${suspicious ? '[можливо спам] ' : ''}Нова заявка: ${field('name')} — ${source}, ${kyivTime()}`,
-      text: [...rows.map(([label, value]) => `${label}: ${value}`), '', `Звідки: ${source}`, page && `Сторінка: ${page}`].join('\n'),
+      text: [
+        ...rows.map(([label, value]) => `${label}: ${value}`),
+        '',
+        `Звідки: ${source}`,
+        ...(page ? [`Сторінка: ${page}`] : []),
+        ...(note ? ['', note] : []),
+      ].join('\n'),
       // Hidden first line: the inbox preview shows it instead of the table cells glued together
       html: `<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(preview)}</div><table cellpadding="6">${rows
         .map(([label, value]) => `<tr><td><b>${escapeHtml(label)}</b></td><td>${escapeHtml(value)}</td></tr>`)
         .join('')}</table><p>Звідки: ${escapeHtml(source)}${
         page ? `<br>Сторінка: <a href="${escapeHtml(page)}">${escapeHtml(page)}</a>` : ''
-      }</p>`,
+      }</p>${note ? `<p style="color:#b42318">${escapeHtml(note)}</p>` : ''}`,
     }),
   });
 
