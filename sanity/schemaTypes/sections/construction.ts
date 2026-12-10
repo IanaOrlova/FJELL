@@ -12,9 +12,8 @@ export const construction = defineType({
     defineField({
       name: 'title',
       title: 'Заголовок секції',
-      description: 'Великий заголовок над кругами. До 30 символів.',
+      description: 'Великий заголовок над кругами. Бажано до 30 символів.',
       type: 'string',
-      validation: (rule) => rule.max(40),
     }),
     defineField({
       name: 'stages',
@@ -39,16 +38,14 @@ export const construction = defineType({
             defineField({
               name: 'date',
               title: 'Дата',
-              description: 'Коли оновлено дані, наприклад «Липень 2026». Сірий текст під колом. До 20 символів.',
+              description: 'Коли оновлено дані, наприклад «Липень 2026». Сірий текст під колом. Бажано до 20 символів.',
               type: 'string',
-              validation: (rule) => rule.max(25),
             }),
             defineField({
               name: 'title',
               title: 'Назва етапу',
-              description: 'Наприклад «Земляні роботи». До 25 символів, щоб уміщалося в один рядок.',
+              description: 'Наприклад «Земляні роботи». Бажано до 25 символів, щоб уміщалося в один рядок.',
               type: 'string',
-              validation: (rule) => rule.max(35),
             }),
           ],
           preview: {

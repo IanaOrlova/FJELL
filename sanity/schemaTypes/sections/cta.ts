@@ -16,19 +16,17 @@ export const cta = defineType({
     defineField({
       name: 'title',
       title: 'Заголовок',
-      description: 'До 60 символів.',
+      description: 'Бажано до 60 символів.',
       type: 'string',
       group: 'content',
-      validation: (rule) => rule.max(70),
     }),
     defineField({
       name: 'text',
       title: 'Текст під заголовком',
-      description: 'Що людина отримає після заявки. До 140 символів.',
+      description: 'Що людина отримає після заявки. Бажано до 140 символів.',
       type: 'text',
       rows: 2,
       group: 'content',
-      validation: (rule) => rule.max(160),
     }),
     defineField({
       name: 'namePlaceholder',
@@ -36,7 +34,6 @@ export const cta = defineType({
       description: 'Сірий текст усередині порожнього поля.',
       type: 'string',
       group: 'form',
-      validation: (rule) => rule.max(30),
     }),
     defineField({
       name: 'phonePlaceholder',
@@ -44,7 +41,6 @@ export const cta = defineType({
       description: 'Сірий текст усередині порожнього поля, наприклад «Телефон». Його ж читає скрінрідер як назву поля.',
       type: 'string',
       group: 'form',
-      validation: (rule) => rule.max(30),
     }),
     defineField({
       name: 'emailPlaceholder',
@@ -52,7 +48,6 @@ export const cta = defineType({
       description: 'Сірий текст усередині порожнього поля, наприклад «Email». Його ж читає скрінрідер як назву поля.',
       type: 'string',
       group: 'form',
-      validation: (rule) => rule.max(30),
     }),
     defineField({
       name: 'commentPlaceholder',
@@ -60,7 +55,6 @@ export const cta = defineType({
       description: 'Сірий текст усередині порожнього поля, наприклад «Коментар». Поле необов’язкове.',
       type: 'string',
       group: 'form',
-      validation: (rule) => rule.max(40),
     }),
     defineField({
       name: 'formatLabel',
@@ -68,14 +62,13 @@ export const cta = defineType({
       description: 'Підпис над варіантами вибору, наприклад «Який формат цікавить».',
       type: 'string',
       group: 'form',
-      validation: (rule) => rule.max(40),
     }),
     defineField({
       name: 'formatOptions',
       title: 'Варіанти формату',
       description: 'Кожен варіант — 1–2 слова. Вибір необов’язковий. Якщо список порожній, питання не показується.',
       type: 'array',
-      of: [defineArrayMember({ type: 'string', validation: (rule) => rule.max(25) })],
+      of: [defineArrayMember({ type: 'string' })],
       group: 'form',
       validation: (rule) => rule.max(6),
     }),
@@ -85,7 +78,6 @@ export const cta = defineType({
       description: 'Кнопка відправки форми, наприклад «Надіслати заявку». Ці ж тексти форми використовує попап «Залишити заявку».',
       type: 'string',
       group: 'form',
-      validation: (rule) => rule.max(30),
     }),
     defineField({
       name: 'waitingText',
@@ -93,7 +85,6 @@ export const cta = defineType({
       description: 'Показується, поки заявка надсилається, наприклад «Надсилаємо…».',
       type: 'string',
       group: 'messages',
-      validation: (rule) => rule.max(30),
     }),
     defineField({
       name: 'errorName',
@@ -101,7 +92,6 @@ export const cta = defineType({
       description: 'Під полем «Ім’я», якщо його не заповнили. Наприклад: «Введіть ім’я».',
       type: 'string',
       group: 'messages',
-      validation: (rule) => rule.max(60),
     }),
     defineField({
       name: 'errorPhone',
@@ -109,7 +99,6 @@ export const cta = defineType({
       description: 'Під полем «Телефон», якщо його не заповнили. Наприклад: «Введіть телефон».',
       type: 'string',
       group: 'messages',
-      validation: (rule) => rule.max(60),
     }),
     defineField({
       name: 'errorEmailEmpty',
@@ -117,7 +106,6 @@ export const cta = defineType({
       description: 'Під полем «Email», якщо його не заповнили. Наприклад: «Введіть email».',
       type: 'string',
       group: 'messages',
-      validation: (rule) => rule.max(60),
     }),
     defineField({
       name: 'errorEmail',
@@ -125,7 +113,6 @@ export const cta = defineType({
       description: 'Під полем «Email», якщо адресу введено з помилкою (без @ або домену).',
       type: 'string',
       group: 'messages',
-      validation: (rule) => rule.max(60),
     }),
     defineField({
       name: 'successTitle',
@@ -133,7 +120,6 @@ export const cta = defineType({
       description: 'З’являється замість форми після відправки.',
       type: 'string',
       group: 'messages',
-      validation: (rule) => rule.max(60),
     }),
     defineField({
       name: 'successText',
@@ -142,7 +128,6 @@ export const cta = defineType({
       type: 'text',
       rows: 2,
       group: 'messages',
-      validation: (rule) => rule.max(160),
     }),
     defineField({
       name: 'failText',
@@ -151,7 +136,6 @@ export const cta = defineType({
       type: 'text',
       rows: 2,
       group: 'messages',
-      validation: (rule) => rule.max(160),
     }),
     imageField({
       name: 'image',

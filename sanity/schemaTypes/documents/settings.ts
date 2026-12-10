@@ -34,11 +34,10 @@ export const settings = defineType({
     defineField({
       name: 'address',
       title: 'Адреса',
-      description: 'Під логотипом у футері. До 80 символів.',
+      description: 'Під логотипом у футері. Бажано до 80 символів.',
       type: 'text',
       rows: 2,
       group: 'footer',
-      validation: (rule) => rule.max(100),
     }),
     defineField({
       name: 'phone',
@@ -46,7 +45,6 @@ export const settings = defineType({
       description: 'У футері, натискання відкриває дзвінок. Формат «+38 000 000 00 00».',
       type: 'string',
       group: 'footer',
-      validation: (rule) => rule.max(25),
     }),
     defineField({
       name: 'email',
@@ -100,7 +98,6 @@ export const settings = defineType({
           title: 'Заголовок',
           description: 'Великий заголовок зліва від форми. Бажано до 50 символів.',
           type: 'string',
-          validation: (rule) => rule.max(80),
         }),
         defineField({
           name: 'text',
@@ -108,7 +105,6 @@ export const settings = defineType({
           description: 'Коротко: що людина отримає після заявки. Бажано до 140 символів.',
           type: 'text',
           rows: 3,
-          validation: (rule) => rule.max(200),
         }),
       ],
     }),
@@ -125,7 +121,6 @@ export const settings = defineType({
           title: 'Заголовок',
           description: 'Великий заголовок по центру сторінки. Бажано до 40 символів.',
           type: 'string',
-          validation: (rule) => rule.max(60),
         }),
         defineField({
           name: 'text',
@@ -133,14 +128,12 @@ export const settings = defineType({
           description: 'Одне-два речення: що сталося і куди перейти. Бажано до 140 символів.',
           type: 'text',
           rows: 2,
-          validation: (rule) => rule.max(200),
         }),
         defineField({
           name: 'buttonText',
           title: 'Текст кнопки',
           description: 'Кнопка веде на головну сторінку. Бажано до 25 символів.',
           type: 'string',
-          validation: (rule) => rule.max(40),
         }),
       ],
     }),
@@ -150,7 +143,6 @@ export const settings = defineType({
       description: 'Додається до заголовків сторінок у Google, наприклад «FJELL Mountain Resort».',
       type: 'string',
       group: 'seo',
-      validation: (rule) => rule.max(40),
     }),
     defineField({
       name: 'metaDescription',
@@ -159,7 +151,6 @@ export const settings = defineType({
       type: 'text',
       rows: 3,
       group: 'seo',
-      validation: (rule) => rule.max(180),
     }),
     imageField({
       name: 'ogImage',

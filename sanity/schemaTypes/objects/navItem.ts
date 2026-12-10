@@ -11,7 +11,6 @@ export const navItem = defineType({
       title: 'Текст',
       description: 'Назва пункту меню, 1–2 слова.',
       type: 'string',
-      validation: (rule) => rule.max(25),
     }),
     defineField({
       name: 'href',

@@ -9,17 +9,15 @@ export const faq = defineType({
     defineField({
       name: 'title',
       title: 'Заголовок секції',
-      description: 'Великий заголовок зліва від питань. До 50 символів.',
+      description: 'Великий заголовок зліва від питань. Бажано до 50 символів.',
       type: 'string',
-      validation: (rule) => rule.max(60),
     }),
     defineField({
       name: 'subtitle',
       title: 'Підзаголовок',
-      description: 'Коротке речення під заголовком. До 100 символів.',
+      description: 'Коротке речення під заголовком. Бажано до 100 символів.',
       type: 'text',
       rows: 2,
-      validation: (rule) => rule.max(120),
     }),
     defineField({
       name: 'items',
@@ -36,17 +34,15 @@ export const faq = defineType({
             defineField({
               name: 'question',
               title: 'Питання',
-              description: 'Текст на закритій картці. До 90 символів — так уміщається у два рядки.',
+              description: 'Текст на закритій картці. Бажано до 90 символів — так уміщається у два рядки.',
               type: 'string',
-              validation: (rule) => rule.max(100),
             }),
             defineField({
               name: 'answer',
               title: 'Відповідь',
-              description: 'Текст, що відкривається під питанням. Новий рядок (Enter) — новий абзац. До 800 символів.',
+              description: 'Текст, що відкривається під питанням. Новий рядок (Enter) — новий абзац. Бажано до 800 символів.',
               type: 'text',
               rows: 5,
-              validation: (rule) => rule.max(1000),
             }),
           ],
           preview: {

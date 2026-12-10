@@ -9,23 +9,20 @@ export const mapPoint = defineType({
     defineField({
       name: 'title',
       title: 'Назва',
-      description: 'Назва місця великими літерами, 1–3 слова. До 30 символів.',
+      description: 'Назва місця великими літерами, 1–3 слова. Бажано до 30 символів.',
       type: 'string',
-      validation: (rule) => rule.max(30),
     }),
     defineField({
       name: 'line1',
       title: 'Перший рядок',
-      description: 'Відстань, наприклад «40 км». До 20 символів.',
+      description: 'Відстань, наприклад «40 км». Бажано до 20 символів.',
       type: 'string',
-      validation: (rule) => rule.max(20),
     }),
     defineField({
       name: 'line2',
       title: 'Другий рядок',
-      description: 'Час у дорозі, наприклад «50 хв. на авто». Можна залишити порожнім. До 20 символів.',
+      description: 'Час у дорозі, наприклад «50 хв. на авто». Можна залишити порожнім. Бажано до 20 символів.',
       type: 'string',
-      validation: (rule) => rule.max(20),
     }),
   ],
   preview: {

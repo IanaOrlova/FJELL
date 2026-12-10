@@ -26,10 +26,9 @@ src/lib/sanity/    # client, GROQ queries, image helpers
     title: 'Заголовок секції',
     description: 'Великий заголовок над картками. Бажано до 60 символів.',
     type: 'string',
-    validation: (r) => r.max(80),
   })
   ```
-- **Text fields are never required.** The client may leave any text empty, and the site then simply doesn't show that element (components render text only when it is filled). Validation for text is only `max` length.
+- **Text fields are never required.** The client may leave any text empty, and the site then simply doesn't show that element (components render text only when it is filled). **Text has no length validation either** (no `max`, no blocking errors): the client may need a longer text. The recommended length goes into the description as advice: «Бажано до N символів». Count limits stay only on lists whose count the layout depends on (menu items, list items).
 - **Image fields:** required only where the layout breaks without a photo (agree in the plan).
 - **Lists with a count fixed by the layout** (e.g. a 2-column grid of exactly 6 cards): `options.disableActions: ['add', 'addBefore', 'addAfter', 'remove', 'duplicate', 'copy']` + `validation: rule.length(N)`. The client edits and reorders items but can't add or remove them; the description says why. Such lists must be seeded, since the client can't create items.
 - **Defaults** from `src/data/defaults.ts` are used only when a whole section is missing in Sanity (before seeding), never field by field: an emptied field stays empty on the site.

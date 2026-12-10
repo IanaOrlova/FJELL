@@ -28,10 +28,10 @@ Read `.claude/rules/sanity.md` first.
        defineField({
          name: 'title',
          title: 'Заголовок',
-         description: 'Головний заголовок секції. До 60 символів.',
+         description: 'Головний заголовок секції. Бажано до 60 символів.',
          type: 'string',
          group: 'content',
-         validation: (r) => r.max(80),
+         // No max(): text length is only a recommendation in the description (rules/sanity.md)
        }),
        // Image: hotspot, alt field and the heavy-file warning are built into the helper
        imageField({
