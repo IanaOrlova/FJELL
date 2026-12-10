@@ -2,6 +2,7 @@
 
 The source of truth is **Figma variables**. CSS variable names repeat Figma names: `/` and spaces become `-`, everything lowercase (`text/default/primary` → `--text-default-primary`, `body sm` → `--body-sm`).
 **If a needed token is missing or a name doesn't match, never invent one:** stop and tell the user, who decides with the designer.
+**No variables in the Figma file at all, or collections named differently:** the `figma-tokens` skill → "No variables in the file" (the generator stops with a clear message and writes nothing).
 
 ## Fluid system
 The whole layout scales in proportion to the screen width.

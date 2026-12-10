@@ -1,14 +1,44 @@
 // CSS token generator from a snapshot of Figma variables.
 // Input:  design/figma-variables.json (figma-tokens skill)
 // Output: src/styles/tokens/*.css — never edited by hand (protected by the protect-files hook).
-// Run: node scripts/build-tokens.mjs
+// Run: node scripts/build-tokens.mjs [path/to/snapshot.json]  (default: design/figma-variables.json)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const src = JSON.parse(readFileSync(path.join(root, 'design/figma-variables.json'), 'utf8'));
+const input = path.resolve(process.argv[2] ?? path.join(root, 'design/figma-variables.json'));
+const src = JSON.parse(readFileSync(input, 'utf8'));
 const outDir = path.join(root, 'src/styles/tokens');
+
+// --- Figma collections -------------------------------------------------------
+/** Our name → the collection name in the designer's Figma file. If the designer named
+    a collection differently, change the right-hand side here (after the user approves the mapping). */
+const COLLECTION_NAMES = {
+  Primitives: 'Primitives',
+  font: 'font',
+  Sizes: 'Sizes',
+  'Figma adaptive': 'Figma adaptive',
+  Semantic: 'Semantic',
+  Color: 'Color',
+};
+
+// Stop before writing anything if the snapshot lacks a collection: an empty or partial
+// token set would break the whole layout. See the figma-tokens skill → "No variables in the file".
+{
+  const found = (src.collections ?? []).map((c) => c.name);
+  const missing = Object.entries(COLLECTION_NAMES).filter(([, figma]) => !found.includes(figma));
+  if (missing.length) {
+    console.error(
+      `Missing Figma variable collections: ${missing.map(([ours, figma]) => `"${figma}"${ours === figma ? '' : ` (for ${ours})`}`).join(', ')}.\n` +
+        `Found in ${path.relative(root, input)}: ${found.length ? found.map((n) => `"${n}"`).join(', ') : 'none'}.\n` +
+        'Nothing was written. Map the names in COLLECTION_NAMES (scripts/build-tokens.mjs) or build the snapshot\n' +
+        'from the design (figma-tokens skill → "No variables in the file").',
+    );
+    process.exit(1);
+  }
+}
+
 mkdirSync(outDir, { recursive: true });
 
 const warnings = [];
@@ -28,7 +58,7 @@ const cssName = (s) =>
     .replace(/[^a-z0-9-]/g, '');
 
 const fluid = (px) => `calc(${+px.toFixed(3)} / 16 * 1rem * var(--fluid-scale))`;
-const col = (name) => src.collections.find((c) => c.name === name);
+const col = (name) => src.collections.find((c) => c.name === (COLLECTION_NAMES[name] ?? name));
 const used = new Map(); // duplicate name check
 const declare = (name, origin) => {
   if (used.has(name) && used.get(name) !== origin)

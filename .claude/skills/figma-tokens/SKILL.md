@@ -30,3 +30,16 @@ Token files are **never edited by hand**: the `protect-files` hook forbids direc
 
 ## If `scripts/build-tokens.mjs` doesn't exist yet
 Create it (Node, no dependencies) per the rules above and `rules/tokens.md`, after looking at the actual snapshot format. The script must be idempotent: same input → same output.
+
+## No variables in the file (or collections named differently)
+The generator needs six collections: `Primitives`, `font`, `Sizes`, `Figma adaptive`, `Semantic`, `Color` (`COLLECTION_NAMES` at the top of `scripts/build-tokens.mjs`). If one is missing it stops with a list of what it found and writes nothing. What works without any tokens: the fluid system (`fluid.js`, `fluid.css`), any size written as `calc(N / 16 * 1rem * var(--fluid-scale))`, layers, classes, components, Sanity. What doesn't: named colors and section themes, sizes that differ per breakpoint, text style classes.
+
+1. **Collections exist but are named differently** (`Colors`, `Spacing`…): show the user a table "ours → theirs", and after approval change the right-hand side of `COLLECTION_NAMES`. Mode names must match too (Desktop / Tablet / Mobile, default / light / dark): report any difference.
+2. **No variables at all: build a draft from the design** (decided with the user: we don't ask the designer to create variables), read-only via Figma MCP (`use_figma` with a read-only script, `get_design_context` per frame):
+   - colors — unique fills and strokes of the desktop frames → `Primitives` (names by hue and lightness: `natural/300`, `brand/500`);
+   - text — local Text Styles if any, otherwise repeating size + weight + line-height combinations → `textStyles` and `Semantic/font/*`;
+   - spacing and radii — auto-layout gaps, paddings and corner radii → `Sizes` (`size-N`) and the `Semantic` scale (`gap/xs…4xl`, `border-radius/*`);
+   - per-breakpoint values — the same elements in the desktop / tablet / mobile frames → the three `Semantic` modes;
+   - `Color` — one `default` mode with roles (`bg/section`, `text/default/primary`, `button/primary/bg/…`); no light / dark unless the design shows them;
+   - `Figma adaptive` — container width, columns and gutter from the frames' layout grids.
+   **Show the user the whole table and wait for approval** — the names are invented, so the "never invent tokens" rule is met only by the user's explicit OK. Then save it to `design/figma-variables.json` in the same format (`collections: [{ name, modes, vars: [[name, type, [value per mode]]] }]`, aliases as `{ "alias": "Collection/name" }`, `textStyles`, `effects`) with `"source": "draft from the design, approved by the user"`, and run the generator as usual.
