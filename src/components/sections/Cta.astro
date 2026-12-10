@@ -6,16 +6,22 @@ import LeadForm from '../blocks/LeadForm.astro';
 import SanityImage from '../ui/SanityImage.astro';
 import { defaultImages } from '../../data/defaultImages';
 import type { CtaData } from '../../lib/sanity/types';
+import { sectionTheme } from '../../lib/theme';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: CtaData;
 }
 
 const { data = {}, class: className, ...rest } = Astro.props;
-const { title, text, image, ...form } = data;
+const { title, text, image, theme, ...form } = data;
 ---
 
-<section class:list={['cta', className]} aria-labelledby={title ? 'cta-title' : undefined} {...rest}>
+<section
+  data-theme={sectionTheme(theme)}
+  class:list={['cta', className]}
+  aria-labelledby={title ? 'cta-title' : undefined}
+  {...rest}
+>
   <div class="cta_media">
     <SanityImage image={image} fallback={defaultImages.cta} sizes="(max-width: 991px) 100vw, 50vw" class="cta_image" />
     <KnotOutline class="cta_knot" aria-hidden="true" />

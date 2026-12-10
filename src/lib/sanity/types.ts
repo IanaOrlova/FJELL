@@ -95,7 +95,12 @@ export interface SlavskoData {
   pointBorzhava?: MapPointData;
 }
 
+/** Section color themes = modes of the Figma "Color" collection (tokens/theme.css) */
+export type SectionTheme = 'default' | 'light' | 'dark';
+
 export interface ArchitectureData {
+  /** Section color theme (sanity themeField); empty / "default" = as in the design */
+  theme?: SectionTheme;
   titleLine1?: string;
   titleLine2?: string;
   titleLine3?: string;
@@ -118,6 +123,8 @@ export interface UnitCardData {
 }
 
 export interface UnitsData {
+  /** Section color theme (sanity themeField); empty / "default" = as in the design */
+  theme?: SectionTheme;
   titleLine1?: string;
   titleLine2?: string;
   lead?: string;
@@ -132,6 +139,8 @@ export interface SeasonCardData {
 }
 
 export interface SeasonsData {
+  /** Section color theme (sanity themeField); empty / "default" = as in the design */
+  theme?: SectionTheme;
   titleLine1?: string;
   titleLine2?: string;
   lead?: string;
@@ -185,6 +194,8 @@ export interface ConstructionStageData {
 }
 
 export interface ConstructionData {
+  /** Section color theme (sanity themeField); empty / "default" = as in the design */
+  theme?: SectionTheme;
   title?: string;
   stages?: ConstructionStageData[];
 }
@@ -196,6 +207,8 @@ export interface FaqItemData {
 }
 
 export interface FaqData {
+  /** Section color theme (sanity themeField); empty / "default" = as in the design */
+  theme?: SectionTheme;
   title?: string;
   subtitle?: string;
   items?: FaqItemData[];
@@ -221,6 +234,8 @@ export interface LeadFormData {
 }
 
 export interface CtaData extends LeadFormData {
+  /** Section color theme (sanity themeField); empty / "default" = as in the design */
+  theme?: SectionTheme;
   title?: string;
   text?: string;
   image?: SanityImageData;

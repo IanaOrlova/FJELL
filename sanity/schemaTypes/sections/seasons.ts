@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import { imageField } from '../helpers';
+import { imageField, themeField } from '../helpers';
 
 /** Fixed number of cards: the 2-column grid is designed for exactly 6 */
 const CARD_COUNT = 6;
@@ -12,6 +12,7 @@ export const seasons = defineType({
   groups: [
     { name: 'content', title: 'Тексти', default: true },
     { name: 'cards', title: 'Картки' },
+    { name: 'settings', title: 'Налаштування' },
   ],
   fields: [
     defineField({
@@ -84,6 +85,7 @@ export const seasons = defineType({
       ],
       validation: (rule) => rule.length(CARD_COUNT).error(`Потрібно рівно ${CARD_COUNT} карток`),
     }),
+    themeField('settings'),
   ],
   preview: {
     select: { title: 'titleLine1', media: 'cards.0.image' },

@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import { imageField } from '../helpers';
+import { imageField, themeField } from '../helpers';
 
 /** "Architecture that doesn't compete with nature" section: texts, a list and a photo slider */
 export const architecture = defineType({
@@ -9,6 +9,7 @@ export const architecture = defineType({
   groups: [
     { name: 'content', title: 'Тексти', default: true },
     { name: 'media', title: 'Слайдер' },
+    { name: 'settings', title: 'Налаштування' },
   ],
   fields: [
     defineField({
@@ -70,6 +71,7 @@ export const architecture = defineType({
         }),
       ],
     }),
+    themeField('settings'),
   ],
   preview: {
     select: { title: 'titleLine1', media: 'slides.0' },

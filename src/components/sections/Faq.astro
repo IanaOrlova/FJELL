@@ -5,6 +5,7 @@ import forest from '../../assets/images/faq-forest.png';
 import StaticImage from '../ui/StaticImage.astro';
 import FaqItem from '../blocks/FaqItem.astro';
 import type { FaqData } from '../../lib/sanity/types';
+import { sectionTheme } from '../../lib/theme';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: FaqData;
@@ -15,7 +16,12 @@ const { title, subtitle } = data;
 const items = (data.items ?? []).filter((item) => item.question);
 ---
 
-<section class:list={['faq', className]} aria-labelledby={title ? 'faq-title' : undefined} {...rest}>
+<section
+  data-theme={sectionTheme(data.theme)}
+  class:list={['faq', className]}
+  aria-labelledby={title ? 'faq-title' : undefined}
+  {...rest}
+>
   <StaticImage
     src={forest}
     alt=""

@@ -5,6 +5,7 @@
 import UnitCard from '../blocks/UnitCard.astro';
 import { defaultUnitImages } from '../../data/defaultImages';
 import type { UnitsData } from '../../lib/sanity/types';
+import { sectionTheme } from '../../lib/theme';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: UnitsData;
@@ -16,7 +17,12 @@ const cards = data.cards ?? [];
 const hasTitle = Boolean(titleLine1 || titleLine2);
 ---
 
-<section class:list={['units', className]} aria-labelledby={hasTitle ? 'units-title' : undefined} {...rest}>
+<section
+  data-theme={sectionTheme(data.theme)}
+  class:list={['units', className]}
+  aria-labelledby={hasTitle ? 'units-title' : undefined}
+  {...rest}
+>
   <div class="units_inner container">
     <div class="units_head">
       {hasTitle && (

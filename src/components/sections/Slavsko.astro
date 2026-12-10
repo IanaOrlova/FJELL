@@ -350,27 +350,28 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
     }
 
     .slavsko_map[data-state='visible'] [data-map-logo] {
-      animation: slavsko-map-logo var(--duration-slow) var(--ease-out) both;
+      animation: slavsko-map-logo calc(var(--duration-slow) / var(--map-speed)) var(--ease-out) both;
     }
 
     /* Routes play one after another: dash by dash from the logo outwards, then the route's point appears,
        then the next route starts. Every dash is its own path: --n0 = dashes of the previous routes,
        --d = its place in the route, --i = route / point number, --at = dashes drawn when the point appears */
     .slavsko_map {
-      --map-start: 0.6s;
-      --map-dash-step: 0.035s;
-      --map-point-pause: 0.3s;
+      --map-speed: 1.5; /* how many times faster than the first version (agreed with the user) */
+      --map-start: calc(0.6s / var(--map-speed));
+      --map-dash-step: calc(0.035s / var(--map-speed));
+      --map-point-pause: calc(0.3s / var(--map-speed));
     }
 
     .slavsko_map[data-state='visible'] [data-map-dash] {
-      animation: slavsko-map-fade var(--duration-fast) var(--ease-out) both;
+      animation: slavsko-map-fade calc(var(--duration-fast) / var(--map-speed)) var(--ease-out) both;
       animation-delay: calc(
         var(--map-start) + (var(--n0) + var(--d)) * var(--map-dash-step) + var(--i) * var(--map-point-pause)
       );
     }
 
     .slavsko_map[data-state='visible'] .slavsko_map-point {
-      animation: slavsko-map-point var(--duration-base) var(--ease-out) both;
+      animation: slavsko-map-point calc(var(--duration-base) / var(--map-speed)) var(--ease-out) both;
       animation-delay: calc(var(--map-start) + var(--at) * var(--map-dash-step) + var(--i) * var(--map-point-pause));
     }
 

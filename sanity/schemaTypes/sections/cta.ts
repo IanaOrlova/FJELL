@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import { imageField } from '../helpers';
+import { imageField, themeField } from '../helpers';
 
 /** Section with the lead form */
 export const cta = defineType({
@@ -11,6 +11,7 @@ export const cta = defineType({
     { name: 'form', title: 'Поля форми' },
     { name: 'messages', title: 'Повідомлення' },
     { name: 'media', title: 'Фото' },
+    { name: 'settings', title: 'Налаштування' },
   ],
   fields: [
     defineField({
@@ -145,6 +146,7 @@ export const cta = defineType({
       group: 'media',
       required: true,
     }),
+    themeField('settings'),
   ],
   preview: {
     select: { title: 'title', media: 'image' },

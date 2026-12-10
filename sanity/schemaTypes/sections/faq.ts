@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { themeField } from '../helpers';
 
 /** FAQ: title, subtitle and an accordion of questions (only one open at a time). The forest strip is decor in code. */
 export const faq = defineType({
@@ -52,6 +53,7 @@ export const faq = defineType({
         }),
       ],
     }),
+    themeField(),
   ],
   preview: {
     select: { title: 'title' },

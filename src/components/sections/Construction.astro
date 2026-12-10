@@ -4,6 +4,7 @@
 // and the number counts up to its value (once, with a 0.1s wave between rings).
 import ProgressRing from '../blocks/ProgressRing.astro';
 import type { ConstructionData } from '../../lib/sanity/types';
+import { sectionTheme } from '../../lib/theme';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: ConstructionData;
@@ -15,6 +16,7 @@ const stages = data.stages ?? [];
 ---
 
 <section
+  data-theme={sectionTheme(data.theme)}
   class:list={['construction', className]}
   aria-labelledby={title ? 'construction-title' : undefined}
   data-construction

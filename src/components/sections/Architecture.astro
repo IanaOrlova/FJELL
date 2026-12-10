@@ -7,6 +7,7 @@ import ChevronRight from '../../assets/svg/chevron-right.svg';
 import SanityImage from '../ui/SanityImage.astro';
 import { defaultArchitectureImages } from '../../data/defaultImages';
 import type { ArchitectureData } from '../../lib/sanity/types';
+import { sectionTheme } from '../../lib/theme';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: ArchitectureData;
@@ -26,6 +27,7 @@ const slideItems =
 ---
 
 <section
+  data-theme={sectionTheme(data.theme)}
   class:list={['architecture', className]}
   aria-labelledby={hasTitle ? 'architecture-title' : undefined}
   {...rest}
@@ -54,7 +56,13 @@ const slideItems =
   </div>
 
   {slideItems.length > 0 && (
-    <div class="architecture_slider" data-grow-slider role="region" aria-roledescription="carousel" aria-label="Фото архітектури">
+    <div
+      class="architecture_slider"
+      data-grow-slider
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Фото архітектури"
+    >
       {/* Slides are a list; the arrows stay outside it (a <ul> holds only <li>) */}
       <ul>
         {slideItems.map((slide, i) => (

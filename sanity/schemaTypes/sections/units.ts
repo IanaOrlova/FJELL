@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import { imageField } from '../helpers';
+import { imageField, themeField } from '../helpers';
 
 /** "Spaces for rest, work and returning to yourself" section: unit formats (studio, apartment, cottage) */
 export const units = defineType({
@@ -9,6 +9,7 @@ export const units = defineType({
   groups: [
     { name: 'content', title: 'Тексти', default: true },
     { name: 'cards', title: 'Картки' },
+    { name: 'settings', title: 'Налаштування' },
   ],
   fields: [
     defineField({
@@ -105,6 +106,7 @@ export const units = defineType({
       ],
       validation: (rule) => rule.max(6),
     }),
+    themeField('settings'),
   ],
   preview: {
     select: { title: 'titleLine1', media: 'cards.0.image' },

@@ -6,6 +6,7 @@ import StaticImage from '../ui/StaticImage.astro';
 import SeasonCard from '../blocks/SeasonCard.astro';
 import { defaultSeasonImages } from '../../data/defaultImages';
 import type { SeasonsData } from '../../lib/sanity/types';
+import { sectionTheme } from '../../lib/theme';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: SeasonsData;
@@ -17,9 +18,21 @@ const cards = data.cards ?? [];
 const hasTitle = Boolean(titleLine1 || titleLine2);
 ---
 
-<section class:list={['seasons', className]} aria-labelledby={hasTitle ? 'seasons-title' : undefined} {...rest}>
+<section
+  data-theme={sectionTheme(data.theme)}
+  class:list={['seasons', className]}
+  aria-labelledby={hasTitle ? 'seasons-title' : undefined}
+  {...rest}
+>
   <div class="seasons_inner container">
-    <StaticImage src={fog} alt="" sizes="(max-width: 479px) 207vw, (max-width: 991px) 105vw, 53vw" class="seasons_fog" aria-hidden="true" data-parallax />
+    <StaticImage
+      src={fog}
+      alt=""
+      sizes="(max-width: 479px) 207vw, (max-width: 991px) 105vw, 53vw"
+      class="seasons_fog"
+      aria-hidden="true"
+      data-parallax
+    />
 
     <div class="seasons_head">
       {hasTitle && (

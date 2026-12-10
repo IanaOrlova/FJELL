@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { themeField } from '../helpers';
 
 /** Fixed number of stages: the grid is 6 / 3 / 2 columns and is designed for exactly 6 (agreed with the user) */
 const STAGE_COUNT = 6;
@@ -59,6 +60,7 @@ export const construction = defineType({
       ],
       validation: (rule) => rule.length(STAGE_COUNT).error(`Потрібно рівно ${STAGE_COUNT} етапів`),
     }),
+    themeField(),
   ],
   preview: {
     select: { title: 'title' },

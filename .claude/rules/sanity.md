@@ -34,6 +34,7 @@ src/lib/sanity/    # client, GROQ queries, image helpers
 - **Defaults** from `src/data/defaults.ts` are used only when a whole section is missing in Sanity (before seeding), never field by field: an emptied field stays empty on the site.
 - Group fields (`groups` / `fieldsets`): content, media, settings, SEO.
 - Variants the client switches — `options.list` with clear labels and `layout: 'radio'`.
+- **Section theme** (the modes of the Figma `Color` collection: default / light / dark): `themeField()` from `sanity/schemaTypes/helpers.ts`, in a «Налаштування» group if the schema has groups; the component puts `data-theme={sectionTheme(data.theme)}` (`src/lib/theme.ts`) on its `<section>`. Only for sections with a solid background whose colors come from the theme tokens; sections with a full-size photo background (text in `text-always-*`) don't get it. Check every section in all three themes (screenshots) before handing it over.
 - A `preview` on documents and array items, so the client sees what is where.
 - **Fields are not empty from the start:** after creating a schema, upload the current design content to Sanity (`node scripts/sanity-seed.mjs`, texts from `src/data/defaults.ts`), so the client edits ready content instead of filling from scratch.
 
