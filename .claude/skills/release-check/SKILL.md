@@ -43,6 +43,16 @@ Review them yourself: horizontal scroll, overflowing elements, overlaps, clipped
 - [ ] The footer year is current.
 - [ ] Sanity Studio: all fields are clear (`title` + `description`), required ones are marked, previews work, fields are filled with content.
 
+## 4a. Launch on the client's domain
+Done once, when the site moves from `*.pages.dev` to the client's domain. **A test site that stays on `*.pages.dev` skips this section:** write «пропущено — тестовий сайт» in the report.
+- [ ] **Resend domain verified:** Resend → Domains → Add domain (the client's domain) → the DNS records are added where the domain is managed → status Verified. Without it Resend sends only to the Resend account email and the client's addresses from Sanity get nothing (the lead falls back to `LEAD_EMAIL_TO`).
+- [ ] `LEAD_EMAIL_FROM` in Cloudflare = an address on that domain, e.g. `FJELL <site@fjell.com>`.
+- [ ] Whose Resend account: if the client's, `RESEND_API_KEY` in Cloudflare is replaced with their key.
+- [ ] Sanity → «Налаштування сайту → Заявки»: the client's addresses are filled in; a test lead reaches them, and the hidden copy reaches `LEAD_EMAIL_TO`.
+- [ ] Cloudflare → the project → Custom domains: the domain is attached; `SITE_URL` in `astro.config.mjs` and the `Sitemap:` line in `public/robots.txt` use it.
+- [ ] Sanity → API → CORS origins: the new domain with Allow credentials (Studio at `/admin`).
+- [ ] `SITE_NOINDEX` in `src/layouts/BaseLayout.astro` is `false`: the site is open to search engines.
+
 ## 5. Report
 Write the report in Russian (the language used with the user):
 ```
@@ -52,5 +62,6 @@ Write the report in Russian (the language used with the user):
 ⚪ Мелочи: …
 Lighthouse (mobile / desktop): Perf 94/99, A11y 100/100, BP 100/100, SEO 100/100
 Скриншоты: .cache/release-screens/
+Запуск на домене клиента (4a): готово / пропущено — тестовий сайт
 После публикации (делает пользователь): добавить sitemap в Google Search Console.
 ```
