@@ -1,6 +1,7 @@
 # Project: Astro + Sanity website
 
-Stack: **Astro** (static build, SSG) + **Sanity** (CMS; the Studio is a separate app in `studio/`, hosted by Sanity at `<project>.sanity.studio`, the site's `/admin` redirects there) + **Cloudflare Workers** (static assets + the form endpoint in `worker/`, email via Resend; `wrangler.jsonc`), deployed by **GitHub Actions** (`.github/workflows/deploy.yml`: a push to `main`, the "Run workflow" button or a publish in Sanity → check + build + deploy; other branches only check). Design comes from **Figma** via Figma MCP.
+Stack: **Astro** (static build, SSG) + **Sanity** (CMS; the Studio is a separate app in `studio/`, hosted by Sanity at `<project>.sanity.studio`, the site's `/admin` redirects there) + **Cloudflare Workers** (static assets + the form endpoint in `worker/`, email via Resend; `wrangler.jsonc`), deployed by **GitHub Actions** (`.github/workflows/deploy.yml`: a push to `main`, the "Run workflow" button or a publish in Sanity → check + build + deploy; other branches only check).
+**Two environments:** `main` → the live site (Worker `fjell`, dataset `production`); `dev` → the test site (Worker `fjell-staging`, dataset `staging`, always noindex). Work in progress goes to `dev`, `main` gets only what the user confirmed. The environment is chosen by `SITE_ENV` (`site.config.mjs`). Design comes from **Figma** via Figma MCP.
 Custom CSS, **no Tailwind**: the fluid system and class methodology are ported from Webflow.
 
 ## Languages
@@ -16,7 +17,7 @@ Custom CSS, **no Tailwind**: the fluid system and class methodology are ported f
 4. Hooks format and check files on their own, and at the end of the turn run `astro check` and the build. Fix hook errors right away, don't work around them.
 5. Self-check: Playwright screenshots at 1536 / 768 / 390, compare with the frame, fix differences.
 6. Send the user a short list of what to check by hand. Wait for confirmation.
-7. Git commit only after confirmation: a short message **in English** describing what was done.
+7. Git commit only after confirmation: a short message **in English** describing what was done. Unfinished or "show first" work goes to branch `dev` (deploys the test site), confirmed work to `main` (deploys the live site).
 8. Before handing over to the client: the `reviewer` subagent, then the `release-check` skill.
 
 ## Key rules (details in `.claude/rules/`)

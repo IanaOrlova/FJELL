@@ -3,6 +3,19 @@
 The Studio is a **separate app** in `studio/` (its own `package.json`: `sanity`, `react`, `styled-components`), hosted by Sanity at `<project>.sanity.studio` (`cd studio && npm run deploy`; `studioHost` in `studio/sanity.cli.ts`). The site does not depend on it: it reads content with `@sanity/client` (`src/lib/sanity/client.ts`), and its `/admin` redirects to the hosted Studio. Shared constants (project id, dataset, api version, private document ids) live in `sanity/env.ts` — no dependencies, imported by the site, the Studio, scripts and the Pages Function. Why separate: the Studio pulled ~1300 packages and all `npm audit` findings into the site. The site is static: publish in Sanity → webhook → GitHub `repository_dispatch` (`sanity-publish`) → the Deploy workflow rebuilds and deploys.
 Goal — **the client changes texts and images themselves**, without breaking anything and without asking the developer.
 
+## Environments
+| | Live | Test |
+|---|---|---|
+| Branch | `main` | `dev` |
+| Worker | `fjell` | `fjell-staging` (`wrangler.jsonc` → `env.staging`) |
+| Dataset | `production` | `staging` |
+| Studio workspace | «FJELL» (opens by default) | «FJELL — тестовий» |
+| Webhook → GitHub | `sanity-publish` | `sanity-publish-staging` |
+
+- The build picks the dataset, the address and noindex by `SITE_ENV` (`site.config.mjs`); the Worker reads lead recipients from its own dataset (`SANITY_DATASET` var), test leads come with «[ТЕСТОВИЙ САЙТ]» in the subject.
+- New fields and seeding: first on `staging` (`SANITY_DATASET=staging node scripts/sanity-seed.mjs`), then on `production` when the change goes to `main`.
+- Refresh test content from live (overwrites staging): `cd studio && npx sanity dataset export production prod.tar.gz && npx sanity dataset import prod.tar.gz staging --replace`. Never the other way round: production is the client's content.
+
 ## Structure
 ```
 studio/

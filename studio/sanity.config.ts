@@ -1,15 +1,13 @@
 // Sanity Studio config. Hosted by Sanity at https://fjell.sanity.studio (npm run deploy in studio/), separate from the site
-import { defineConfig } from 'sanity';
+import { defineConfig, type WorkspaceOptions } from 'sanity';
 import { structureTool } from 'sanity/structure';
-import { dataset, projectId } from '../sanity/env';
+import { dataset, projectId, STAGING_DATASET } from '../sanity/env';
 import { schemaTypes, singletonTypes } from './schemaTypes';
 import { structure } from './structure';
 
-export default defineConfig({
-  name: 'fjell',
-  title: 'FJELL',
+// Shared by both workspaces: the live content and the test content (branch dev, the staging site)
+const shared = {
   projectId,
-  dataset,
   plugins: [structureTool({ structure })],
   schema: {
     types: schemaTypes,
@@ -23,4 +21,17 @@ export default defineConfig({
         ? actions.filter(({ action }) => action && ['publish', 'discardChanges', 'restore'].includes(action))
         : actions,
   },
-});
+} satisfies Partial<WorkspaceOptions>;
+
+// Two workspaces, switched in the top-left menu. The live one is first, so it opens by default.
+export default defineConfig([
+  { ...shared, name: 'production', title: 'FJELL', subtitle: 'Робочий сайт', basePath: '/production', dataset },
+  {
+    ...shared,
+    name: 'staging',
+    title: 'FJELL — тестовий',
+    subtitle: 'Тестовий сайт для розробки, не впливає на робочий',
+    basePath: '/staging',
+    dataset: STAGING_DATASET,
+  },
+]);

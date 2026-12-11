@@ -30,6 +30,8 @@ export interface Env {
   LEAD_EMAIL_TO?: string;
   LEAD_EMAIL_FROM?: string;
   SANITY_API_READ_TOKEN?: string;
+  /** "staging" on the test Worker (wrangler.jsonc → env.staging.vars); empty = production */
+  SANITY_DATASET?: string;
   LEAD_LIMITER?: RateLimiter;
 }
 
@@ -116,7 +118,7 @@ const kyivTime = () =>
 const EMAIL_RE = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 
 /** Recipients the client set in Sanity; [] if empty, invalid, no token or Sanity doesn't answer in time */
-async function sanityRecipients(token?: string): Promise<string[]> {
+async function sanityRecipients(token: string | undefined, sourceDataset: string): Promise<string[]> {
   if (!token) {
     console.error('lead: SANITY_API_READ_TOKEN is not set, sending to LEAD_EMAIL_TO');
     return [];
@@ -124,7 +126,7 @@ async function sanityRecipients(token?: string): Promise<string[]> {
   const query = encodeURIComponent(`*[_id == "${LEAD_SETTINGS_ID}"][0].emails`);
   try {
     const response = await fetch(
-      `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}?query=${query}`,
+      `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${sourceDataset}?query=${query}`,
       {
         headers: { Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(3000),
@@ -217,7 +219,7 @@ export async function handleLead(request: Request, env: Env): Promise<Response> 
   }
 
   // Main recipients from Sanity; the backup address gets a hidden copy (or everything, when Sanity has none)
-  const main = await sanityRecipients(env.SANITY_API_READ_TOKEN);
+  const main = await sanityRecipients(env.SANITY_API_READ_TOKEN, env.SANITY_DATASET || dataset);
   const to = main.length ? main : backup;
   const bcc = main.length ? backup.filter((address) => !main.includes(address)) : [];
   if (!to.length) {
@@ -236,7 +238,7 @@ export async function handleLead(request: Request, env: Env): Promise<Response> 
     // so it is set only when valid — the address is in the email body anyway
     ...(EMAIL_RE.test(email) && { reply_to: email }),
     // The time keeps every submission a separate email (Gmail threads emails with the same subject)
-    subject: `${suspicious ? '[можливо спам] ' : ''}Нова заявка: ${field('name')} — ${source}, ${kyivTime()}`,
+    subject: `${env.SANITY_DATASET === 'staging' ? '[ТЕСТОВИЙ САЙТ] ' : ''}${suspicious ? '[можливо спам] ' : ''}Нова заявка: ${field('name')} — ${source}, ${kyivTime()}`,
     text: [
       ...rows.map(([label, value]) => `${label}: ${value}`),
       '',

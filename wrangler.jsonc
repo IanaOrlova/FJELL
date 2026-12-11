@@ -18,5 +18,14 @@
   // namespace_id is any number unique within the account.
   "ratelimits": [{ "name": "LEAD_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
   // Logs of the form endpoint (dropped / marked submissions, sending errors) in the dashboard
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Test site for branch dev: `wrangler deploy --env staging` → Worker "fjell-staging" (its own secrets in the dashboard).
+  // Bindings and vars are not inherited from the top level, so the rate limiter is repeated here.
+  "env": {
+    "staging": {
+      "name": "fjell-staging",
+      "vars": { "SANITY_DATASET": "staging" },
+      "ratelimits": [{ "name": "LEAD_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }]
+    }
+  }
 }

@@ -1,9 +1,9 @@
-# Check for every other branch and pull request: astro check + build, nothing is deployed.
+# Check for every branch except main and dev (they deploy) and for pull requests: astro check + build, nothing is deployed.
 name: Check
 
 on:
   push:
-    branches-ignore: [main]
+    branches-ignore: [main, dev]
   pull_request:
 
 jobs:

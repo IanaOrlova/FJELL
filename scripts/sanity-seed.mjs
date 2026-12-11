@@ -40,7 +40,8 @@ if (!token) {
 }
 
 const force = process.argv.includes('--force');
-const client = createClient({ projectId, dataset, apiVersion, token, useCdn: false });
+// SANITY_DATASET=staging node scripts/sanity-seed.mjs — seeds the test dataset instead of the live one
+const client = createClient({ projectId, dataset: process.env.SANITY_DATASET || dataset, apiVersion, token, useCdn: false });
 const images = 'src/assets/images/defaults';
 let keyIndex = 0;
 const key = () => `k${(++keyIndex).toString(36)}`;
