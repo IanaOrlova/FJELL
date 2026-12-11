@@ -26,7 +26,7 @@ const {
 ---
 
 <article class:list={['season-card', className]} {...rest}>
-  <SanityImage image={image} fallback={fallback} sizes={sizes} class="season-card_image" />
+  <SanityImage image={image} fallback={fallback} sizes={sizes} contextAlt={title} class="season-card_image" />
   <KnotOutline class="season-card_knot" aria-hidden="true" />
   {(title || text) && (
     <div class="season-card_body text-always-white">

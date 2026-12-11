@@ -40,7 +40,7 @@ src/lib/sanity/    # client, GROQ queries, image helpers
 
 ## Images
 - Type `image` with `options: { hotspot: true }` (the client picks the focal point and crop).
-- An `alt` field (string) — **not required**: if empty, the site uses `{Page title} - N`. The field description explains why alt matters.
+- An `alt` field (string) — **not required**: if empty, the site uses the text next to the photo (card or section title, `contextAlt`), else the page title. The field description explains why alt matters.
 - A validation warning (`warning`, not error) for heavy files: over 5 MB or wider than 5000px.
 - Output only via `<SanityImage>`; images from project files — via `<StaticImage>` (`rules/seo.md` → Images).
 

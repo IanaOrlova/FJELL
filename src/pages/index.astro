@@ -50,6 +50,7 @@ const hero = withDefaults(page.hero, defaultHero);
         fallback={defaultImages.hero}
         sizes="(max-width: 479px) 394vw, (max-width: 991px) 200vw, 100vw"
         priority
+        contextAlt={hero.title || settings.siteTitle}
         class="home-intro_image"
       />
     </div>

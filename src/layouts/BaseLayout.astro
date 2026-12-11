@@ -27,7 +27,6 @@ const { title, seo = {}, headerTheme } = Astro.props;
 const settings = withDefaults(await getSettings(), defaultSettings);
 
 Astro.locals.pageTitle = title;
-Astro.locals.imageIndex = 0;
 
 const metaTitle = seo.metaTitle || (settings.siteTitle ? `${title} — ${settings.siteTitle}` : title);
 const description = seo.metaDescription || settings.metaDescription || '';

@@ -7,6 +7,7 @@ import SanityImage from '../ui/SanityImage.astro';
 import { defaultImages } from '../../data/defaultImages';
 import type { CtaData } from '../../lib/sanity/types';
 import { sectionTheme } from '../../lib/theme';
+import { joinText } from '../../lib/text';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: CtaData;
@@ -14,6 +15,8 @@ interface Props extends astroHTML.JSX.HTMLAttributes {
 
 const { data = {}, class: className, ...rest } = Astro.props;
 const { title, text, image, theme, ...form } = data;
+// Alt for photos the client left without one: the section title (SanityImage → contextAlt)
+const imageAlt = joinText(title);
 ---
 
 <section
@@ -23,7 +26,13 @@ const { title, text, image, theme, ...form } = data;
   {...rest}
 >
   <div class="cta_media">
-    <SanityImage image={image} fallback={defaultImages.cta} sizes="(max-width: 991px) 100vw, 50vw" class="cta_image" />
+    <SanityImage
+      contextAlt={imageAlt}
+      image={image}
+      fallback={defaultImages.cta}
+      sizes="(max-width: 991px) 100vw, 50vw"
+      class="cta_image"
+    />
     <KnotOutline class="cta_knot" aria-hidden="true" />
   </div>
 

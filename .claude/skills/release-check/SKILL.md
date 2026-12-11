@@ -18,7 +18,7 @@ Don't fix anything along the way: first collect the full report, then agree with
 | CSS errors | `npx stylelint "dist/**/*.css"` (basic rules) or the W3C CSS validator for key pages |
 | CSS layers | in `dist/index.html` the `@layer tokens, reset, base, vendor, typography, components, utilities` declaration comes first in `<head>`; `!important` only in reduced-motion and autofill |
 | Links | walk `dist/`: every `<a>` has an `href`, internal ones lead to existing pages, anchors to existing `id`s; external ones have `rel="nofollow noreferrer noopener"`, the owner's own socials `rel="me noopener noreferrer"` (no nofollow) |
-| Images | every `<img>` has `alt`, `width`, `height`; `fetchpriority="high"` only in the hero |
+| Images | every `<img>` has `alt` (content photos: meaningful, never empty and never `Page - N`; decor: `alt=""` + `aria-hidden`), `width`, `height`; `fetchpriority="high"` only in the hero |
 | Console | Playwright opens every page: no error, warning or log in the console |
 | Lighthouse | `npx lighthouse <url> --preset=desktop` and mobile for the home page and 1–2 typical pages: Performance, Accessibility, Best Practices, SEO |
 | Unused | classes from `global.css` missing in `dist/**/*.html`; components and scripts imported nowhere |
@@ -46,11 +46,13 @@ Review them yourself: horizontal scroll, overflowing elements, overlaps, clipped
 ## 4a. Launch on the client's domain
 Done once, when the site moves from `*.pages.dev` to the client's domain. **A test site that stays on `*.pages.dev` skips this section:** write «пропущено — тестовий сайт» in the report.
 - [ ] **Resend domain verified:** Resend → Domains → Add domain (the client's domain) → the DNS records are added where the domain is managed → status Verified. Without it Resend sends only to the Resend account email and the client's addresses from Sanity get nothing (the lead falls back to `LEAD_EMAIL_TO`).
-- [ ] `LEAD_EMAIL_FROM` in Cloudflare = an address on that domain, e.g. `FJELL <site@fjell.com>`.
+- [ ] `LEAD_EMAIL_FROM` in Cloudflare = an address on that domain, e.g. `FJELL <site@fjell.com>`, type **Secret**: with `wrangler.toml` in the repo, plain-text dashboard variables are not used — every variable is a Secret.
 - [ ] Whose Resend account: if the client's, `RESEND_API_KEY` in Cloudflare is replaced with their key.
-- [ ] Sanity → «Налаштування сайту → Заявки»: the client's addresses are filled in; a test lead reaches them, and the hidden copy reaches `LEAD_EMAIL_TO`.
+- [ ] Sanity → «Заявки»: the client's addresses are filled in; a test lead reaches them, and the hidden copy reaches `LEAD_EMAIL_TO`.
 - [ ] Cloudflare → the project → Custom domains: the domain is attached; `SITE_URL` in `site.config.mjs` uses it (canonical, sitemap and robots.txt follow).
 - [ ] Sanity → API → CORS origins: the new domain with Allow credentials (Studio at `/admin`).
+- [ ] **Rate limit on the form** (the limit in `functions/api/lead.ts` lives in one isolate's memory and is not a real one): Cloudflare → the domain → Security → WAF → Rate limiting rules → a rule «URI Path equals `/api/lead` and Request Method equals `POST`», counted per IP, e.g. 3 requests per 10 seconds → Block. The free plan allows one such rule with a 10 s period — enough. Works only on a domain added to Cloudflare, not on `*.pages.dev`.
+- [ ] **The `*.pages.dev` copy is not indexed:** add to `public/_headers` a block `https://<project>.pages.dev/*` with `X-Robots-Tag: noindex` (the production pages.dev address stays open otherwise and duplicates the domain). Canonical already points to `SITE_URL`.
 - [ ] `SITE_NOINDEX` in `site.config.mjs` is `false` and `SITE_URL` is the client's domain: the site is open to search engines.
 
 ## 5. Report

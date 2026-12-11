@@ -18,6 +18,7 @@ import IconWaterfall from '../../assets/svg/icon-waterfall.svg';
 import SanityImage from '../ui/SanityImage.astro';
 import { defaultImages } from '../../data/defaultImages';
 import type { MapPointData, SlavskoData } from '../../lib/sanity/types';
+import { joinText } from '../../lib/text';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: SlavskoData;
@@ -35,6 +36,8 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
   { point: data.pointShypit, Icon: IconWaterfall, x: 226, y: 714, dx: -22, dy: 33 },
   { point: data.pointBorzhava, Icon: IconMountain, x: 0, y: 927, dx: 52, dy: 19 },
 ];
+// Alt for photos the client left without one: the section title (SanityImage → contextAlt)
+const imageAlt = joinText(titleLine1, titleLine2);
 ---
 
 <section
@@ -44,6 +47,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
 >
   <div class="slavsko_bg">
     <SanityImage
+      contextAlt={imageAlt}
       image={background}
       fallback={defaultImages.slavskoBackground}
       sizes="(max-width: 479px) 630vw, (max-width: 991px) 310vw, 100vw"
@@ -69,6 +73,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
 
       <div class="slavsko_media">
         <SanityImage
+          contextAlt={imageAlt}
           image={imageMain}
           fallback={defaultImages.slavskoMain}
           sizes="(max-width: 479px) 90vw, (max-width: 991px) 83vw, 42vw"
@@ -76,6 +81,7 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
           data-parallax
         />
         <SanityImage
+          contextAlt={imageAlt}
           image={imageSecondary}
           fallback={defaultImages.slavskoSecondary}
           sizes="(max-width: 991px) 34vw, 20vw"

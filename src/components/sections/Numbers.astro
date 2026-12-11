@@ -6,6 +6,7 @@ import StaticImage from '../ui/StaticImage.astro';
 import SanityImage from '../ui/SanityImage.astro';
 import { defaultImages } from '../../data/defaultImages';
 import type { NumbersData } from '../../lib/sanity/types';
+import { joinText } from '../../lib/text';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: NumbersData;
@@ -14,11 +15,20 @@ interface Props extends astroHTML.JSX.HTMLAttributes {
 const { data = {}, class: className, ...rest } = Astro.props;
 const { title, text, image } = data;
 const stats = (data.stats ?? []).filter((stat) => stat.value || stat.label);
+// Alt for photos the client left without one: the section title (SanityImage → contextAlt)
+const imageAlt = joinText(title);
 ---
 
 <section class:list={['numbers', className]} aria-labelledby={title ? 'numbers-title' : undefined} {...rest}>
   <div class="numbers_inner container">
-    <StaticImage src={fog} alt="" sizes="(max-width: 479px) 231vw, (max-width: 991px) 118vw, 59vw" class="numbers_fog" aria-hidden="true" data-parallax />
+    <StaticImage
+      src={fog}
+      alt=""
+      sizes="(max-width: 479px) 231vw, (max-width: 991px) 118vw, 59vw"
+      class="numbers_fog"
+      aria-hidden="true"
+      data-parallax
+    />
 
     {(title || text) && (
       <div class="numbers_head">
@@ -43,6 +53,7 @@ const stats = (data.stats ?? []).filter((stat) => stat.value || stat.label);
     )}
 
     <SanityImage
+      contextAlt={imageAlt}
       image={image}
       fallback={defaultImages.numbers}
       sizes="(max-width: 479px) 48vw, (max-width: 991px) 38vw, 20vw"

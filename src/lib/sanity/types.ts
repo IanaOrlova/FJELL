@@ -223,6 +223,8 @@ export interface LeadFormData {
   formatLabel?: string;
   formatOptions?: string[];
   submitText?: string;
+  /** Personal data consent note under the button */
+  consentText?: string;
   waitingText?: string;
   errorName?: string;
   errorPhone?: string;

@@ -10,6 +10,7 @@ import PhotoCard from '../blocks/PhotoCard.astro';
 import SanityImage from '../ui/SanityImage.astro';
 import { defaultAudienceImages, defaultImages } from '../../data/defaultImages';
 import type { AudienceData } from '../../lib/sanity/types';
+import { joinText } from '../../lib/text';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: AudienceData;
@@ -20,11 +21,14 @@ const { titleLine1, titleLine2, titleLine3, lead, text, background } = data;
 const cards = (data.cards ?? []).slice(0, 6);
 const lines = [titleLine1, titleLine2, titleLine3];
 const hasTitle = lines.some(Boolean);
+// Alt for photos the client left without one: the section title (SanityImage → contextAlt)
+const imageAlt = joinText(...lines);
 ---
 
 <section class:list={['audience', className]} aria-labelledby={hasTitle ? 'audience-title' : undefined} {...rest}>
   <div class="audience_bg">
     <SanityImage
+      contextAlt={imageAlt}
       image={background}
       fallback={defaultImages.audienceBackground}
       sizes="(max-width: 479px) 394vw, (max-width: 991px) 200vw, 100vw"

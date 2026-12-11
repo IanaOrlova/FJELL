@@ -12,6 +12,7 @@ import BenefitCard from '../blocks/BenefitCard.astro';
 import DeveloperCard from '../blocks/DeveloperCard.astro';
 import { defaultImages } from '../../data/defaultImages';
 import type { InvestmentData } from '../../lib/sanity/types';
+import { joinText } from '../../lib/text';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: InvestmentData;
@@ -39,6 +40,8 @@ const investLines = [investTitleLine1, investTitleLine2, investTitleLine3];
 const managementLines = [managementTitleLine1, managementTitleLine2, managementTitleLine3];
 const hasInvestTitle = investLines.some(Boolean);
 const hasManagementTitle = managementLines.some(Boolean);
+// Alt for photos the client left without one: the section title (SanityImage → contextAlt)
+const imageAlt = joinText(...investLines);
 ---
 
 <section
@@ -48,6 +51,7 @@ const hasManagementTitle = managementLines.some(Boolean);
 >
   <div class="investment_bg">
     <SanityImage
+      contextAlt={imageAlt}
       image={background}
       fallback={defaultImages.investment}
       sizes="(max-width: 479px) 380vw, (max-width: 991px) 190vw, 100vw"

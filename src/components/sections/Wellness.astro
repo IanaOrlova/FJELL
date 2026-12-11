@@ -4,6 +4,7 @@
 import SanityImage from '../ui/SanityImage.astro';
 import { defaultImages } from '../../data/defaultImages';
 import type { WellnessData } from '../../lib/sanity/types';
+import { joinText } from '../../lib/text';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: WellnessData;
@@ -14,11 +15,14 @@ const { titleLine1, titleLine2, titleLine3, lead, text, background } = data;
 const lines = [titleLine1, titleLine2, titleLine3];
 const hasTitle = lines.some(Boolean);
 const features = (data.features ?? []).filter(Boolean);
+// Alt for photos the client left without one: the section title (SanityImage → contextAlt)
+const imageAlt = joinText(...lines);
 ---
 
 <section class:list={['wellness', className]} aria-labelledby={hasTitle ? 'wellness-title' : undefined} {...rest}>
   {/* The photo covers the section height, so it is wider than the screen: sizes = rendered width / viewport */}
   <SanityImage
+    contextAlt={imageAlt}
     image={background}
     fallback={defaultImages.wellness}
     sizes="(max-width: 479px) 545vw, (max-width: 991px) 305vw, 120vw"

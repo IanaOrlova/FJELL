@@ -8,6 +8,7 @@ import SanityImage from '../ui/SanityImage.astro';
 import { defaultArchitectureImages } from '../../data/defaultImages';
 import type { ArchitectureData } from '../../lib/sanity/types';
 import { sectionTheme } from '../../lib/theme';
+import { joinText } from '../../lib/text';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: ArchitectureData;
@@ -24,6 +25,8 @@ const slideItems =
   slides.length > 0
     ? slides.map((image) => ({ image, fallback: undefined }))
     : defaultArchitectureImages.map((fallback) => ({ image: undefined, fallback }));
+// Alt for photos the client left without one: the section title (SanityImage → contextAlt)
+const imageAlt = joinText(...lines);
 ---
 
 <section
@@ -79,6 +82,7 @@ const slideItems =
             aria-hidden={i === 0 ? undefined : 'true'}
           >
             <SanityImage
+              contextAlt={imageAlt}
               image={slide.image}
               fallback={slide.fallback}
               sizes="(max-width: 991px) 100vw, 50vw"

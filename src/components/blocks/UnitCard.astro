@@ -21,7 +21,7 @@ const rows = specs.filter((spec) => spec.label || spec.value);
 ---
 
 <article class:list={['unit-card', className]} {...rest}>
-  <SanityImage image={image} fallback={fallback} sizes={sizes} class="unit-card_image" />
+  <SanityImage image={image} fallback={fallback} sizes={sizes} contextAlt={title} class="unit-card_image" />
   <div class="unit-card_body">
     {title && <h3 class="title-h4">{title}</h3>}
     {rows.length > 0 && (

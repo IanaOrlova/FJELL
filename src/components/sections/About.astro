@@ -6,6 +6,7 @@ import StaticImage from '../ui/StaticImage.astro';
 import SanityImage from '../ui/SanityImage.astro';
 import { defaultImages } from '../../data/defaultImages';
 import type { AboutData } from '../../lib/sanity/types';
+import { joinText } from '../../lib/text';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   data?: AboutData;
@@ -19,6 +20,8 @@ const paragraphs = (text ?? '')
   .map((p) => p.trim())
   .filter(Boolean);
 const hasTitle = Boolean(titleLine1 || titleLine2);
+// Alt for photos the client left without one: the section title (SanityImage → contextAlt)
+const imageAlt = joinText(titleLine1, titleLine2);
 ---
 
 <section class:list={['about', className]} aria-labelledby={hasTitle ? 'about-title' : undefined} {...rest}>
@@ -33,6 +36,7 @@ const hasTitle = Boolean(titleLine1 || titleLine2);
     />
 
     <SanityImage
+      contextAlt={imageAlt}
       image={imageSmall}
       fallback={defaultImages.aboutSmall}
       sizes="(max-width: 479px) 44vw, (max-width: 991px) 28vw, 14vw"
@@ -40,6 +44,7 @@ const hasTitle = Boolean(titleLine1 || titleLine2);
       data-parallax
     />
     <SanityImage
+      contextAlt={imageAlt}
       image={imageMain}
       fallback={defaultImages.aboutMain}
       sizes="24vw"
@@ -47,6 +52,7 @@ const hasTitle = Boolean(titleLine1 || titleLine2);
       data-parallax
     />
     <SanityImage
+      contextAlt={imageAlt}
       image={imageTop}
       fallback={defaultImages.aboutTop}
       sizes="16vw"

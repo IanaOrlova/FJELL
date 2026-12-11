@@ -46,7 +46,7 @@ const settingsQuery = /* groq */ `*[_id == "settings"][0]{
   notFound,
   "leadForm": *[_id == "homePage"][0].cta{
     namePlaceholder, phonePlaceholder, emailPlaceholder, commentPlaceholder, formatLabel, formatOptions,
-    submitText, waitingText, errorName, errorPhone, errorEmailEmpty, errorEmail, successTitle, successText, failText
+    submitText, consentText, waitingText, errorName, errorPhone, errorEmailEmpty, errorEmail, successTitle, successText, failText
   }
 }`;
 

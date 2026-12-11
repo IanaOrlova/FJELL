@@ -23,6 +23,7 @@ const {
   formatLabel,
   formatOptions = [],
   submitText = 'Надіслати заявку',
+  consentText,
   waitingText,
   errorName,
   errorPhone,
@@ -101,14 +102,17 @@ const id = (field: string) => `${formName}-${field}`;
         <RadioGroup name="format" label={formatLabel} srLabel="Формат" options={formatOptions} />
       )}
     </div>
-    <Button
-      text={submitText}
-      type="submit"
-      variant="primary"
-      class="lead-form_submit"
-      data-submit-button="true"
-      data-waiting-text={waitingText}
-    />
+    <div class="lead-form_actions">
+      <Button
+        text={submitText}
+        type="submit"
+        variant="primary"
+        class="lead-form_submit"
+        data-submit-button="true"
+        data-waiting-text={waitingText}
+      />
+      {consentText && <p class="body-sm text-default-secondary">{consentText}</p>}
+    </div>
   </form>
 
   <div class="lead-form_success" data-form-success role="status">
@@ -134,6 +138,15 @@ const id = (field: string) => `${formName}-${field}`;
     .lead-form_fields {
       display: flex;
       flex-direction: column;
+      gap: var(--gap-sm);
+      width: 100%;
+    }
+
+    /* The button and the personal data consent note under it */
+    .lead-form_actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       gap: var(--gap-sm);
       width: 100%;
     }

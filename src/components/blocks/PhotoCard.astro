@@ -20,7 +20,7 @@ const { title, text, image, fallback, sizes, class: className, ...rest } = Astro
 ---
 
 <article class:list={['photo-card', className]} {...rest}>
-  <SanityImage image={image} fallback={fallback} sizes={sizes} class="photo-card_image" />
+  <SanityImage image={image} fallback={fallback} sizes={sizes} contextAlt={title} class="photo-card_image" />
   {(title || text) && (
     <div class="photo-card_body">
       {title && <h3 class="photo-card_title body-lg">{title}</h3>}

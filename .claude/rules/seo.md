@@ -41,7 +41,7 @@ Two components, by where the image comes from:
 - Width up to **2560**, never larger than the original; for Sanity — hotspot and crop respected.
 - `width` and `height` from Sanity metadata; if a wrapper sets the proportions — `aspect-ratio` on it (against CLS).
 - `loading="lazy"` for everything **except hero and marquees**: those get `loading="eager" fetchpriority="high"`.
-- Alt: from Sanity; if empty — the pattern `{Page title} - N` (N — image number on the page).
+- Alt: from Sanity; if empty — **the text next to the photo**: the component passes `contextAlt` to `<SanityImage>` (card title in a card, the section title joined from its lines in a section, `joinText` from `src/lib/text.ts`); only a photo with no text around gets the page title. Never empty for content photos (SEO) and never a meaningless `{Page} - N` (agreed with the user).
 - **No `title` on images:** the browser shows it as a tooltip next to the cursor on hover (agreed with the user). Alt is enough for SEO and accessibility.
 - `draggable="false"`.
 - Decor: `alt=""` + `aria-hidden="true"`.

@@ -267,6 +267,7 @@ export const defaultCta = {
   formatLabel: 'Який формат цікавить',
   formatOptions: ['не знаю', 'апартаменти', 'котедж', 'студія'],
   submitText: 'Надіслати заявку',
+  consentText: 'Надсилаючи заявку, ви погоджуєтеся на обробку персональних даних.',
   waitingText: 'Надсилаємо…',
   errorName: 'Введіть ім’я',
   errorPhone: 'Введіть телефон',
