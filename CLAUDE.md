@@ -1,6 +1,6 @@
 # Project: Astro + Sanity website
 
-Stack: **Astro** (static build, SSG) + **Sanity** (CMS, Studio embedded at `/admin`) + **Cloudflare Pages** (hosting from GitHub, the form endpoint as a Pages Function, email via Resend). Design comes from **Figma** via Figma MCP.
+Stack: **Astro** (static build, SSG) + **Sanity** (CMS; the Studio is a separate app in `studio/`, hosted by Sanity at `<project>.sanity.studio`, the site's `/admin` redirects there) + **Cloudflare Workers** (static assets + the form endpoint in `worker/`, email via Resend; `wrangler.jsonc`), deployed by **GitHub Actions** (`.github/workflows/deploy.yml`: a push to `main`, the "Run workflow" button or a publish in Sanity → check + build + deploy; other branches only check). Design comes from **Figma** via Figma MCP.
 Custom CSS, **no Tailwind**: the fluid system and class methodology are ported from Webflow.
 
 ## Languages
@@ -44,7 +44,8 @@ Custom CSS, **no Tailwind**: the fluid system and class methodology are ported f
 - `release-check`: final check before handover.
 
 ## Commands
-- `npm run dev`: dev server (site + Studio at `/admin`).
+- `npm run dev`: dev server (site only).
+- `cd studio && npm run dev`: the Studio locally (http://localhost:3333). `cd studio && npm run deploy`: publish the Studio (only after schema changes; needs `npx sanity login` once).
 - `npm run build`: build. `npx astro check`: type and template check.
 - `node scripts/build-tokens.mjs`: tokens from `design/figma-variables.json`.
 - `node scripts/sanity-seed.mjs`: upload content from the design to Sanity (token in `.env`).

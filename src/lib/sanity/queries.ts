@@ -1,5 +1,5 @@
 // GROQ queries: select only the needed fields
-import { sanityClient } from 'sanity:client';
+import { sanityClient } from './client';
 import type { HomePageData, SettingsData } from './types';
 
 /** Image projection: asset with dimensions and lqip, hotspot and crop */

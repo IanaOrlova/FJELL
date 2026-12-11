@@ -1,5 +1,5 @@
 import type { StructureResolver } from 'sanity/structure';
-import { LEAD_SETTINGS_ID } from './env';
+import { LEAD_SETTINGS_ID } from '../sanity/env';
 
 /** Studio menu for the client: only the home page and settings */
 export const structure: StructureResolver = (S) =>

@@ -22,7 +22,7 @@ Don't fix anything along the way: first collect the full report, then agree with
 | Console | Playwright opens every page: no error, warning or log in the console |
 | Lighthouse | `npx lighthouse <url> --preset=desktop` and mobile for the home page and 1–2 typical pages: Performance, Accessibility, Best Practices, SEO |
 | Unused | classes from `global.css` missing in `dist/**/*.html`; components and scripts imported nowhere |
-| SEO files | `sitemap-index.xml` exists and lists all pages; `robots.txt` disallows `/admin`; `_redirects` built from Sanity; `noindex` on previews |
+| SEO files | `sitemap-index.xml` exists and lists all pages; `/admin` redirects to the hosted Studio; `_redirects` built from Sanity; `noindex` on previews |
 | Meta | every page has a unique `<title>` and `description`, `og:image`, `lang`, favicon |
 | Languages | code comments in English; Studio labels and site content in the project's language |
 
@@ -44,15 +44,15 @@ Review them yourself: horizontal scroll, overflowing elements, overlaps, clipped
 - [ ] Sanity Studio: all fields are clear (`title` + `description`), required ones are marked, previews work, fields are filled with content.
 
 ## 4a. Launch on the client's domain
-Done once, when the site moves from `*.pages.dev` to the client's domain. **A test site that stays on `*.pages.dev` skips this section:** write «пропущено — тестовий сайт» in the report.
+Done once, when the site moves from `*.workers.dev` to the client's domain. **A test site that stays on `*.workers.dev` skips this section:** write «пропущено — тестовий сайт» in the report.
 - [ ] **Resend domain verified:** Resend → Domains → Add domain (the client's domain) → the DNS records are added where the domain is managed → status Verified. Without it Resend sends only to the Resend account email and the client's addresses from Sanity get nothing (the lead falls back to `LEAD_EMAIL_TO`).
-- [ ] `LEAD_EMAIL_FROM` in Cloudflare = an address on that domain, e.g. `FJELL <site@fjell.com>`, type **Secret**: with `wrangler.toml` in the repo, plain-text dashboard variables are not used — every variable is a Secret.
+- [ ] `LEAD_EMAIL_FROM` in Cloudflare = an address on that domain, e.g. `FJELL <site@fjell.com>`, type **Secret**: a deploy from GitHub overwrites plain-text dashboard variables, secrets stay.
 - [ ] Whose Resend account: if the client's, `RESEND_API_KEY` in Cloudflare is replaced with their key.
 - [ ] Sanity → «Заявки»: the client's addresses are filled in; a test lead reaches them, and the hidden copy reaches `LEAD_EMAIL_TO`.
-- [ ] Cloudflare → the project → Custom domains: the domain is attached; `SITE_URL` in `site.config.mjs` uses it (canonical, sitemap and robots.txt follow).
-- [ ] Sanity → API → CORS origins: the new domain with Allow credentials (Studio at `/admin`).
-- [ ] **Rate limit on the form** (the limit in `functions/api/lead.ts` lives in one isolate's memory and is not a real one): Cloudflare → the domain → Security → WAF → Rate limiting rules → a rule «URI Path equals `/api/lead` and Request Method equals `POST`», counted per IP, e.g. 3 requests per 10 seconds → Block. The free plan allows one such rule with a 10 s period — enough. Works only on a domain added to Cloudflare, not on `*.pages.dev`.
-- [ ] **The `*.pages.dev` copy is not indexed:** add to `public/_headers` a block `https://<project>.pages.dev/*` with `X-Robots-Tag: noindex` (the production pages.dev address stays open otherwise and duplicates the domain). Canonical already points to `SITE_URL`.
+- [ ] Cloudflare → the Worker → Settings → Domains & Routes → Add → Custom domain: the domain is attached; `SITE_URL` in `site.config.mjs` uses it (canonical, sitemap and robots.txt follow).
+- [ ] Studio: `<project>.sanity.studio` opens and the client is invited to the Sanity project (sanity.io/manage → Members). No CORS entry for the site domain is needed: the site reads Sanity only at build time.
+- [ ] Rate limit on the form: already in the Worker (`LEAD_LIMITER`, 5 per minute per IP). Optional extra on the domain: Cloudflare → the domain → Security → WAF → Rate limiting rules → «URI Path equals `/api/lead` and Request Method equals `POST`» → Block.
+- [ ] **No duplicate on `*.workers.dev`:** `"workers_dev": false` in `wrangler.jsonc` (the Worker is then reachable only on the domain). Canonical already points to `SITE_URL`.
 - [ ] `SITE_NOINDEX` in `site.config.mjs` is `false` and `SITE_URL` is the client's domain: the site is open to search engines.
 
 ## 5. Report

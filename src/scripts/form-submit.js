@@ -1,4 +1,4 @@
-// Submits forms to the site's own endpoint — a Cloudflare Pages Function (functions/api/lead.ts) that emails them.
+// Submits forms to the site's own endpoint — the Worker (worker/lead.ts) that emails them.
 // Listens to the submit event that forms.js dispatches after successful validation.
 // Form markup: <form name="cta" action="/api/lead" method="POST" data-functional-form data-form-name="cta">
 //   + hidden input form-name (which form); "elapsed" is added on submit: ms since the page opened

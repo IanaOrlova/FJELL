@@ -1,5 +1,6 @@
-// Cloudflare Pages Function: POST /api/lead — receives the site's lead forms and sends them by email via Resend.
-// Settings (Cloudflare → the Pages project → Settings → Variables and Secrets; locally — .dev.vars):
+// POST /api/lead — receives the site's lead forms and sends them by email via Resend.
+// Called by the Worker (worker/index.ts) for every request to /api/lead.
+// Settings (Cloudflare → the Worker → Settings → Variables and Secrets, all as Secret; locally — .dev.vars):
 //   RESEND_API_KEY  — secret, Resend API key (resend.com → API Keys)
 //   LEAD_EMAIL_TO   — backup recipient (developer / agency): gets submissions when Sanity has no addresses,
 //                     a hidden copy (bcc) of every submission otherwise, and everything if sending to Sanity's fails
@@ -10,24 +11,26 @@
 //                     submission, so the client changes them without a rebuild.
 //                     Without a verified domain Resend delivers only to the Resend account email.
 //   LEAD_EMAIL_FROM — sender; default "FJELL <onboarding@resend.dev>" (works without a domain)
-// Spam protection: a honeypot field, a minimum fill time and a simple per-IP rate limit. Both signs (trap + speed) —
+// Spam protection: a honeypot field, a minimum fill time and a per-IP rate limit (Workers Rate Limiting binding
+// LEAD_LIMITER from wrangler.jsonc; without it — a best-effort in-memory limit). Both signs (trap + speed) —
 // dropped as a bot; one sign — sent, marked in the subject, so a real person is never lost (autofill can fill the trap,
 // a person can be fast). Dropped and marked submissions are logged
-// (Cloudflare → Workers & Pages → the project → Functions → Logs), without personal data.
+// (Cloudflare → Workers & Pages → the Worker → Observability → Logs), without personal data.
 // Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 sending failed.
 
-import { apiVersion, dataset, LEAD_SETTINGS_ID, projectId } from '../../sanity/env';
+import { apiVersion, dataset, LEAD_SETTINGS_ID, projectId } from '../sanity/env';
 
-interface Env {
+/** Workers Rate Limiting binding (wrangler.jsonc → ratelimits) */
+interface RateLimiter {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
+export interface Env {
   RESEND_API_KEY?: string;
   LEAD_EMAIL_TO?: string;
   LEAD_EMAIL_FROM?: string;
   SANITY_API_READ_TOKEN?: string;
-}
-
-interface Context {
-  request: Request;
-  env: Env;
+  LEAD_LIMITER?: RateLimiter;
 }
 
 /** Form names → human titles for the email subject */
@@ -49,16 +52,29 @@ const MIN_FILL_MS = 3000; // faster than this — a bot
 const RATE_LIMIT = 5; // submissions per IP …
 const RATE_WINDOW_MS = 60_000; // … per minute
 
-// Best-effort limit: lives in the memory of one Cloudflare isolate, so it is not global, but it stops a bot
-// hammering the form from one address. A strict limit needs KV or Cloudflare's rate limiting rules.
+// Fallback limit when the binding is missing (Pages): lives in the memory of one isolate, so it is not global,
+// but it stops a bot hammering the form from one address.
 const hits = new Map<string, number[]>();
 
-function isRateLimited(ip: string): boolean {
+function isRateLimitedInMemory(ip: string): boolean {
   const now = Date.now();
   const recent = (hits.get(ip) ?? []).filter((time) => now - time < RATE_WINDOW_MS);
   recent.push(now);
   hits.set(ip, recent);
   return recent.length > RATE_LIMIT;
+}
+
+/** Per-IP limit: the Cloudflare binding (shared across all locations) when present, else the in-memory one */
+async function isRateLimited(ip: string, env: Env): Promise<boolean> {
+  if (env.LEAD_LIMITER) {
+    try {
+      return !(await env.LEAD_LIMITER.limit({ key: ip })).success;
+    } catch {
+      // the limiter failing must never block a real lead
+      return false;
+    }
+  }
+  return isRateLimitedInMemory(ip);
 }
 
 const json = (body: object, status = 200) =>
@@ -95,7 +111,9 @@ const kyivTime = () =>
     minute: '2-digit',
   }).format(new Date());
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Recipient addresses: plain ASCII only. A look-alike Cyrillic letter or an invisible character pasted into
+// a secret passes a loose check, but Resend rejects the whole email for it.
+const EMAIL_RE = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 
 /** Recipients the client set in Sanity; [] if empty, invalid, no token or Sanity doesn't answer in time */
 async function sanityRecipients(token?: string): Promise<string[]> {
@@ -129,13 +147,14 @@ async function sanityRecipients(token?: string): Promise<string[]> {
 
 const splitEmails = (value = '') =>
   value
-    .split(',')
-    .map((address) => address.trim())
+    .split(/[,;\n]/)
+    // Tolerate quotes and spaces pasted around the address in the dashboard
+    .map((address) => address.trim().replace(/^["'<]+|["'>]+$/g, ''))
     .filter(Boolean);
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-export async function onRequestPost({ request, env }: Context): Promise<Response> {
+export async function handleLead(request: Request, env: Env): Promise<Response> {
   let data: FormData;
   try {
     data = await request.formData();
@@ -175,7 +194,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     console.log('lead: marked as possible spam', { form: formName, trapFilled, elapsed: field('elapsed') });
   }
 
-  if (isRateLimited(request.headers.get('CF-Connecting-IP') ?? 'unknown')) {
+  if (await isRateLimited(request.headers.get('CF-Connecting-IP') ?? 'unknown', env)) {
     return json({ ok: false, error: 'rate' }, 429);
   }
 
@@ -185,7 +204,13 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     return json({ ok: false, error: 'invalid' }, 400);
   }
 
-  const backup = splitEmails(env.LEAD_EMAIL_TO);
+  // An invalid backup address (quotes or a line break pasted into the secret) is skipped, not sent to Resend:
+  // Resend rejects the whole email for one bad address, and the lead would be lost
+  const backupRaw = splitEmails(env.LEAD_EMAIL_TO);
+  const backup = backupRaw.filter((address) => EMAIL_RE.test(address));
+  if (backup.length < backupRaw.length) {
+    console.error('lead: LEAD_EMAIL_TO has an invalid address, skipped (retype the secret by hand: quotes, spaces, invisible or Cyrillic characters)');
+  }
   if (!env.RESEND_API_KEY) {
     console.error('lead: RESEND_API_KEY is not set');
     return json({ ok: false, error: 'config' }, 500);
@@ -207,7 +232,9 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
 
   const message = {
     from: env.LEAD_EMAIL_FROM || 'FJELL <onboarding@resend.dev>',
-    reply_to: email,
+    // "Reply" goes to the visitor; an address Resend can't take (e.g. Cyrillic) would reject the whole email,
+    // so it is set only when valid — the address is in the email body anyway
+    ...(EMAIL_RE.test(email) && { reply_to: email }),
     // The time keeps every submission a separate email (Gmail threads emails with the same subject)
     subject: `${suspicious ? '[можливо спам] ' : ''}Нова заявка: ${field('name')} — ${source}, ${kyivTime()}`,
     text: [

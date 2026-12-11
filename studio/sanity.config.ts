@@ -1,9 +1,9 @@
-// Sanity Studio config (embedded in the site at /admin)
+// Sanity Studio config. Hosted by Sanity at https://fjell.sanity.studio (npm run deploy in studio/), separate from the site
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
-import { dataset, projectId } from './sanity/env';
-import { schemaTypes, singletonTypes } from './sanity/schemaTypes';
-import { structure } from './sanity/structure';
+import { dataset, projectId } from '../sanity/env';
+import { schemaTypes, singletonTypes } from './schemaTypes';
+import { structure } from './structure';
 
 export default defineConfig({
   name: 'fjell',

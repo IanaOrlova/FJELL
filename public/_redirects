@@ -1,3 +1,6 @@
-# Cloudflare Pages redirects (https://developers.cloudflare.com/pages/configuration/redirects/)
-# Sanity Studio is a single-page app: every /admin/... route is served by /admin/index.html
-/admin/* /admin/ 200
+# Cloudflare redirects (https://developers.cloudflare.com/workers/static-assets/redirects/)
+# Sanity Studio is a separate app hosted by Sanity (studio/): the old /admin address leads there.
+# /admin and /admin/ need their own lines: the /admin/* splat doesn't match them on Workers.
+/admin https://fjell.sanity.studio/ 301
+/admin/ https://fjell.sanity.studio/ 301
+/admin/* https://fjell.sanity.studio/:splat 301

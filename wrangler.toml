@@ -1,8 +1,0 @@
-# Cloudflare Pages project settings, kept in the repository (https://developers.cloudflare.com/pages/functions/wrangler-configuration/).
-# With this file present, the dashboard follows it: change these values here, not in the dashboard.
-# Secrets (RESEND_API_KEY, LEAD_EMAIL_TO, SANITY_API_READ_TOKEN) stay in the dashboard → Variables and Secrets,
-# never in this file. Plain-text variables would have to be declared here under [vars] — so keep them secret.
-# Node version for the build: .nvmrc.
-name = "fjell"
-pages_build_output_dir = "./dist"
-compatibility_date = "2026-12-09"

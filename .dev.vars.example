@@ -1,5 +1,5 @@
 # Copy to .dev.vars for a local check of the form endpoint (npm run preview:cf). .dev.vars is not committed.
-# In production the same variables are set in Cloudflare → the Pages project → Settings → Variables and Secrets.
+# In production the same variables are set in Cloudflare → the Worker → Settings → Runtime variables and secrets (type Secret).
 
 # Resend API key (resend.com → API Keys) — secret
 RESEND_API_KEY=

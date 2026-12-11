@@ -1,11 +1,11 @@
 # Sanity CMS
 
-Studio is embedded in the site at `/admin` (`@sanity/astro` + `@astrojs/react`). The site is static: publish in Sanity → webhook (a Cloudflare Pages deploy hook) → rebuild on Cloudflare.
+The Studio is a **separate app** in `studio/` (its own `package.json`: `sanity`, `react`, `styled-components`), hosted by Sanity at `<project>.sanity.studio` (`cd studio && npm run deploy`; `studioHost` in `studio/sanity.cli.ts`). The site does not depend on it: it reads content with `@sanity/client` (`src/lib/sanity/client.ts`), and its `/admin` redirects to the hosted Studio. Shared constants (project id, dataset, api version, private document ids) live in `sanity/env.ts` — no dependencies, imported by the site, the Studio, scripts and the Pages Function. Why separate: the Studio pulled ~1300 packages and all `npm audit` findings into the site. The site is static: publish in Sanity → webhook → GitHub `repository_dispatch` (`sanity-publish`) → the Deploy workflow rebuilds and deploys.
 Goal — **the client changes texts and images themselves**, without breaking anything and without asking the developer.
 
 ## Structure
 ```
-sanity/
+studio/
 ├─ schemaTypes/
 │  ├─ documents/   # page, post, settings (singleton), redirect…
 │  ├─ sections/    # one object schema per section: hero, about, faq…
@@ -34,7 +34,7 @@ src/lib/sanity/    # client, GROQ queries, image helpers
 - **Defaults** from `src/data/defaults.ts` are used only when a whole section is missing in Sanity (before seeding), never field by field: an emptied field stays empty on the site.
 - Group fields (`groups` / `fieldsets`): content, media, settings, SEO.
 - Variants the client switches — `options.list` with clear labels and `layout: 'radio'`.
-- **Section theme** (the modes of the Figma `Color` collection: default / light / dark): `themeField()` from `sanity/schemaTypes/helpers.ts`, in a «Налаштування» group if the schema has groups; the component puts `data-theme={sectionTheme(data.theme)}` (`src/lib/theme.ts`) on its `<section>`. Only for sections with a solid background whose colors come from the theme tokens; sections with a full-size photo background (text in `text-always-*`) don't get it. Check every section in all three themes (screenshots) before handing it over.
+- **Section theme** (the modes of the Figma `Color` collection: default / light / dark): `themeField()` from `studio/schemaTypes/helpers.ts`, in a «Налаштування» group if the schema has groups; the component puts `data-theme={sectionTheme(data.theme)}` (`src/lib/theme.ts`) on its `<section>`. Only for sections with a solid background whose colors come from the theme tokens; sections with a full-size photo background (text in `text-always-*`) don't get it. Check every section in all three themes (screenshots) before handing it over.
 - A `preview` on documents and array items, so the client sees what is where.
 - **Fields are not empty from the start:** after creating a schema, upload the current design content to Sanity (`node scripts/sanity-seed.mjs`, texts from `src/data/defaults.ts`), so the client edits ready content instead of filling from scratch.
 
@@ -48,7 +48,7 @@ src/lib/sanity/    # client, GROQ queries, image helpers
 A `seo` object on every page and CMS document: `metaTitle`, `metaDescription`, `ogImage`, `noindex`. Empty fields → defaults from `settings` and the page title.
 
 ## Redirects
-A `redirect` document (`from`, `to`, `permanent`): the client adds 301s without the developer. At build time we generate `public/_redirects` for Cloudflare Pages (same format; keep the `/admin/*` rewrite for Studio).
+A `redirect` document (`from`, `to`, `permanent`): the client adds 301s without the developer. At build time we generate `public/_redirects` (the Cloudflare format, served by Workers static assets; keep the `/admin` redirect to the hosted Studio).
 
 ## Lists and pagination
 - Pagination via Astro `paginate()`, looks like: `← 1 … 10 11 12 … 24 →`.
@@ -61,6 +61,7 @@ A `redirect` document (`from`, `to`, `permanent`): the client adds 301s without 
 Generated from the page structure. The last item is not clickable, one line with `…` at the end.
 
 ## GROQ
+- **Lists and many pages** (blog, catalog): one query for all documents in `getStaticPaths`, never a query per page — a request per page makes a 1000-page build wait minutes on the network.
 - Queries live in `src/lib/sanity/queries.ts`, select only the needed fields (projection).
 - Images are queried with `asset->{ _id, url, metadata { dimensions, lqip } }`, hotspot and crop.
 - No secrets in code: tokens only in `.env` (`SANITY_API_READ_TOKEN`, `SANITY_API_WRITE_TOKEN`), filled in by the user.
