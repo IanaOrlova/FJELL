@@ -4,9 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import react from '@astrojs/react';
 import sanity from '@sanity/astro';
 import { apiVersion, dataset, projectId } from './sanity/env.ts';
-
-// Production address (Cloudflare Pages). With a custom domain: change it here and in public/robots.txt
-const SITE_URL = 'https://fjell.pages.dev';
+import { SITE_URL } from './site.config.mjs';
 
 export default defineConfig({
   site: SITE_URL,

@@ -3,7 +3,10 @@
 //   RESEND_API_KEY  — secret, Resend API key (resend.com → API Keys)
 //   LEAD_EMAIL_TO   — backup recipient (developer / agency): gets submissions when Sanity has no addresses,
 //                     a hidden copy (bcc) of every submission otherwise, and everything if sending to Sanity's fails
-//   Main recipients — "Куди надходять заявки" in Sanity site settings (settings.leadEmails): read on every
+//   SANITY_API_READ_TOKEN — secret, Sanity token with Viewer rights: the recipients live in a private document
+//                     (the dot in its id hides it from the public API), so they are read only with a token.
+//                     Without it every submission goes to LEAD_EMAIL_TO.
+//   Main recipients — "Заявки" in Sanity (document private.leadSettings, field emails): read on every
 //                     submission, so the client changes them without a rebuild.
 //                     Without a verified domain Resend delivers only to the Resend account email.
 //   LEAD_EMAIL_FROM — sender; default "FJELL <onboarding@resend.dev>" (works without a domain)
@@ -13,12 +16,13 @@
 // (Cloudflare → Workers & Pages → the project → Functions → Logs), without personal data.
 // Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 sending failed.
 
-import { apiVersion, dataset, projectId } from '../../sanity/env';
+import { apiVersion, dataset, LEAD_SETTINGS_ID, projectId } from '../../sanity/env';
 
 interface Env {
   RESEND_API_KEY?: string;
   LEAD_EMAIL_TO?: string;
   LEAD_EMAIL_FROM?: string;
+  SANITY_API_READ_TOKEN?: string;
 }
 
 interface Context {
@@ -93,17 +97,25 @@ const kyivTime = () =>
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Recipients the client set in Sanity; [] if empty, invalid or Sanity doesn't answer in time */
-async function sanityRecipients(): Promise<string[]> {
-  const query = encodeURIComponent('*[_id == "settings"][0].leadEmails');
+/** Recipients the client set in Sanity; [] if empty, invalid, no token or Sanity doesn't answer in time */
+async function sanityRecipients(token?: string): Promise<string[]> {
+  if (!token) {
+    console.error('lead: SANITY_API_READ_TOKEN is not set, sending to LEAD_EMAIL_TO');
+    return [];
+  }
+  const query = encodeURIComponent(`*[_id == "${LEAD_SETTINGS_ID}"][0].emails`);
   try {
     const response = await fetch(
       `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}?query=${query}`,
       {
+        headers: { Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(3000),
       },
     );
-    if (!response.ok) return [];
+    if (!response.ok) {
+      console.error('lead: Sanity recipients request failed', response.status);
+      return [];
+    }
     const { result } = (await response.json()) as { result?: unknown };
     return Array.isArray(result)
       ? [...new Set(result.filter((item): item is string => typeof item === 'string').map((item) => item.trim()))]
@@ -180,11 +192,11 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   }
 
   // Main recipients from Sanity; the backup address gets a hidden copy (or everything, when Sanity has none)
-  const main = await sanityRecipients();
+  const main = await sanityRecipients(env.SANITY_API_READ_TOKEN);
   const to = main.length ? main : backup;
   const bcc = main.length ? backup.filter((address) => !main.includes(address)) : [];
   if (!to.length) {
-    console.error('lead: no recipients (Sanity leadEmails and LEAD_EMAIL_TO are empty)');
+    console.error('lead: no recipients (Sanity "Заявки" and LEAD_EMAIL_TO are empty)');
     return json({ ok: false, error: 'config' }, 500);
   }
 

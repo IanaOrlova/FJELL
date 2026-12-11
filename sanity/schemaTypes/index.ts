@@ -1,4 +1,5 @@
 import { homePage } from './documents/homePage';
+import { leadSettings } from './documents/leadSettings';
 import { settings } from './documents/settings';
 import { button } from './objects/button';
 import { mapPoint } from './objects/mapPoint';
@@ -23,6 +24,7 @@ export const schemaTypes = [
   // Documents
   homePage,
   settings,
+  leadSettings,
   // Sections
   hero,
   about,
@@ -46,4 +48,4 @@ export const schemaTypes = [
 ];
 
 /** Singleton documents: exist in a single instance, can't be created again or deleted */
-export const singletonTypes = new Set(['homePage', 'settings']);
+export const singletonTypes = new Set(['homePage', 'settings', 'leadSettings']);

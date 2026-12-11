@@ -7,5 +7,8 @@ RESEND_API_KEY=
 # (Налаштування сайту → Заявки); this address gets a hidden copy, or everything when Sanity has none.
 # Without a verified domain in Resend — only the email of the Resend account
 LEAD_EMAIL_TO=
+# Sanity token with Viewer rights (sanity.io/manage → API → Tokens): reads the private recipients document
+# ("Заявки" in Studio). Without it every submission goes to LEAD_EMAIL_TO
+SANITY_API_READ_TOKEN=
 # Sender. Optional: without a verified domain leave empty (onboarding@resend.dev is used)
 LEAD_EMAIL_FROM=

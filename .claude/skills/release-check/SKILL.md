@@ -17,7 +17,7 @@ Don't fix anything along the way: first collect the full report, then agree with
 | HTML validity | `npx html-validate "dist/**/*.html"` |
 | CSS errors | `npx stylelint "dist/**/*.css"` (basic rules) or the W3C CSS validator for key pages |
 | CSS layers | in `dist/index.html` the `@layer tokens, reset, base, vendor, typography, components, utilities` declaration comes first in `<head>`; `!important` only in reduced-motion and autofill |
-| Links | walk `dist/`: every `<a>` has an `href`, internal ones lead to existing pages, anchors to existing `id`s; external ones have `rel="nofollow noreferrer noopener"` |
+| Links | walk `dist/`: every `<a>` has an `href`, internal ones lead to existing pages, anchors to existing `id`s; external ones have `rel="nofollow noreferrer noopener"`, the owner's own socials `rel="me noopener noreferrer"` (no nofollow) |
 | Images | every `<img>` has `alt`, `width`, `height`; `fetchpriority="high"` only in the hero |
 | Console | Playwright opens every page: no error, warning or log in the console |
 | Lighthouse | `npx lighthouse <url> --preset=desktop` and mobile for the home page and 1–2 typical pages: Performance, Accessibility, Best Practices, SEO |
@@ -49,9 +49,9 @@ Done once, when the site moves from `*.pages.dev` to the client's domain. **A te
 - [ ] `LEAD_EMAIL_FROM` in Cloudflare = an address on that domain, e.g. `FJELL <site@fjell.com>`.
 - [ ] Whose Resend account: if the client's, `RESEND_API_KEY` in Cloudflare is replaced with their key.
 - [ ] Sanity → «Налаштування сайту → Заявки»: the client's addresses are filled in; a test lead reaches them, and the hidden copy reaches `LEAD_EMAIL_TO`.
-- [ ] Cloudflare → the project → Custom domains: the domain is attached; `SITE_URL` in `astro.config.mjs` and the `Sitemap:` line in `public/robots.txt` use it.
+- [ ] Cloudflare → the project → Custom domains: the domain is attached; `SITE_URL` in `site.config.mjs` uses it (canonical, sitemap and robots.txt follow).
 - [ ] Sanity → API → CORS origins: the new domain with Allow credentials (Studio at `/admin`).
-- [ ] `SITE_NOINDEX` in `src/layouts/BaseLayout.astro` is `false`: the site is open to search engines.
+- [ ] `SITE_NOINDEX` in `site.config.mjs` is `false` and `SITE_URL` is the client's domain: the site is open to search engines.
 
 ## 5. Report
 Write the report in Russian (the language used with the user):

@@ -9,27 +9,11 @@ export const settings = defineType({
   groups: [
     { name: 'menu', title: 'Меню', default: true },
     { name: 'footer', title: 'Контакти та футер' },
-    { name: 'leads', title: 'Заявки' },
     { name: 'popup', title: 'Попап заявки' },
     { name: 'notFound', title: 'Сторінка 404' },
     { name: 'seo', title: 'SEO за замовчуванням' },
   ],
   fields: [
-    defineField({
-      name: 'leadEmails',
-      title: 'Куди надходять заявки',
-      description:
-        'Email-адреси, на які приходять заявки з усіх форм сайту. Можна вказати кілька. Зміни діють одразу після публікації — перезбирати сайт не потрібно. Якщо список порожній, заявки йдуть на резервну адресу розробника. Якщо лист не прийшов, перевірте папку «Спам».',
-      type: 'array',
-      of: [
-        defineArrayMember({
-          type: 'string',
-          validation: (rule) => rule.email().error('Перевірте адресу: має бути на зразок name@example.com'),
-        }),
-      ],
-      group: 'leads',
-      validation: (rule) => rule.max(5),
-    }),
     defineField({
       name: 'nav',
       title: 'Пункти меню',
@@ -73,7 +57,8 @@ export const settings = defineType({
     defineField({
       name: 'footerNav',
       title: 'Меню у футері',
-      description: 'Посилання у футері (два стовпчики). Окремо від меню в шапці. Перетягуйте, щоб змінити порядок. Рекомендуємо парну кількість — до 10.',
+      description:
+        'Посилання у футері (два стовпчики). Окремо від меню в шапці. Перетягуйте, щоб змінити порядок. Рекомендуємо парну кількість — до 10.',
       type: 'array',
       of: [defineArrayMember({ type: 'navItem' })],
       group: 'footer',
@@ -127,7 +112,8 @@ export const settings = defineType({
     defineField({
       name: 'notFound',
       title: 'Сторінка 404',
-      description: 'Показується, коли відвідувач відкрив посилання на сторінку, якої немає на сайті (помилка в адресі, старе посилання).',
+      description:
+        'Показується, коли відвідувач відкрив посилання на сторінку, якої немає на сайті (помилка в адресі, старе посилання).',
       type: 'object',
       group: 'notFound',
       options: { collapsible: false },

@@ -1,5 +1,14 @@
 # Cloudflare Pages headers (https://developers.cloudflare.com/pages/configuration/headers/)
 
+# Security headers for every page. No Content-Security-Policy: Sanity Studio at /admin loads scripts
+# and connects to many Sanity hosts, a strict policy would break it.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000
+
 # Preview and branch deploys (<hash-or-branch>.<project>.pages.dev) are not indexed — only production is
 https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow

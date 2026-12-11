@@ -202,5 +202,15 @@ const features = (data.features ?? []).filter(Boolean);
         margin-left: var(--size-52);
       }
     }
+
+    /* Tablet and mobile: a title line may reach into the page gutter, as in the design, but a longer text
+       from Sanity wraps instead of running off the screen */
+    @media (max-width: 991px) {
+      .wellness_title-line {
+        margin-right: calc(-1 * var(--container-padding-left-right));
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+    }
   }
 </style>

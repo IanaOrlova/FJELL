@@ -508,5 +508,15 @@ const points: { point?: MapPointData; Icon: typeof IconCastle; x: number; y: num
         margin: 0 0 0 calc(160 / 16 * 1rem * var(--fluid-scale));
       }
     }
+
+    /* Tablet and mobile: a title line may reach into the page gutter, as in the design, but a longer text
+       from Sanity wraps instead of running off the screen */
+    @media (max-width: 991px) {
+      .slavsko_title-line {
+        margin-right: calc(-1 * var(--container-padding-left-right));
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+    }
   }
 </style>

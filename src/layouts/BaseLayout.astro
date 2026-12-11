@@ -1,13 +1,12 @@
 ---
 // Base layout: head (SEO, OG, fonts), fluid script before first paint, header, global styles, Lenis and menu.
-import '@fontsource/geist/400.css';
-import '@fontsource/geist/500.css';
-import '@fontsource/geist/600.css';
+import '../styles/fonts.css';
 import '@fontsource/roboto-mono/400.css';
 import '../styles/global.css';
+import { SITE_NOINDEX } from '../../site.config.mjs';
 import fluidScript from '../scripts/fluid.js?raw';
 // Font of the first-screen heading — preloaded
-import geistMediumCyrillic from '@fontsource/geist/files/geist-cyrillic-500-normal.woff2?url';
+import geistCyrillic from '@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2?url';
 import Header from '../components/blocks/Header.astro';
 import Footer from '../components/blocks/Footer.astro';
 import RequestModal from '../components/blocks/RequestModal.astro';
@@ -32,9 +31,6 @@ Astro.locals.imageIndex = 0;
 
 const metaTitle = seo.metaTitle || (settings.siteTitle ? `${title} — ${settings.siteTitle}` : title);
 const description = seo.metaDescription || settings.metaDescription || '';
-// Test stage: the whole site is hidden from search results, links are still followed.
-// Set to false when the site goes live.
-const SITE_NOINDEX = true;
 const noindex = SITE_NOINDEX || seo.noindex;
 
 const siteName = settings.siteTitle || title;
@@ -49,7 +45,13 @@ const sameAs = [settings.facebook, settings.instagram, settings.youtube].filter(
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', '@id': new URL('/#website', Astro.site).href, url: Astro.site?.href, name: siteName, inLanguage: 'uk' },
+    {
+      '@type': 'WebSite',
+      '@id': new URL('/#website', Astro.site).href,
+      url: Astro.site?.href,
+      name: siteName,
+      inLanguage: 'uk',
+    },
     {
       '@type': 'Organization',
       '@id': new URL('/#organization', Astro.site).href,
@@ -58,7 +60,9 @@ const jsonLd = {
       logo: new URL('/icon-512.png', Astro.site).href,
       ...(settings.email && { email: settings.email }),
       ...(settings.phone && { telephone: settings.phone }),
-      ...(settings.address && { address: { '@type': 'PostalAddress', streetAddress: settings.address, addressCountry: 'UA' } }),
+      ...(settings.address && {
+        address: { '@type': 'PostalAddress', streetAddress: settings.address, addressCountry: 'UA' },
+      }),
       ...(sameAs.length && { sameAs }),
     },
   ],
@@ -76,7 +80,9 @@ const jsonLd = {
     </style>
     <!-- Fluid scaling before first paint: do not change the code (src/scripts/fluid.js) -->
     <script is:inline set:html={fluidScript} />
-    <link rel="preload" href={geistMediumCyrillic} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistCyrillic} as="font" type="font/woff2" crossorigin />
+    {/* Photos come from the Sanity CDN: open the connection before the first <img> is parsed */}
+    <link rel="preconnect" href="https://cdn.sanity.io" />
     <title>{metaTitle}</title>
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
@@ -88,17 +94,15 @@ const jsonLd = {
     <meta property="og:title" content={metaTitle} />
     {description && <meta property="og:description" content={description} />}
     <meta property="og:url" content={canonical} />
-    {
-      ogImage && (
-        <>
-          <meta property="og:image" content={ogImage} />
-          <meta property="og:image:type" content="image/jpeg" />
-          <meta property="og:image:width" content={String(OG_WIDTH)} />
-          <meta property="og:image:height" content={String(OG_HEIGHT)} />
-          <meta property="og:image:alt" content={ogImageAlt} />
-        </>
-      )
-    }
+    {ogImage && (
+      <>
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content={String(OG_WIDTH)} />
+        <meta property="og:image:height" content={String(OG_HEIGHT)} />
+        <meta property="og:image:alt" content={ogImageAlt} />
+      </>
+    )}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={metaTitle} />
     {description && <meta name="twitter:description" content={description} />}
@@ -118,7 +122,9 @@ const jsonLd = {
   </head>
   <body>
     {/* Skip link: the first Tab stop, lets keyboard and screen reader users jump past the menu */}
-    <a class="skip-link button_text" href="#main" data-skip-link>Перейти до змісту</a>
+    <a class="skip-link button_text" href="#main" data-skip-link>
+      Перейти до змісту
+    </a>
     <Header nav={settings.nav} menuButton={settings.menuButton} theme={headerTheme} />
     <div class="wrapper">
       <main id="main" class="main-content" tabindex="-1">
